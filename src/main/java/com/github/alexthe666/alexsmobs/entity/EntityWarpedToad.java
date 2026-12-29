@@ -295,7 +295,7 @@ public class EntityWarpedToad extends TamableAnimal implements ITargetsDroppedIt
         if(this.isBaby() && this.getEyeHeight() > this.getBbHeight()){
             this.refreshDimensions();
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (isInWater() || isInLava()) {
                 if (swimTimer < 0) {
                     swimTimer = 0;
@@ -372,7 +372,7 @@ public class EntityWarpedToad extends TamableAnimal implements ITargetsDroppedIt
         if (isTongueOut && attackProgress < 5F) {
             attackProgress++;
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.entityData.set(JUMP_ACTIVE, !this.onGround());
         }
         if (this.entityData.get(JUMP_ACTIVE) && !isInWaterOrBubble()) {
@@ -434,7 +434,7 @@ public class EntityWarpedToad extends TamableAnimal implements ITargetsDroppedIt
 //            if (attackProgress == 5 && (entityIn.getBbHeight() < 0.89D || entityIn instanceof EntityCrimsonMosquito) && !entityIn.hasPassenger(this)) {
 //            }
         }
-        if (!this.level().isClientSide && attackProgress == 5F && isTongueOut) {
+        if (!this.level().isClientSide() && attackProgress == 5F && isTongueOut) {
             setTongueOut(false);
             attackProgress = 4F;
         }

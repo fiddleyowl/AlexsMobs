@@ -89,7 +89,7 @@ public class BlockTerrapinEgg extends BaseEntityBlock {
 
     private void tryTrample(Level worldIn, BlockPos pos, Entity trampler, int chances) {
         if (this.canTrample(worldIn, trampler)) {
-            if (!worldIn.isClientSide && worldIn.random.nextInt(chances) == 0) {
+            if (!worldIn.isClientSide() && worldIn.getRandom().nextInt(chances) == 0) {
                 BlockState blockstate = worldIn.getBlockState(pos);
                 this.removeOneEgg(worldIn, pos, blockstate);
 
@@ -99,7 +99,7 @@ public class BlockTerrapinEgg extends BaseEntityBlock {
     }
 
     private void removeOneEgg(Level worldIn, BlockPos pos, BlockState state) {
-        worldIn.playSound(null, pos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + worldIn.random.nextFloat() * 0.2F);
+        worldIn.playSound(null, pos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + worldIn.getRandom().nextFloat() * 0.2F);
         int i = state.getValue(EGGS);
         if (i <= 1) {
             worldIn.destroyBlock(pos, false);
@@ -139,7 +139,7 @@ public class BlockTerrapinEgg extends BaseEntityBlock {
     }
 
     public void onPlace(BlockState state, Level worldIn, BlockPos pos, BlockState oldState, boolean isMoving) {
-        if (hasProperHabitat(worldIn, pos) && !worldIn.isClientSide) {
+        if (hasProperHabitat(worldIn, pos) && !worldIn.isClientSide()) {
             worldIn.levelEvent(2005, pos, 0);
         }
 
@@ -150,7 +150,7 @@ public class BlockTerrapinEgg extends BaseEntityBlock {
         if ((double) f < 0.69D && (double) f > 0.65D) {
             return true;
         } else {
-            return worldIn.random.nextInt(15) == 0;
+            return worldIn.getRandom().nextInt(15) == 0;
         }
     }
 

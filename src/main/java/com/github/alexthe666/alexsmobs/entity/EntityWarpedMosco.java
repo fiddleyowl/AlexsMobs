@@ -176,7 +176,7 @@ public class EntityWarpedMosco extends Monster implements IAnimatedEntity {
         if ((!flying || dashRight) && flyLeftProgress > 0F) {
             flyLeftProgress--;
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (flying) {
                 if (this.isLandNavigator)
                     switchNavigator(false);
@@ -261,7 +261,7 @@ public class EntityWarpedMosco extends Monster implements IAnimatedEntity {
                 BlockPos ground = getMoscoGround(new BlockPos(Mth.floor(this.getX() + extraX), Mth.floor(this.getY() + extraY) - 1, Mth.floor(this.getZ() + extraZ)));
                 BlockState state = this.level().getBlockState(ground);
                 if (state.isSolid()) {
-                    if (this.level().isClientSide) {
+                    if (this.level().isClientSide()) {
                         level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, this.getX() + extraX, ground.getY() + extraY, this.getZ() + extraZ, motionX, motionY, motionZ);
                     }
                 }

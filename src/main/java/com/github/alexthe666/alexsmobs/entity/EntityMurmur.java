@@ -101,7 +101,7 @@ public class EntityMurmur extends Monster implements ISemiAquatic {
     }
 
     public Entity getHead() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             UUID id = getHeadUUID();
             return id == null ? null : ((ServerLevel) level()).getEntity(id);
         }else{
@@ -119,7 +119,7 @@ public class EntityMurmur extends Monster implements ISemiAquatic {
         if (this.renderFakeHead) this.renderFakeHead = false;
         this.yBodyRot = this.getYRot();
         this.yHeadRot = Mth.clamp(this.yHeadRot, this.yBodyRot - 70, this.yBodyRot + 70);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             Entity head = getHead();
             if(head == null){
                 LivingEntity created = createHead();

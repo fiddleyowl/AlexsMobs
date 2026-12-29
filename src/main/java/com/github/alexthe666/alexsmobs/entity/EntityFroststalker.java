@@ -291,7 +291,7 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
             }
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (this.tickCount % 200 == 0) {
                 if (isInWaterRainOrBubble() && !this.hasSpikes()) {
                     this.setSpiked(true);
@@ -384,7 +384,7 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
         if (fleeFireFlag > 0) {
             fleeFireFlag--;
         }
-        if(!this.level().isClientSide){
+        if(!this.level().isClientSide()){
             if(resetLeaderCooldown > 0){
                 resetLeaderCooldown--;
             }else{

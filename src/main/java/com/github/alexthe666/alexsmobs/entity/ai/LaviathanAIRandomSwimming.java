@@ -19,13 +19,13 @@ public class LaviathanAIRandomSwimming extends LavaAndWaterAIRandomSwimming {
 
         BlockPos pos = this.mob.blockPosition().offset(RandomPos.generateRandomDirection(this.mob.getRandom(), 16, 5));
 
-        for (int i = 0; pos != null && this.mob.level().getBlockState(new BlockPos(pos)).getFluidState().isEmpty() && i++ < 10; pos = this.mob.blockPosition().offset(RandomPos.generateRandomDirection(this.mob.getRandom(), 16, 5))) {
+        for (int i = 0; pos != null && this.mob.level().getBlockState(pos.immutable()).getFluidState().isEmpty() && i++ < 10; pos = this.mob.blockPosition().offset(RandomPos.generateRandomDirection(this.mob.getRandom(), 16, 5))) {
         }
-        if (this.mob.level().getBlockState(new BlockPos(pos)).getFluidState().isEmpty()) {
+        if (this.mob.level().getBlockState(pos.immutable()).getFluidState().isEmpty()) {
             return null;
         }
         if(mob.getRandom().nextInt(3) == 0){
-            while(!this.mob.level().getBlockState(pos).getFluidState().isEmpty() && pos.getY() < mob.level().getMaxBuildHeight()){
+            while(!this.mob.level().getBlockState(pos).getFluidState().isEmpty() && pos.getY() <= mob.level().getMaxY()){
                 pos = pos.above();
             }
             pos = pos.below();

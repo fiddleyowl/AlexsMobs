@@ -41,7 +41,7 @@ public class EntityCockroachEgg extends ThrowableItemProjectile {
 
     protected void onHit(HitResult result) {
         super.onHit(result);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.level().broadcastEntityEvent(this, (byte)3);
             int i = random.nextInt(3);
             for (int j = 0; j < i; ++j) {

@@ -102,7 +102,7 @@ public class EntityMimicube extends Monster implements RangedAttackMob {
     }
 
     public void setCombatTask() {
-        if (this.level() != null && !this.level().isClientSide) {
+        if (this.level() != null && !this.level().isClientSide()) {
             this.goalSelector.removeGoal(this.aiAttackOnCollide);
             this.goalSelector.removeGoal(this.aiArrowAttack);
             ItemStack itemstack = this.getMainHandItem();
@@ -182,7 +182,7 @@ public class EntityMimicube extends Monster implements RangedAttackMob {
             }
         }
         super.setItemSlot(slotIn, stack);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setCombatTask();
         }
     }

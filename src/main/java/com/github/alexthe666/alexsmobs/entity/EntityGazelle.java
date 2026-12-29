@@ -124,7 +124,7 @@ public class EntityGazelle extends Animal implements IAnimatedEntity, IHerdPanic
 
     public void tick() {
         super.tick();
-        if(!this.level().isClientSide){
+        if(!this.level().isClientSide()){
             if(this.getAnimation() == NO_ANIMATION && getRandom().nextInt(70) == 0 && (this.getLastHurtByMob() == null || this.distanceTo(this.getLastHurtByMob()) > 30)){
                 if(level().getBlockState(this.blockPosition().below()).is(Blocks.GRASS_BLOCK) && getRandom().nextInt(3) == 0){
                     this.setAnimation(ANIMATION_EAT_GRASS);

@@ -142,7 +142,7 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
             randomWingFlapTick = 5 + random.nextInt(15);
             if (this.getHealth() <= 1.0F && amount > 0 && !this.isHeadless() && this.getRandom().nextInt(3) == 0) {
                 this.setHeadless(true);
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     final ServerLevel serverLevel = (ServerLevel) this.level();
                     for (int i = 0; i < 3; i++) {
                         serverLevel.sendParticles(ParticleTypes.SNEEZE, this.getRandomX(0.52F), this.getY(1D), this.getRandomZ(0.52F), 1, 0.0D, 0.0D, 0.0D, 0.0D);
@@ -198,7 +198,7 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
        if (lvt_3_1_.getItem() == AMItemRegistry.MARACA.get() && this.isAlive() && !this.hasMaracas()) {
             this.setMaracas(true);
             lvt_3_1_.shrink(1);
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.sidedSuccess(this.level().isClientSide());
         } else if (lvt_3_1_.getItem() != AMItemRegistry.MARACA.get() && this.isAlive() && this.hasMaracas()) {
             this.setMaracas(false);
             this.setDancing(false);
@@ -311,7 +311,7 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
         } else {
             laCucarachaTimer = 0;
         }
-        if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.timeUntilNextEgg <= 0) {
+        if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.timeUntilNextEgg <= 0) {
            ItemEntity dropped = this.spawnAtLocation(AMItemRegistry.COCKROACH_OOTHECA.get());
            if(dropped != null){
                dropped.setDefaultPickUpDelay();
@@ -346,7 +346,7 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
 
     public Entity getNearestMusician() {
         final UUID id = getNearestMusicianId();
-        if (id != null && !this.level().isClientSide) {
+        if (id != null && !this.level().isClientSide()) {
             return ((ServerLevel) level()).getEntity(id);
         }
         return null;
@@ -395,7 +395,7 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
         }
         this.gameEvent(GameEvent.ENTITY_INTERACT);
         this.hurt(damageSources().generic(), 0F);
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             for (int i = 0; i < 3; i++) {
                 ((ServerLevel) this.level()).sendParticles(ParticleTypes.SNEEZE, this.getRandomX(0.52F), this.getY(1D), this.getRandomZ(0.52F), 1, 0.0D, 0.0D, 0.0D, 0.0D);
             }

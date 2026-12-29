@@ -194,7 +194,7 @@ public class EntityFly extends Animal implements FlyingAnimal {
             if(conversionTime > 300){
                 EntityCrimsonMosquito mosquito = AMEntityRegistry.CRIMSON_MOSQUITO.get().create(level());
                 mosquito.copyPosition(this);
-                if(!this.level().isClientSide){
+                if(!this.level().isClientSide()){
                     mosquito.finalizeSpawn((ServerLevelAccessor)level(), level().getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.CONVERSION, null);
                 }
                 level().addFreshEntity(mosquito);

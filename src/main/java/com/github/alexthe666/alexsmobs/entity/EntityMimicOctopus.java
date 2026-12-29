@@ -562,7 +562,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
             this.setMimickedBlock(null);
             stopMimicCooldown = -1;
         }
-        if (this.level().isClientSide && exclaimTime > 0) {
+        if (this.level().isClientSide() && exclaimTime > 0) {
             exclaimTime--;
             if (exclaimTime == 0) {
                 Entity e = level().getEntity(this.entityData.get(LAST_SCARED_MOB_ID));
@@ -603,7 +603,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
                 }
             }
         }
-        if (!this.level().isClientSide && tickCount % 40 == 0) {
+        if (!this.level().isClientSide() && tickCount % 40 == 0) {
             this.heal(2);
         }
     /*if(!world.isRemote){
@@ -726,7 +726,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
     public LivingEntity getGuardianLaser() {
         if (!this.hasGuardianLaser()) {
             return null;
-        } else if (this.level().isClientSide) {
+        } else if (this.level().isClientSide()) {
             if (this.laserTargetEntity != null) {
                 return this.laserTargetEntity;
             } else {

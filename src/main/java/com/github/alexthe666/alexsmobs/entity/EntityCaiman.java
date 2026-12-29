@@ -226,7 +226,7 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
         if (!grabbing && holdProgress > 0F) {
             holdProgress -= 2.5F;
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (isInWater()) {
                 swimTimer++;
             } else {
@@ -501,7 +501,7 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
             if (!this.caiman.isInWater() && this.isReachedTarget()) {
                 Level world = this.caiman.level();
                 caiman.gameEvent(GameEvent.BLOCK_PLACE);
-                world.playSound(null, blockpos, SoundEvents.TURTLE_LAY_EGG, SoundSource.BLOCKS, 0.3F, 0.9F + world.random.nextFloat() * 0.2F);
+                world.playSound(null, blockpos, SoundEvents.TURTLE_LAY_EGG, SoundSource.BLOCKS, 0.3F, 0.9F + world.getRandom().nextFloat() * 0.2F);
                 world.setBlock(this.blockPos.above(), AMBlockRegistry.CAIMAN_EGG.get().defaultBlockState().setValue(BlockReptileEgg.EGGS, Integer.valueOf(this.caiman.random.nextInt(1) + 3)), 3);
                 this.caiman.setHasEgg(false);
                 this.caiman.setInLoveTime(600);

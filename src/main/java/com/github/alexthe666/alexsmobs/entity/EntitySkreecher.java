@@ -167,7 +167,7 @@ public class EntitySkreecher extends Monster {
                 clapProgress--;
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             float technicalDistToCeiling = calculateDistanceToCeiling();
             float gap = Math.max(technicalDistToCeiling - this.getDistanceToCeiling(), 0F);
             if(this.isClinging()){
@@ -238,7 +238,7 @@ public class EntitySkreecher extends Monster {
                         spawnAt = spawnAt.below();
                     }
                     Holder<Biome> holder = level().getBiome(spawnAt);
-                    if(!this.level().isClientSide && getNearbyWardens().isEmpty() && holder.is(AMTagRegistry.SKREECHERS_CAN_SPAWN_WARDENS)){
+                    if(!this.level().isClientSide() && getNearbyWardens().isEmpty() && holder.is(AMTagRegistry.SKREECHERS_CAN_SPAWN_WARDENS)){
                         Warden warden = EntityTypes.WARDEN.create(this.level());
 
                         warden.moveTo(this.getX(), spawnAt.getY() + 1, this.getZ(), this.getYRot(), 0.0F);
@@ -251,7 +251,7 @@ public class EntitySkreecher extends Monster {
                 }
             }
             clapTick++;
-            if(!this.level().isClientSide){
+            if(!this.level().isClientSide()){
                 if(this.getTarget() != null && this.getTarget().isAlive() && this.hasLineOfSight(this.getTarget()) && !this.getTarget().hasEffect(MobEffects.INVISIBILITY) && !this.hasEffect(MobEffects.BLINDNESS)) {
                     double horizDist = this.getTarget().position().subtract(this.position()).horizontalDistance();
                     if (horizDist > 20) {
@@ -403,7 +403,7 @@ public class EntitySkreecher extends Monster {
     }
 
     public BlockPos getCeilingOf(BlockPos usPos){
-        while (!level().getBlockState(usPos).isFaceSturdy(level(), usPos, Direction.DOWN) && usPos.getY() < level().getMaxBuildHeight()){
+        while (!level().getBlockState(usPos).isFaceSturdy(level(), usPos, Direction.DOWN) && usPos.getY() <= level().getMaxY()){
             usPos = usPos.above();
         }
         return usPos;

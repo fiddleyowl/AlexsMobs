@@ -366,7 +366,7 @@ public class EntityFlyingFish extends WaterAnimal implements FlyingAnimal, Bucke
             BlockPos fishPos = fish.blockPosition();
             for(int i = 0; i < 15; i++){
                 BlockPos offset = fishPos.offset(fish.random.nextInt(16) - 8, 0, fish.random.nextInt(16) - 8);
-                while(level.isWaterAt(offset) && offset.getY() < level.getMaxBuildHeight()){
+                while(level.isWaterAt(offset) && offset.getY() <= level.getMaxY()){
                     offset = offset.above();
                 }
                 if(!level.isWaterAt(offset) && level.isWaterAt(offset.below()) && fish.canSeeBlock(offset)){

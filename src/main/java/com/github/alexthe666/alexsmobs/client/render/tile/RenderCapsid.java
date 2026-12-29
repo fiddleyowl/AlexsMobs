@@ -54,7 +54,7 @@ public class RenderCapsid<T extends TileEntityCapsid> implements BlockEntityRend
             matrixStackIn.translate(0, -0.1F, 0);
             if(entity.vibratingThisTick && entity.getLevel() != null){
                 float vibrate = 0.05F;
-                matrixStackIn.translate((entity.getLevel().random.nextFloat() - 0.5F)* vibrate, (entity.getLevel().random.nextFloat() - 0.5F) * vibrate, (entity.getLevel().random.nextFloat() - 0.5F)* vibrate);
+                matrixStackIn.translate((entity.getLevel().getRandom().nextFloat() - 0.5F)* vibrate, (entity.getLevel().getRandom().nextFloat() - 0.5F) * vibrate, (entity.getLevel().getRandom().nextFloat() - 0.5F)* vibrate);
             }
             matrixStackIn.scale(1.3F, 1.3F, 1.3F);
             BakedModel ibakedmodel = Minecraft.getInstance().getItemRenderer().getModel(stack, entity.getLevel(), (LivingEntity)null, 0);

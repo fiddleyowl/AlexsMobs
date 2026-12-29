@@ -55,7 +55,7 @@ public class ItemEcholocator extends Item {
         }else  if(type == EchoType.PUPFISH){
             AMWorldData data = AMWorldData.get(world);
             if(data != null && data.getPupfishChunk() != null){
-                AlexsMobs.sendMSGToAll(new MessageSetPupfishChunkOnClient(data.getPupfishChunk().x, data.getPupfishChunk().z));
+                AlexsMobs.sendMSGToAll(new MessageSetPupfishChunkOnClient(data.getPupfishChunk().x(), data.getPupfishChunk().z()));
                 if(!data.isInPupfishChunk(blockpos)){
                     return Collections.singletonList(data.getPupfishChunk().getMiddleBlockPosition(blockpos.getY()));
                 }
@@ -84,7 +84,7 @@ public class ItemEcholocator extends Item {
             left = true;
         }
         EntityCachalotEcho whaleEcho = new EntityCachalotEcho(worldIn, livingEntityIn, !left, type == EchoType.PUPFISH);
-        if (!worldIn.isClientSide && worldIn instanceof ServerLevel) {
+        if (!worldIn.isClientSide() && worldIn instanceof ServerLevel) {
             BlockPos playerPos = livingEntityIn.blockPosition();
             List<BlockPos> portals = getNearbyPortals(playerPos, (ServerLevel) worldIn, 128);
             BlockPos pos = null;

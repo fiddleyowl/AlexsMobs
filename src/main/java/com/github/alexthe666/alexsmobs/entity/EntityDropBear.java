@@ -161,7 +161,7 @@ public class EntityDropBear extends Monster implements IAnimatedEntity {
         if (!this.isUpsideDown() && upsideDownProgress > 0F) {
             upsideDownProgress--;
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             BlockPos abovePos = this.getPositionAbove();
             BlockState aboveState = level().getBlockState(abovePos);
             BlockState belowState = level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement());
@@ -309,7 +309,7 @@ public class EntityDropBear extends Monster implements IAnimatedEntity {
     }
 
     private void onLand() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             level().broadcastEntityEvent(this, (byte) 39);
             for (Entity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(2.5D))) {
                 if (!isAlliedTo(entity) && !(entity instanceof EntityDropBear) && entity != this) {
@@ -342,7 +342,7 @@ public class EntityDropBear extends Monster implements IAnimatedEntity {
 
     public void spawnGroundEffects() {
         float radius = 2.3F;
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             for (int i1 = 0; i1 < 20 + random.nextInt(12); i1++) {
                 double motionX = getRandom().nextGaussian() * 0.07D;
                 double motionY = getRandom().nextGaussian() * 0.07D;

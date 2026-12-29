@@ -215,7 +215,7 @@ public class EntitySnowLeopard extends Animal implements IAnimatedEntity, ITarge
         if(tackling){
             this.yBodyRot = this.getYRot();
         }
-        if(!this.level().isClientSide) {
+        if(!this.level().isClientSide()) {
             if (this.getTarget() != null && (this.isSitting() || this.isSleeping())) {
                 this.setSitting(false);
                 this.setSleeping(false);

@@ -51,7 +51,7 @@ public class TileEntityTransmutationTable  extends BlockEntity {
     }
 
     private static ItemStack createFromLootTable(Player player, Identifier loc) {
-        if(player.level().isClientSide){
+        if(player.level().isClientSide()){
             return ItemStack.EMPTY;
         }else{
             // In 1.21, use reloadableRegistries().getLootTable() with a ResourceKey
@@ -123,7 +123,7 @@ public class TileEntityTransmutationTable  extends BlockEntity {
     }
 
     public void rollPossiblity(Player player, int i){
-        if(player == null || player.level().isClientSide || !(player.level() instanceof ServerLevel)){
+        if(player == null || player.level().isClientSide() || !(player.level() instanceof ServerLevel)){
             return;
         }
         Identifier loot;

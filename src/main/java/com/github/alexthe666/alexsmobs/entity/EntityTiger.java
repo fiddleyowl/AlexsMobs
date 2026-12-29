@@ -298,7 +298,7 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
     }
 
     protected void customServerAiStep() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.updatePersistentAnger((ServerLevel) this.level(), false);
         }
     }
@@ -355,7 +355,7 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
                 stealthProgress--;
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (isRunning() && !hasSpedUp) {
                 hasSpedUp = true;
                 this.setSprinting(true);
@@ -392,7 +392,7 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
             this.setSprinting(false);
             this.setRunning(false);
             Entity target = this.getTarget();
-            if (!this.level().isClientSide && target != null && target.isAlive()) {
+            if (!this.level().isClientSide() && target != null && target.isAlive()) {
                 this.setXRot(0);
                 final float radius = 1.0F + target.getBbWidth() * 0.5F;
                 final float angle = (Maths.STARTING_ANGLE * this.yBodyRot);
@@ -418,7 +418,7 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
         } else {
             holdTime = 0;
         }
-        if (prevScaredMobId != this.entityData.get(LAST_SCARED_MOB_ID) && this.level().isClientSide) {
+        if (prevScaredMobId != this.entityData.get(LAST_SCARED_MOB_ID) && this.level().isClientSide()) {
             Entity e = level().getEntity(this.entityData.get(LAST_SCARED_MOB_ID));
             if (e != null) {
                 final double d2 = this.random.nextGaussian() * 0.1D;

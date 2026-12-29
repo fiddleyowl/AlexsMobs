@@ -322,12 +322,12 @@ public class EntityTusklin extends Animal implements IAnimatedEntity {
     protected void dropEquipment() {
         super.dropEquipment();
         if (this.isSaddled()) {
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.spawnAtLocation(Items.SADDLE);
             }
         }
         if (!this.getShoeStack().isEmpty()) {
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.spawnAtLocation(this.getShoeStack().copy());
             }
         }
@@ -347,7 +347,7 @@ public class EntityTusklin extends Animal implements IAnimatedEntity {
         super.tick();
         if(isInNether()) {
             conversionTime++;
-            if (conversionTime > 300 && !this.level().isClientSide) {
+            if (conversionTime > 300 && !this.level().isClientSide()) {
                 Hoglin hoglin = this.convertTo(EntityTypes.HOGLIN, false);
                 if(hoglin != null){
                     hoglin.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0));
@@ -383,7 +383,7 @@ public class EntityTusklin extends Animal implements IAnimatedEntity {
                 entityToLaunchId = passenger.getId();
             }
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (this.isVehicle()) {
                 ridingTime++;
                 if (ridingTime >= this.getMaxRidingTime() && this.getAnimation() != ANIMATION_BUCK) {
@@ -436,7 +436,7 @@ public class EntityTusklin extends Animal implements IAnimatedEntity {
                 this.heal(5);
             }
         }
-        if (!this.level().isClientSide && this.getAnimation() == NO_ANIMATION && getRandom().nextInt(isBaby() ? 140 : 70) == 0 && (this.getLastHurtByMob() == null || this.distanceTo(this.getLastHurtByMob()) > 30)) {
+        if (!this.level().isClientSide() && this.getAnimation() == NO_ANIMATION && getRandom().nextInt(isBaby() ? 140 : 70) == 0 && (this.getLastHurtByMob() == null || this.distanceTo(this.getLastHurtByMob()) > 30)) {
             if (level().getBlockState(this.blockPosition().below()).is(Blocks.GRASS_BLOCK) && getRandom().nextInt(3) == 0) {
                 this.setAnimation(ANIMATION_RUT);
             }

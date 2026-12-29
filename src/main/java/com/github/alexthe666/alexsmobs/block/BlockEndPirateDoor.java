@@ -136,7 +136,7 @@ public class BlockEndPirateDoor extends BaseEntityBlock {
             openDoorAt(worldIn, relative, !open, powered);
         }
         openDoorAt(worldIn, pos, !open, powered);
-        return InteractionResult.sidedSuccess(worldIn.isClientSide);
+        return InteractionResult.sidedSuccess(worldIn.isClientSide());
     }
 
     public static void openDoorAt(Level worldIn, BlockPos pos, boolean open, boolean powered) {
@@ -165,7 +165,7 @@ public class BlockEndPirateDoor extends BaseEntityBlock {
     public BlockState getStateForPlacement(BlockPlaceContext p_52739_) {
         BlockPos blockpos = p_52739_.getClickedPos();
         Level level = p_52739_.getLevel();
-        if (blockpos.getY() < level.getMaxBuildHeight() - 1 && level.getBlockState(blockpos.above()).canBeReplaced(p_52739_) && level.getBlockState(blockpos.above(2)).canBeReplaced(p_52739_)) {
+        if (blockpos.getY() < level.getMaxY() && level.getBlockState(blockpos.above()).canBeReplaced(p_52739_) && level.getBlockState(blockpos.above(2)).canBeReplaced(p_52739_)) {
             boolean flag = level.hasNeighborSignal(blockpos) || level.hasNeighborSignal(blockpos.above());
             return this.defaultBlockState().setValue(HORIZONTAL_FACING, p_52739_.getHorizontalDirection()).setValue(HINGE, this.getHinge(p_52739_)).setValue(OPEN, Boolean.valueOf(flag)).setValue(SEGMENT, 0);
         } else {

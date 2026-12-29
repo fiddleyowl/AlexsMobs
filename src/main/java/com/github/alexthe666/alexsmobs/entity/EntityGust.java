@@ -72,7 +72,7 @@ public class EntityGust extends Entity {
         double d0 = this.getX() + vector3d.x;
         double d1 = this.getY() + vector3d.y;
         double d2 = this.getZ() + vector3d.z;
-        if(this.getY() > this.level().getMaxBuildHeight()){
+        if(this.getY() > this.level().getMaxY() + 1){
             this.remove(RemovalReason.DISCARDED);
         }
         this.updateRotation();
@@ -131,7 +131,7 @@ public class EntityGust extends Entity {
         if( p_230299_1_.getBlockPos() != null){
             BlockPos pos = p_230299_1_.getBlockPos();
             if(level().isWaterAt(pos)){
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     this.remove(RemovalReason.DISCARDED);
 
                 }

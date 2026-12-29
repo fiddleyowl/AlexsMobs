@@ -64,7 +64,7 @@ public class EffectDebilitatingSting extends MobEffect {
                     EntityTarantulaHawk baby = AMEntityRegistry.TARANTULA_HAWK.get().create(entity.level());
                     baby.setBaby(true);
                     baby.setPos(entity.getX(), surface.getY() + 0.1F, entity.getZ());
-                    if (!entity.level().isClientSide) {
+                    if (!entity.level().isClientSide()) {
                         baby.finalizeSpawn((ServerLevelAccessor) entity.level(), entity.level().getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.BREEDING, null);
                         entity.level().addFreshEntity(baby);
                     }

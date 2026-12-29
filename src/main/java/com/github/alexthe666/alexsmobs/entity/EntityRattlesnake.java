@@ -147,7 +147,7 @@ public class EntityRattlesnake extends Animal implements IAnimatedEntity {
         }
 
         LivingEntity target = this.getTarget();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (this.isCurled() && (target != null && target.isAlive())) {
                 this.setCurled(false);
             }

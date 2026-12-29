@@ -122,12 +122,12 @@ public class EntityStradpole extends WaterAnimal implements Bucketable {
             if(random.nextFloat() < 0.45F){
                 EntityStraddler straddler = AMEntityRegistry.STRADDLER.get().create(level());
                 straddler.copyPosition(this);
-                if(!this.level().isClientSide && level().addFreshEntity(straddler)){
+                if(!this.level().isClientSide() && level().addFreshEntity(straddler)){
                     this.remove(RemovalReason.DISCARDED);
 
                 }
             }
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.sidedSuccess(this.level().isClientSide());
         }
         if (itemstack.getItem() == Items.LAVA_BUCKET && this.isAlive()) {
             this.gameEvent(GameEvent.ENTITY_INTERACT);
@@ -137,12 +137,12 @@ public class EntityStradpole extends WaterAnimal implements Bucketable {
             ItemStack itemstack2 = ItemUtils.createFilledResult(itemstack, player, itemstack1, false);
             player.setItemInHand(hand, itemstack2);
             Level level = this.level();
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer)player, itemstack1);
             }
 
             this.discard();
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.sidedSuccess(level.isClientSide());
         }
         return super.mobInteract(player, hand);
     }
@@ -317,7 +317,7 @@ public class EntityStradpole extends WaterAnimal implements Bucketable {
 
     public Entity getParent() {
         UUID id = getParentId();
-        if (id != null && !this.level().isClientSide) {
+        if (id != null && !this.level().isClientSide()) {
             return ((ServerLevel) level()).getEntity(id);
         }
         return null;
@@ -325,7 +325,7 @@ public class EntityStradpole extends WaterAnimal implements Bucketable {
 
     private void onEntityHit(EntityHitResult raytraceresult) {
         Entity entity = this.getParent();
-        if (entity instanceof LivingEntity && !this.level().isClientSide && raytraceresult.getEntity() instanceof LivingEntity target) {
+        if (entity instanceof LivingEntity && !this.level().isClientSide() && raytraceresult.getEntity() instanceof LivingEntity target) {
             if(!target.isBlocking()){
                 target.hurt(damageSources().mobProjectile(this, (LivingEntity)entity), 3.0F);
                 target.knockback(0.7F, entity.getX() - this.getX(), entity.getZ() - this.getZ());
@@ -340,7 +340,7 @@ public class EntityStradpole extends WaterAnimal implements Bucketable {
 
     protected void damageShieldFor(Player holder, float damage) {
         if (holder.getUseItem().canPerformAction(ItemAbilities.SHIELD_BLOCK)) {
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 holder.awardStat(Stats.ITEM_USED.get(holder.getUseItem().getItem()));
             }
 
@@ -355,7 +355,7 @@ public class EntityStradpole extends WaterAnimal implements Bucketable {
                     } else {
                         holder.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
                     }
-                    holder.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + this.level().random.nextFloat() * 0.4F);
+                    holder.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
                 }
             }
 

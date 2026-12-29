@@ -25,7 +25,7 @@ public class FlyingFishBootsUtil {
         lassoedTag.putInt(BOOST_TICKS, ticks);
 
         CitadelEntityData.setCitadelTag(entity, lassoedTag);
-        if (!entity.level().isClientSide) {
+        if (!entity.level().isClientSide()) {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, new PropertiesMessage("CitadelPatreonConfig", lassoedTag, entity.getId()));
         } else {
             PacketDistributor.sendToServer(new PropertiesMessage("CitadelPatreonConfig", lassoedTag, entity.getId()));

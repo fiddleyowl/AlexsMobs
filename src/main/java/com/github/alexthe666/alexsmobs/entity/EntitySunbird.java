@@ -188,7 +188,7 @@ public class EntitySunbird extends Animal implements FlyingAnimal {
         prevScorchProgress = this.scorchProgress;
         float f2 = (float) -((float) this.getDeltaMovement().y * (double) Mth.RAD_TO_DEG);
         this.birdPitch = f2;
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             final float radius = 0.35F + random.nextFloat() * 3.5F;
             final float angle = (Maths.STARTING_ANGLE * ((random.nextBoolean() ? -85F : 85F) + this.yBodyRot));
             final float angleMotion = (Maths.STARTING_ANGLE * this.yBodyRot);
@@ -247,7 +247,7 @@ public class EntitySunbird extends Animal implements FlyingAnimal {
                 scorchProgress--;
         }
 
-        if (scorching && scorchProgress == 20F && !this.level().isClientSide) {
+        if (scorching && scorchProgress == 20F && !this.level().isClientSide()) {
             if(fullScorchTime > 30){
                 this.setScorching(false);
             }else if(fullScorchTime % 5 == 0){
@@ -440,7 +440,7 @@ public class EntitySunbird extends Animal implements FlyingAnimal {
             final double extraZ = gatheringCircleDist * Mth.cos(angle);
             if (orbitPos != null) {
                 BlockPos pos = AMBlockPos.fromCoords(orbitPos.getX() + extraX, orbitPos.getY() + parentEntity.random.nextInt(2) + 2, orbitPos.getZ() + extraZ);
-                if (parentEntity.level().isEmptyBlock(new BlockPos(pos))) {
+                if (parentEntity.level().isEmptyBlock(pos.immutable())) {
                     return pos;
                 }
             }

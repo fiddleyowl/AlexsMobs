@@ -128,7 +128,7 @@ public class EntityRockyRoller extends Monster implements ICustomCollisions {
                 rollProgress--;
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setAngry(this.getTarget() != null && this.getTarget().isAlive() && this.distanceToSqr(this.getTarget()) < 20 * 20);
         }
         if (this.isRolling() && rollCooldown <= 0) {
@@ -173,7 +173,7 @@ public class EntityRockyRoller extends Monster implements ICustomCollisions {
         }
         if (!this.level().canSeeSky(this.blockPosition()) && this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             BlockPos ceil = this.blockPosition().offset(0, 2, 0);
-            while ((!level().getBlockState(ceil).isSolid() || level().getBlockState(ceil).getBlock() == Blocks.POINTED_DRIPSTONE) && ceil.getY() < level().getMaxBuildHeight()) {
+            while ((!level().getBlockState(ceil).isSolid() || level().getBlockState(ceil).getBlock() == Blocks.POINTED_DRIPSTONE) && ceil.getY() <= level().getMaxY()) {
                 ceil = ceil.above();
             }
             final int i = 2 + random.nextInt(2);
@@ -185,7 +185,7 @@ public class EntityRockyRoller extends Monster implements ICustomCollisions {
             for (BlockPos blockpos1 : BlockPos.betweenClosed(ceil.offset(-i, -j, -k), ceil.offset(i, j, k))) {
                 if (blockpos1.distSqr(ceil) <= fTimesF && level().getBlockState(blockpos1).getBlock() instanceof Fallable) {
                     if (isHangingDripstone(blockpos1)) {
-                        while (isHangingDripstone(blockpos1.above()) && blockpos1.getY() < level().getMaxBuildHeight()) {
+                        while (isHangingDripstone(blockpos1.above()) && blockpos1.getY() <= level().getMaxY()) {
                             blockpos1 = blockpos1.above();
                         }
                         if (isHangingDripstone(blockpos1)) {
@@ -233,7 +233,7 @@ public class EntityRockyRoller extends Monster implements ICustomCollisions {
 
     private void handleRoll() {
         ++this.rollCounter;
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (this.horizontalCollision && earthquakeCooldown == 0 & this.isAngry()) {
                 earthquakeCooldown = maxRollTime;
                 this.earthquake();
@@ -436,7 +436,7 @@ public class EntityRockyRoller extends Monster implements ICustomCollisions {
             double extraX = radius * Mth.sin(Mth.PI + angle);
             double extraZ = radius * Mth.cos(angle);
             BlockPos circlePos = new BlockPos((int) (target.getX() + extraX), (int) target.getEyeY(), (int) (target.getZ() + extraZ));
-            while (!EntityRockyRoller.this.level().getBlockState(circlePos).isAir() && circlePos.getY() < EntityRockyRoller.this.level().getMaxBuildHeight()) {
+            while (!EntityRockyRoller.this.level().getBlockState(circlePos).isAir() && circlePos.getY() <= EntityRockyRoller.this.level().getMaxY()) {
                 circlePos = circlePos.above();
             }
             while (!EntityRockyRoller.this.level().getBlockState(circlePos.below()).entityCanStandOn(EntityRockyRoller.this.level(), circlePos.below(), EntityRockyRoller.this) && circlePos.getY() > 1) {

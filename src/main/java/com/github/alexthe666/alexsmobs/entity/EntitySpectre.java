@@ -165,7 +165,7 @@ public class EntitySpectre extends Animal implements FlyingAnimal {
                 this.dropLeash(true, true);
             }
             // Custom leash handling for spectre (from tickLeash replacement)
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 if (f > 30) {
                     double dx = (this.getLeashHolder().getX() - this.getX()) / (double) f;
                     double dy = (this.getLeashHolder().getY() - this.getY()) / (double) f;

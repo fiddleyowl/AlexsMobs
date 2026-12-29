@@ -34,7 +34,7 @@ public class ItemAnimalDictionary extends Item {
             CriteriaTriggers.CONSUME_ITEM.trigger(serverplayerentity, itemStackIn);
             serverplayerentity.awardStat(Stats.ITEM_USED.get(this));
         }
-        if (playerIn.level().isClientSide && target.getEncodeId() != null && target.getEncodeId().contains(AlexsMobs.MODID + ":")) {
+        if (playerIn.level().isClientSide() && target.getEncodeId() != null && target.getEncodeId().contains(AlexsMobs.MODID + ":")) {
             usedOnEntity = true;
             String id = target.getEncodeId().replace(AlexsMobs.MODID + ":", "");
             if(target instanceof EntityBoneSerpent || target instanceof EntityBoneSerpentPart){
@@ -65,7 +65,7 @@ public class ItemAnimalDictionary extends Item {
                 CriteriaTriggers.CONSUME_ITEM.trigger(serverplayerentity, itemStackIn);
                 serverplayerentity.awardStat(Stats.ITEM_USED.get(this));
             }
-            if (worldIn.isClientSide) {
+            if (worldIn.isClientSide()) {
                 AlexsMobs.PROXY.openBookGUI(itemStackIn);
             }
         }

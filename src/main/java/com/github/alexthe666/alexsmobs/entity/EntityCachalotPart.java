@@ -48,7 +48,7 @@ public class EntityCachalotPart extends PartEntity<EntityCachalotWhale> {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if(this.level().isClientSide && this.getParent() != null){
+        if(this.level().isClientSide() && this.getParent() != null){
             AlexsMobs.sendMSGToServer(new MessageInteractMultipart(this.getParent().getId(), hand == InteractionHand.OFF_HAND));
         }
         return this.getParent() == null ? InteractionResult.PASS : this.getParent().mobInteract(player, hand);
@@ -70,7 +70,7 @@ public class EntityCachalotPart extends PartEntity<EntityCachalotWhale> {
     }
 
     public boolean hurt(DamageSource source, float amount) {
-        if(this.level().isClientSide && this.getParent() != null && !this.getParent().isInvulnerableTo(source)){
+        if(this.level().isClientSide() && this.getParent() != null && !this.getParent().isInvulnerableTo(source)){
             Identifier key = this.level().registryAccess().registry(Registries.DAMAGE_TYPE).get().getKey(source.type());
             if(key != null){
                 AlexsMobs.sendMSGToServer(new MessageHurtMultipart(this.getId(), this.getParent().getId(), amount, key.toString()));

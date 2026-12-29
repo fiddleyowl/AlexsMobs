@@ -219,7 +219,7 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
                     EntityLeafcutterAnt leafcutterAnt = AMEntityRegistry.LEAFCUTTER_ANT.get().create(level());
                     leafcutterAnt.copyPosition(this);
                     leafcutterAnt.setAge(-24000);
-                    if(!this.level().isClientSide){
+                    if(!this.level().isClientSide()){
                         level().broadcastEntityEvent(this, (byte)18);
                         level().addFreshEntity(leafcutterAnt);
                     }
@@ -270,7 +270,7 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
         }
         // Step height is now set via attributes in 1.21, not setMaxUpStep()
         Vec3 vector3d = this.getDeltaMovement();
-        if (!this.level().isClientSide && !this.isQueen()) {
+        if (!this.level().isClientSide() && !this.isQueen()) {
             this.setBesideClimbableBlock(this.horizontalCollision || this.verticalCollision && !this.onGround());
             if (this.onGround() || this.isInWaterOrBubble() || this.isInLava()) {
                 this.entityData.set(ATTACHED_FACE, Direction.DOWN);
@@ -322,7 +322,7 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
             attachChangeProgress = 1F;
         }
         this.prevAttachDir = attachmentFacing;
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (attachmentFacing == Direction.UP && !this.isUpsideDownNavigator) {
                 switchNavigator(false);
             }
@@ -404,7 +404,7 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
     }
 
     protected void customServerAiStep() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.updatePersistentAnger((ServerLevel)this.level(), false);
         }
     }

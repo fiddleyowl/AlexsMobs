@@ -123,7 +123,7 @@ public class ServerEvents {
 
     @SubscribeEvent
     public static void onServerTick(LevelTickEvent.Post tick) {
-        if (!tick.getLevel().isClientSide && tick.getLevel() instanceof ServerLevel serverWorld) {
+        if (!tick.getLevel().isClientSide() && tick.getLevel() instanceof ServerLevel serverWorld) {
             BEACHED_CACHALOT_WHALE_SPAWNER_MAP.computeIfAbsent(serverWorld,
                     k -> new BeachedCachalotWhaleSpawner(serverWorld));
             BeachedCachalotWhaleSpawner spawner = BEACHED_CACHALOT_WHALE_SPAWNER_MAP.get(serverWorld);
@@ -139,7 +139,7 @@ public class ServerEvents {
                     endpoint = new BlockPos(endpoint.getX(), Math.max(heightFromMap, endpoint.getY()), endpoint.getZ());
                     player.teleportTo(endpointWorld, endpoint.getX() + 0.5D, endpoint.getY() + 0.5D,
                             endpoint.getZ() + 0.5D, player.getYRot(), player.getXRot());
-                    ChunkPos chunkpos = new ChunkPos(endpoint);
+                    ChunkPos chunkpos = ChunkPos.containing(endpoint);
                     endpointWorld.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkpos, 1,
                             player.getId());
                     player.connection.send(new ClientboundSetExperiencePacket(player.experienceProgress,
@@ -235,14 +235,14 @@ public class ServerEvents {
             iLeftClick.onLeftClick(rightItem, event.getEntity());
             flag = true;
         }
-        if (flag && event.getLevel().isClientSide) {
+        if (flag && event.getLevel().isClientSide()) {
             AlexsMobs.sendMSGToServer(MessageSwingArm.INSTANCE);
         }
     }
 
     @SubscribeEvent
     public static void onStruckByLightning(EntityStruckByLightningEvent event) {
-        if (event.getEntity().getType() == EntityTypes.SQUID && !event.getEntity().level().isClientSide) {
+        if (event.getEntity().getType() == EntityTypes.SQUID && !event.getEntity().level().isClientSide()) {
             ServerLevel level = (ServerLevel) event.getEntity().level();
             event.setCanceled(true);
             EntityGiantSquid squid = AMEntityRegistry.GIANT_SQUID.get().create(level);
@@ -264,7 +264,7 @@ public class ServerEvents {
     @SubscribeEvent
     public static void onProjectileHit(ProjectileImpactEvent event) {
         if (event.getRayTraceResult() instanceof EntityHitResult hitResult
-                && hitResult.getEntity() instanceof EntityEmu emu && !event.getEntity().level().isClientSide) {
+                && hitResult.getEntity() instanceof EntityEmu emu && !event.getEntity().level().isClientSide()) {
             if (event.getEntity() instanceof AbstractArrow arrow) {
                 // In 1.21, setPierceLevel is private - arrow piercing is handled via item properties
                 // Restored using Mixin Accessor
@@ -296,7 +296,7 @@ public class ServerEvents {
                 if (!emu.horizontalCollision) {
                     emu.move(MoverType.SELF, new Vec3(vector3d2.x() * 0.25F, 0.1F, vector3d2.z() * 0.25F));
                 }
-                if (!event.getEntity().level().isClientSide) {
+                if (!event.getEntity().level().isClientSide()) {
                     if (event.getEntity() instanceof Projectile projectile) {
                         if (projectile.getOwner() instanceof ServerPlayer serverPlayer) {
                             AMAdvancementTriggerRegistry.EMU_DODGE.get().trigger(serverPlayer);
@@ -394,7 +394,7 @@ public class ServerEvents {
     public static void onInteractWithEntity(PlayerInteractEvent.EntityInteract event) {
         if (event.getTarget() instanceof LivingEntity living) {
             if (!event.getEntity().isShiftKeyDown() && VineLassoUtil.hasLassoData(living)) {
-                if (!event.getEntity().level().isClientSide) {
+                if (!event.getEntity().level().isClientSide()) {
                     event.getTarget().spawnAtLocation(new ItemStack(AMItemRegistry.VINE_LASSO.get()));
                 }
                 VineLassoUtil.lassoTo(null, living);
@@ -434,7 +434,7 @@ public class ServerEvents {
             if (living instanceof Rabbit rabbit && event.getItemStack().getItem() == AMItemRegistry.MUNGAL_SPORES.get()
                     && AMConfig.bunfungusTransformation) {
                 final var random = ThreadLocalRandom.current();
-                if (!event.getEntity().level().isClientSide && random.nextFloat() < 0.15F) {
+                if (!event.getEntity().level().isClientSide() && random.nextFloat() < 0.15F) {
                     final EntityBunfungus bunfungus = rabbit.convertTo(AMEntityRegistry.BUNFUNGUS.get(), true);
                     if (bunfungus != null) {
                         event.getEntity().level().addFreshEntity(bunfungus);
@@ -536,8 +536,8 @@ public class ServerEvents {
             Biome biome = event.getLevel().getBiome(entity.blockPosition()).value();
             if (RAND.nextFloat() <= AMConfig.elephantTraderSpawnChance
                     && (!AMConfig.limitElephantTraderBiomes || biome.getBaseTemperature() >= 1.0F)) {
-                ChunkPos chunkPos = new ChunkPos(trader.blockPosition());
-                if (event.getLevel().getChunkSource().getChunkNow(chunkPos.x, chunkPos.z) != null) {
+                ChunkPos chunkPos = ChunkPos.containing(trader.blockPosition());
+                if (event.getLevel().getChunkSource().getChunkNow(chunkPos.x(), chunkPos.z()) != null) {
                     EntityElephant elephant = AMEntityRegistry.ELEPHANT.get().create(trader.level());
                     elephant.copyPosition(trader);
                     if (elephant.canSpawnWithTraderHere()) {
@@ -754,7 +754,7 @@ public class ServerEvents {
             }
         }
         if (entity.getItemBySlot(EquipmentSlot.HEAD).getItem() == AMItemRegistry.SOMBRERO.get()
-                && !entity.level().isClientSide && AlexsMobs.isAprilFools() && entity.isInWaterOrBubble()) {
+                && !entity.level().isClientSide() && AlexsMobs.isAprilFools() && entity.isInWaterOrBubble()) {
             RandomSource random = entity.getRandom();
             if (random.nextInt(245) == 0 && !EntitySeaBear.isMobSafe(entity)) {
                 final int dist = 32;

@@ -227,7 +227,7 @@ public class EntitySeal extends Animal implements ISemiAquatic, IHerdPanic, ITar
                 level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, understate), particleX, particleY, particleZ, motX, motY, motZ);
             }
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (isBasking()) {
                 if (this.getLastHurtByMob() != null || isInLove() || revengeCooldown > 0 || this.isInWaterOrBubble() || this.getTarget() != null || baskingTimer > 1000 && this.getRandom().nextInt(100) == 0) {
                     this.setBasking(false);
@@ -280,7 +280,7 @@ public class EntitySeal extends Animal implements ISemiAquatic, IHerdPanic, ITar
             if(this.bobbingProgress > 0F){
                 this.bobbingProgress--;
             }
-            if(!this.level().isClientSide && random.nextInt(300) == 0 && !this.isInWater() && this.revengeCooldown == 0){
+            if(!this.level().isClientSide() && random.nextInt(300) == 0 && !this.isInWater() && this.revengeCooldown == 0){
                 bob = 20 + random.nextInt(20);
                 this.entityData.set(BOB_TICKS, bob);
             }

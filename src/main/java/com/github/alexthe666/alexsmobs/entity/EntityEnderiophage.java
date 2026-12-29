@@ -236,7 +236,7 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
                         this.removeVehicle();
                     }
                     this.setPhagePitch(0F);
-                    if (!this.level().isClientSide && attachTime > 15) {
+                    if (!this.level().isClientSide() && attachTime > 15) {
                         LivingEntity target = (LivingEntity) mount;
                         float dmg = 1F;
                         if (target.getHealth() > target.getMaxHealth() * 0.2F) {
@@ -274,7 +274,7 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
                                         this.playSound(SoundEvents.ITEM_BREAK, this.getSoundVolume(), this.getVoicePitch());
                                         this.setMissingEye(true);
                                     }
-                                    if (!this.level().isClientSide) {
+                                    if (!this.level().isClientSide()) {
                                         this.setTarget(null);
                                         this.setLastHurtMob(null);
                                         this.setLastHurtByMob(null);
@@ -350,7 +350,7 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
         if (squishCooldown > 0) {
             squishCooldown--;
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (!this.isPassenger() && attachTime != 0) {
                 attachTime = 0;
             }
@@ -381,7 +381,7 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
         this.yHeadRot = this.getYRot();
         this.setPhagePitch(-90F);
         if (this.isAlive() && this.isFlying() && randomMotionSpeed > 0.75F && this.getDeltaMovement().lengthSqr() > 0.02D) {
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 float pitch = -this.getPhagePitch() / 90F;
                 float radius = this.getBbWidth() * 0.2F * -pitch;
                 float angle = (Maths.STARTING_ANGLE * this.getYRot());
@@ -410,7 +410,7 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
         this.lastTentacleAngle = this.tentacleAngle;
         this.phageRotation += this.rotationVelocity;
         if ((double) this.phageRotation > (Math.PI * 2D)) {
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 this.phageRotation = Mth.TWO_PI;
             } else {
                 this.phageRotation = (float) ((double) this.phageRotation - (Math.PI * 2D));
@@ -433,7 +433,7 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
                 randomMotionSpeed = 0.01F;
             }
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (isFlying() && this.isLandNavigator) {
                 switchNavigator(false);
             }
@@ -769,7 +769,7 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
                 }
                 if (parentEntity.dismountCooldown == 0 && parentEntity.getBoundingBox().inflate(0.3, 0.3, 0.3).intersects(parentEntity.getTarget().getBoundingBox()) && !isBittenByPhage(parentEntity.getTarget())) {
                     parentEntity.startRiding(parentEntity.getTarget(), true);
-                    if (!parentEntity.level().isClientSide) {
+                    if (!parentEntity.level().isClientSide()) {
                         AlexsMobs.sendMSGToAll(new MessageMosquitoMountPlayer(parentEntity.getId(), parentEntity.getTarget().getId()));
                     }
                 }

@@ -136,7 +136,7 @@ public class EntityVoidWorm extends Monster {
 
     public void die(DamageSource cause) {
        super.die(cause);
-       if(!this.level().isClientSide && !this.isSplitter()){
+       if(!this.level().isClientSide() && !this.isSplitter()){
            if(cause != null && cause.getEntity() instanceof ServerPlayer) {
                AMAdvancementTriggerRegistry.VOID_WORM_SLAY_HEAD.get().trigger((ServerPlayer) cause.getEntity());
            }
@@ -161,7 +161,7 @@ public class EntityVoidWorm extends Monster {
 
     private void placeDropsSafely(Collection<ItemEntity> drops) {
         BlockPos pos = this.blockPosition();
-        while(!level().getBlockState(pos).canBeReplaced() && pos.getY() < level().getMaxBuildHeight() - 2){
+        while(!level().getBlockState(pos).canBeReplaced() && pos.getY() < level().getMaxY() - 1){
             pos = pos.above();
         }
         int radius = 2;
@@ -253,7 +253,7 @@ public class EntityVoidWorm extends Monster {
 
     public Entity getChild() {
         UUID id = getChildId();
-        if (id != null && !this.level().isClientSide) {
+        if (id != null && !this.level().isClientSide()) {
             return ((ServerLevel) level()).getEntity(id);
         }
         return null;
@@ -286,7 +286,7 @@ public class EntityVoidWorm extends Monster {
         } else if (this.getWormAngle() < 0) {
             this.setWormAngle(Math.min(this.getWormAngle() + 20, 0));
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (!fullyThrough) {
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0.9F, 0.9F, 0.9F).add(0, -0.01, 0));
             } else {
@@ -332,7 +332,7 @@ public class EntityVoidWorm extends Monster {
         yBodyRot = getYRot();
         final float f2 = (float) -((float) this.getDeltaMovement().y * (double) Mth.RAD_TO_DEG);
         this.setXRot(f2);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             Entity child = getChild();
             if (child == null) {
                 LivingEntity partParent = this;
@@ -380,7 +380,7 @@ public class EntityVoidWorm extends Monster {
         if (updatePostSummon) {
             updatePostSummon = false;
         }
-        if (!this.isSilent() && !this.level().isClientSide) {
+        if (!this.isSilent() && !this.level().isClientSide()) {
             this.level().broadcastEntityEvent(this, (byte) 67);
         }
     }
@@ -462,7 +462,7 @@ public class EntityVoidWorm extends Monster {
     }
 
     public void resetWormScales() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             Entity child = getChild();
             if (child == null) {
                 LivingEntity nextPart = this;
@@ -620,7 +620,7 @@ public class EntityVoidWorm extends Monster {
     }
 
     public void createPortal(Vec3 from, Vec3 to, @Nullable Direction outDir) {
-        if (!this.level().isClientSide && portalTarget == null) {
+        if (!this.level().isClientSide() && portalTarget == null) {
             Vec3 Vector3d = new Vec3(this.getX(), this.getEyeY(), this.getZ());
             HitResult result = this.level().clip(new ClipContext(Vector3d, from, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             Vec3 vec = result.getLocation() != null ? result.getLocation() : this.position();
@@ -634,7 +634,7 @@ public class EntityVoidWorm extends Monster {
             Direction dir = Direction.getNearest(dirVec.x, dirVec.y, dirVec.z);
             portal.setAttachmentFacing(dir);
             portal.setLifespan(10000);
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 level().addFreshEntity(portal);
             }
             portalTarget = portal;
@@ -658,7 +658,7 @@ public class EntityVoidWorm extends Monster {
             return;
         }
         boolean flag = false;
-        if (!this.level().isClientSide && this.blockBreakCounter == 0 && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this)) {
+        if (!this.level().isClientSide() && this.blockBreakCounter == 0 && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this)) {
             for (int a = (int) Math.round(this.getBoundingBox().minX); a <= (int) Math.round(this.getBoundingBox().maxX); a++) {
                 for (int b = (int) Math.round(this.getBoundingBox().minY) - 1; (b <= (int) Math.round(this.getBoundingBox().maxY) + 1) && (b <= 127); b++) {
                     for (int c = (int) Math.round(this.getBoundingBox().minZ); c <= (int) Math.round(this.getBoundingBox().maxZ); c++) {

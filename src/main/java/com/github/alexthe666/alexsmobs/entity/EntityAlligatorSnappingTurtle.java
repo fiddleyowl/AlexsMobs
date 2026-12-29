@@ -184,7 +184,7 @@ public class EntityAlligatorSnappingTurtle extends Animal implements ISemiAquati
         if (chaseTime < 0)
             chaseTime++;
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setBesideClimbableBlock(this.horizontalCollision && this.isInWater());
             if (this.isWaiting()) {
                 waitTime++;

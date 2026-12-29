@@ -271,7 +271,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
         }
         this.FlutterRotation += this.rotationVelocity;
         if ((double) this.FlutterRotation > (Mth.TWO_PI)) {
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 this.FlutterRotation = Mth.TWO_PI;
             } else {
                 this.FlutterRotation = (float) ((double) this.FlutterRotation - (Mth.TWO_PI));
@@ -296,7 +296,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
                 randomMotionSpeed = 0.01F;
             }
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (isFlying() && this.isLandNavigator) {
                 switchNavigator(false);
             }
@@ -341,7 +341,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
         if (shooting) {
             this.incrementFlutterPitch(-30);
         }
-        if (!this.level().isClientSide && shooting && shootProgress == 5F) {
+        if (!this.level().isClientSide() && shooting && shootProgress == 5F) {
             if (this.getTarget() != null) {
                 this.spit(this.getTarget());
             }
@@ -431,7 +431,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
                     player.drop(fish, false);
                 }
                 this.remove(RemovalReason.DISCARDED);
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return InteractionResult.sidedSuccess(this.level().isClientSide());
             } else {
                 this.setCommand(this.getCommand() + 1);
                 if (this.getCommand() == 3) {
@@ -478,7 +478,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
     protected void dropEquipment() {
         super.dropEquipment();
         if (this.isPotted()) {
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.spawnAtLocation(Items.FLOWER_POT);
             }
         }

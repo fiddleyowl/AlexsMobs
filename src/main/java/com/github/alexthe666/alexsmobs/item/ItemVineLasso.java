@@ -64,7 +64,7 @@ public class ItemVineLasso extends Item {
     }
 
     public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity livingEntityIn, int i) {
-        if (!worldIn.isClientSide) {
+        if (!worldIn.isClientSide()) {
             boolean left = false;
             if (livingEntityIn.getUsedItemHand() == InteractionHand.OFF_HAND
                     && livingEntityIn.getMainArm() == HumanoidArm.RIGHT
@@ -76,7 +76,7 @@ public class ItemVineLasso extends Item {
             EntityVineLasso lasso = new EntityVineLasso(worldIn, livingEntityIn);
             Vec3 vector3d = livingEntityIn.getViewVector(1.0F);
             lasso.shoot((double) vector3d.x(), (double) vector3d.y(), (double) vector3d.z(), getPowerForTime(power), 1);
-            if (!worldIn.isClientSide) {
+            if (!worldIn.isClientSide()) {
                 worldIn.addFreshEntity(lasso);
             }
             stack.shrink(1);

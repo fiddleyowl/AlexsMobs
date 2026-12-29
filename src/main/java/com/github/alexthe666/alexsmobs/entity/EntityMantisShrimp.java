@@ -447,7 +447,7 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
             if(punchProgress == 1){
                 this.playSound(AMSoundRegistry.MANTIS_SHRIMP_SNAP.get(), this.getVoicePitch(), this.getSoundVolume());
             }
-            if (punchProgress == 2 && this.level().isClientSide && this.isInWater()) {
+            if (punchProgress == 2 && this.level().isClientSide() && this.isInWater()) {
                 for (int i = 0; i < 10 + random.nextInt(8); i++) {
                     double d2 = this.random.nextGaussian() * 0.6D;
                     double d0 = this.random.nextGaussian() * 0.2D;

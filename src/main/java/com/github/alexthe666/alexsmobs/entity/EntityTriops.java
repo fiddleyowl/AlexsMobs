@@ -285,7 +285,7 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
             this.gameEvent(GameEvent.EAT);
             this.playSound(SoundEvents.CAT_EAT, this.getVoicePitch(), this.getSoundVolume());
             this.heal(5);
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 if (breedCooldown == 0 && !fedCarrot) {
                     this.fedCarrot = true;
                     this.level().broadcastEntityEvent(this, (byte) 67);
@@ -305,7 +305,7 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
             this.playSound(SoundEvents.CAT_EAT, this.getVoicePitch(), this.getSoundVolume());
             this.heal(5);
             if (itemstack.is(AMTagRegistry.TRIOPS_BREEDABLES)) {
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     if (breedCooldown == 0) {
                         this.level().broadcastEntityEvent(this, (byte) 67);
                     }

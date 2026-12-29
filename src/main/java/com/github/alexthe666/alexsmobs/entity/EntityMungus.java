@@ -160,7 +160,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
 
     public void tick(){
         super.tick();
-        if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.timeUntilNextEgg <= 0) {
+        if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.timeUntilNextEgg <= 0) {
             ItemEntity dropped = this.spawnAtLocation(AMItemRegistry.MUNGAL_SPORES.get());
             dropped.setDefaultPickUpDelay();
             this.timeUntilNextEgg = this.random.nextInt(24000) + 24000;
@@ -218,12 +218,12 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
             float r3 = 6F * (random.nextFloat() - 0.5F);
             this.level().addParticle(ParticleTypes.EXPLOSION, this.getX() + r1, this.getY() + 0.5F + r2, this.getZ() + r3, r1 * 4, r2 * 4, r3 * 4);
         }
-        if(!this.level().isClientSide){
+        if(!this.level().isClientSide()){
             ServerLevel serverLevel = (ServerLevel) level();
             final int radius = 3;
-            final int j = radius + level().random.nextInt(1);
-            final int k = (radius + level().random.nextInt(1));
-            final int l = radius + level().random.nextInt(1);
+            final int j = radius + level().getRandom().nextInt(1);
+            final int k = (radius + level().getRandom().nextInt(1));
+            final int l = radius + level().getRandom().nextInt(1);
             final float f = (float) (j + k + l) * 0.333F + 0.5F;
             final float ff = f * f;
             final double ffDouble = ff;
@@ -254,7 +254,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
             BlockState finalTransformState = transformState;
             TagKey<Block> finalTransformReplace = transformMatches;
 
-            if (AMConfig.mungusBiomeTransformationType == 2 && !this.level().isClientSide) {
+            if (AMConfig.mungusBiomeTransformationType == 2 && !this.level().isClientSide()) {
                 transformBiome(center, biome);
             }
             this.gameEvent(GameEvent.EXPLODE);
@@ -262,11 +262,11 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
             if (!isReverting()) {
                 BlockPos.betweenClosedStream(center.offset(-j, -k, -l), center.offset(j, k, l)).forEach(blockpos -> {
                     if (blockpos.distSqr(center) <= ffDouble) {
-                        if (level().random.nextFloat() > (float) blockpos.distSqr(center) / ff) {
+                        if (level().getRandom().nextFloat() > (float) blockpos.distSqr(center) / ff) {
                             if (level().getBlockState(blockpos).is(finalTransformReplace) && !level().getBlockState(blockpos.above()).canOcclude()) {
                                 level().setBlockAndUpdate(blockpos, finalTransformState);
                             }
-                            if (level().random.nextInt(4) == 0 && level().getBlockState(blockpos).isSolid() && level().getFluidState(blockpos.above()).isEmpty() && !level().getBlockState(blockpos.above()).canOcclude()) {
+                            if (level().getRandom().nextInt(4) == 0 && level().getBlockState(blockpos).isSolid() && level().getFluidState(blockpos.above()).isEmpty() && !level().getBlockState(blockpos.above()).canOcclude()) {
                                 level().setBlockAndUpdate(blockpos.above(), this.getMushroomState());
                             }
                         }
@@ -333,14 +333,14 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
                 }
             }
             setChunkBiomes(chunk, container);
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 //AlexsMobs.sendMSGToAll(new MessageMungusBiomeChange(this.getId(), pos.getX(), pos.getZ(), biome.unwrapKey().map(k -> k.identifier()).orElse(null).toString()));
             }
         } else {
             if (biome == null) {
                 return;
             }
-            if (container != null && !this.level().isClientSide) {
+            if (container != null && !this.level().isClientSide()) {
                 for (int biomeX = 0; biomeX < 4; ++biomeX) {
                     for (int biomeY = 0; biomeY < 4; ++biomeY) {
                         for (int biomeZ = 0; biomeZ < 4; ++biomeZ) {
@@ -499,9 +499,9 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
                                 float r3 = 3F * (random.nextFloat() - 0.5F);
                                 this.level().addParticle(ParticleTypes.EXPLOSION, t.getX() + 0.5F + r1, t.getY() + 0.5F + r2, t.getZ() + 0.5F + r3, r1 * 4, r2 * 4, r3 * 4);
                             }
-                            if (!this.level().isClientSide) {
+                            if (!this.level().isClientSide()) {
                                 this.level().levelEvent(2005, t, 0);
-                                igrowable.performBonemeal((ServerLevel) this.level(), this.level().random, t, state);
+                                igrowable.performBonemeal((ServerLevel) this.level(), this.level().getRandom(), t, state);
                                 flag = level().getBlockState(t).getBlock() != state.getBlock();
                             }
                         }

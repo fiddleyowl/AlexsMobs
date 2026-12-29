@@ -185,7 +185,7 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
         if (!this.isCharging() && chargeProgress > 0F) {
             chargeProgress--;
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (snowTimer == 0) {
                 snowTimer = 200 + random.nextInt(400);
                 if (this.isSnowy()) {
@@ -266,7 +266,7 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
             feedingsSinceLastShear = 0;
             this.setSheared(false);
         }
-        if (!this.level().isClientSide && this.isCharging() && (this.getTarget() == null && this.chargePartner == null || this.isInWaterOrBubble())) {
+        if (!this.level().isClientSide() && this.isCharging() && (this.getTarget() == null && this.chargePartner == null || this.isInWaterOrBubble())) {
             this.setCharging(false);
         }
         AnimationHandler.INSTANCE.updateAnimations(this);
@@ -313,7 +313,7 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
         final ItemStack itemstack = player.getItemInHand(hand);
         final Item item = itemstack.getItem();
         final InteractionResult type = super.mobInteract(player, hand);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (item == Items.SNOW && !this.isSnowy()) {
                 this.usePlayerItem(player, hand, itemstack);
                 this.permSnow = true;
@@ -348,7 +348,7 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
             return;
         }
         boolean flag = false;
-        if (!this.level().isClientSide && this.blockBreakCounter == 0 && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this)) {
+        if (!this.level().isClientSide() && this.blockBreakCounter == 0 && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this)) {
             for (int a = (int) Math.round(this.getBoundingBox().minX); a <= (int) Math.round(this.getBoundingBox().maxX); a++) {
                 for (int b = (int) Math.round(this.getBoundingBox().minY) - 1; (b <= (int) Math.round(this.getBoundingBox().maxY) + 1) && (b <= 127); b++) {
                     for (int c = (int) Math.round(this.getBoundingBox().minZ); c <= (int) Math.round(this.getBoundingBox().maxZ); c++) {

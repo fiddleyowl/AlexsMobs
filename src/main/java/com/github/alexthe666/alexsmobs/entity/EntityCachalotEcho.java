@@ -103,7 +103,7 @@ public class EntityCachalotEcho extends Entity {
                 whale.recieveEcho();
             }
         }
-        if (!playerLaunched && !this.level().isClientSide && !this.isInWaterOrBubble()) {
+        if (!playerLaunched && !this.level().isClientSide() && !this.isInWaterOrBubble()) {
             remove(RemovalReason.DISCARDED);
         }
         if (this.tickCount > 100) {
@@ -148,7 +148,7 @@ public class EntityCachalotEcho extends Entity {
                 this.remove(RemovalReason.DISCARDED);
                 echo.setReturning(true);
                 echo.shoot(d0, d1, d2, 1, 0);
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     level().addFreshEntity(echo);
                 }
             }
@@ -156,7 +156,7 @@ public class EntityCachalotEcho extends Entity {
     }
 
     protected void onHitBlock(BlockHitResult p_230299_1_) {
-        if (!this.level().isClientSide && !playerLaunched) {
+        if (!this.level().isClientSide() && !playerLaunched) {
             this.remove(RemovalReason.DISCARDED);
         }
     }

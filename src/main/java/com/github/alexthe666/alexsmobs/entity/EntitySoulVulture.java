@@ -207,7 +207,7 @@ public class EntitySoulVulture extends Monster implements FlyingAnimal {
         super.tick();
         this.prevTackleProgress = tackleProgress;
         this.prevFlyProgress = flyProgress;
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if(perchSearchCooldown > 0){
                 perchSearchCooldown--;
             }
@@ -267,7 +267,7 @@ public class EntitySoulVulture extends Monster implements FlyingAnimal {
         } else {
             this.setNoGravity(false);
         }
-        if (this.level().isClientSide  && hasSoulHeart()) {
+        if (this.level().isClientSide()  && hasSoulHeart()) {
             final float radius = 0.25F + random.nextFloat() * 1F;
             final float fly = this.flyProgress * 0.2F;
             final float wingSpread = 15F + 65 * fly + random.nextInt(5);

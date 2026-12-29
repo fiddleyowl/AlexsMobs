@@ -209,7 +209,7 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
         if(slaughterCooldown > 0){
             slaughterCooldown--;
         }
-        if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.timeUntilSpit <= 0) {
+        if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.timeUntilSpit <= 0) {
             this.spawnAtLocation(AMItemRegistry.KOMODO_SPIT.get());
             this.timeUntilSpit = this.random.nextInt(12000) + 24000;
         }
@@ -261,7 +261,7 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
             jostleCooldown--;
         }
 
-        if(!this.level().isClientSide){
+        if(!this.level().isClientSide()){
             if(this.getJostleAngle() < nextJostleAngleFromServer){
                 this.setJostleAngle(this.getJostleAngle() + 1);
 
@@ -465,7 +465,7 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
     @Nullable
     public Entity getJostlingPartner() {
         UUID id = getJostlingPartnerUUID();
-        if (id != null && !this.level().isClientSide) {
+        if (id != null && !this.level().isClientSide()) {
             return ((ServerLevel) level()).getEntity(id);
         }
         return null;
@@ -508,7 +508,7 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
     protected void dropEquipment() {
         super.dropEquipment();
         if (this.isSaddled()) {
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.spawnAtLocation(Items.SADDLE);
             }
         }

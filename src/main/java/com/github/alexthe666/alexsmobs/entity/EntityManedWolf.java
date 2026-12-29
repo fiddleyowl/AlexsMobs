@@ -240,7 +240,7 @@ public class EntityManedWolf extends Animal implements ITargetsDroppedItems, IDa
         prevEarYaw = this.getEarYaw();
         prevDanceProgress = danceProgress;
         prevShakeProgress = shakeProgress;
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             updateEars();
         }
         boolean dance = isDancing();
@@ -263,7 +263,7 @@ public class EntityManedWolf extends Animal implements ITargetsDroppedItems, IDa
         }
         if (this.isShaking()) {
             this.setShakingTime(this.getShakingTime() - 1);
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 double d0 = this.random.nextGaussian() * 0.02D;
                 double d1 = 0.05F + this.random.nextGaussian() * 0.02D;
                 double d2 = this.random.nextGaussian() * 0.02D;

@@ -173,7 +173,7 @@ public class EntityBunfungus extends PathfinderMob implements IAnimatedEntity {
         prevInterestedProgress = interestedProgress;
         prevTransformTime = this.transformsIn();
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.entityData.set(JUMP_ACTIVE, !this.onGround());
         }
 
@@ -214,7 +214,7 @@ public class EntityBunfungus extends PathfinderMob implements IAnimatedEntity {
                 interestedProgress--;
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             final LivingEntity target = this.getTarget();
             if (target != null && target.isAlive()) {
                 if (this.isSleeping()) {
@@ -275,13 +275,13 @@ public class EntityBunfungus extends PathfinderMob implements IAnimatedEntity {
                 }
             }
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (this.transformsIn() > 0) {
                 this.setTransformsIn(this.transformsIn() - 1);
             }
         }
 
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (isRabbitForm()){
                 for (int i = 0; i < 3; i++) {
                     final double d2 = this.random.nextGaussian() * 0.02D;

@@ -378,7 +378,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
             } else if (itemstack.is(net.minecraft.world.item.Items.SHEARS) && this.hasCap()) {
                 this.gameEvent(GameEvent.ENTITY_INTERACT);
                 this.playSound(SoundEvents.SHEEP_SHEAR, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     if (player instanceof ServerPlayer) {
                         itemstack.shrink(1);
                     }
@@ -391,7 +391,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                 this.setLaunched(false);
                 this.ejectPassengers();
                 this.startRiding(player, true);
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     AlexsMobs.sendMSGToAll(new MessageMosquitoMountPlayer(this.getId(), player.getId()));
                 }
                 return InteractionResult.SUCCESS;
@@ -536,7 +536,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
             flapAmount = Math.min(2, flapAmount + 0.2F);
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (isFlying()) {
                 if (this.isLandNavigator)
                     switchNavigator(false);
@@ -771,7 +771,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
             stillTicksCounter = 0;
             launchTime = Math.max(launchTime, 12000);
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (returnControlTime > 0 && owner != null) {
                 this.getLookControl().setLookAt(owner, 30, 30);
             } else {
@@ -851,12 +851,12 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
     }
 
     public void loadChunkOnServer(BlockPos center) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             ServerLevel serverWorld = (ServerLevel) level();
             for (int i = -1; i <= 1; i++) {
                 for (int j = -1; j <= 1; j++) {
-                    ChunkPos pos = new ChunkPos(this.blockPosition().offset(i * 16, 0, j * 16));
-                    serverWorld.setChunkForced(pos.x, pos.z, true);
+                    ChunkPos pos = ChunkPos.containing(this.blockPosition().offset(i * 16, 0, j * 16));
+                    serverWorld.setChunkForced(pos.x(), pos.z(), true);
 
                 }
             }
@@ -871,7 +871,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
         if (this.hasCap()) {
             this.setFlying(true);
             this.getMoveControl().setWantedPosition(this.getX(), this.getY(), this.getZ(), 0.1F);
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 AlexsMobs.sendMSGToServer(new MessageMosquitoDismount(this.getId(), player.getId()));
             }
             AlexsMobs.PROXY.setRenderViewEntity(this);
@@ -1209,7 +1209,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                     this.eagle.setLaunched(false);
                     if (this.eagle.getRidingFalcons(owner) <= 0) {
                         this.eagle.startRiding(owner);
-                        if (!eagle.level().isClientSide) {
+                        if (!eagle.level().isClientSide()) {
                             AlexsMobs.sendMSGToAll(new MessageMosquitoMountPlayer(eagle.getId(), owner.getId()));
                         }
                     } else {

@@ -218,7 +218,7 @@ public class EntityGuster extends Monster {
     public void aiStep() {
         super.aiStep();
         Entity lifted = this.getLiftedEntity();
-        if (lifted == null && !this.level().isClientSide && tickCount % 15 == 0) {
+        if (lifted == null && !this.level().isClientSide() && tickCount % 15 == 0) {
             List<ItemEntity> list = this.level().getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(0.8F));
             ItemEntity closestItem = null;
             for (int i = 0; i < list.size(); ++i) {
@@ -269,7 +269,7 @@ public class EntityGuster extends Monster {
             this.setLiftedEntity(this.getTarget().getId());
             maxLiftTime = 30 + random.nextInt(30);
         }
-        if (!this.level().isClientSide && shootingTicks >= 0) {
+        if (!this.level().isClientSide() && shootingTicks >= 0) {
             if (shootingTicks <= 0) {
                 if (this.getTarget() != null && (lifted == null || lifted.getId() != this.getTarget().getId()) && this.isAlive()) {
                     this.spit(this.getTarget());

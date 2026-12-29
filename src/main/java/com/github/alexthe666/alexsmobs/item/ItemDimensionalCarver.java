@@ -144,7 +144,7 @@ public class ItemDimensionalCarver extends Item {
             double x = tag.getDouble("BLOCKX");
             double y = tag.getDouble("BLOCKY");
             double z = tag.getDouble("BLOCKZ");
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 entityLiving.gameEvent(GameEvent.ITEM_INTERACT_START);
                 entityLiving.playSound(SoundEvents.GLASS_BREAK, 1, 0.5F);
                 EntityVoidPortal portal = new EntityVoidPortal(level, this);

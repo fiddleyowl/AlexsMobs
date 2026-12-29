@@ -197,7 +197,7 @@ public class EntityBananaSlug extends Animal {
         }
 
         Vec3 vector3d = this.getDeltaMovement();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setBesideClimbableBlock(this.horizontalCollision);
             this.setBesideClimbableBlock(this.horizontalCollision || this.verticalCollision && !this.onGround());
             if (this.onGround() || this.isInWaterOrBubble() || this.isInLava()) {
@@ -246,7 +246,7 @@ public class EntityBananaSlug extends Animal {
                 this.setDeltaMovement(vector3d.multiply(1.0D, 0.4D, 1.0D));
             }
         }
-        if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.timeUntilSlime <= 0) {
+        if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.timeUntilSlime <= 0) {
             this.spawnAtLocation(AMItemRegistry.BANANA_SLUG_SLIME.get());
             this.timeUntilSlime = this.random.nextInt(12000) + 24000;
         }
