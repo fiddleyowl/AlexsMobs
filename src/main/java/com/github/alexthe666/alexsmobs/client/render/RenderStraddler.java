@@ -6,11 +6,11 @@ import com.github.alexthe666.alexsmobs.entity.EntityStraddler;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
 public class RenderStraddler extends MobRenderer<EntityStraddler, ModelStraddler> {
@@ -46,7 +46,7 @@ public class RenderStraddler extends MobRenderer<EntityStraddler, ModelStraddler
                 final float back = t <= 15 ? (t - 6) * 0.05F : 0.25F;
                 matrixStackIn.translate(0F, -2.5F + back * 0.5F, 0.35F + back);
                 VertexConsumer ivertexbuilder = bufferIn
-                        .getBuffer(RenderType.entityTranslucent(RenderStradpole.TEXTURE));
+                        .getBuffer(RenderTypes.entityTranslucent(RenderStradpole.TEXTURE));
                 STRADPOLE_MODEL.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn,
                         LivingEntityRenderer.getOverlayCoords(straddler, 0.0F), -1);
                 matrixStackIn.popPose();

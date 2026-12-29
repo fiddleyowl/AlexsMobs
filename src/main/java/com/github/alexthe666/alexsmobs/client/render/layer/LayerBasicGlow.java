@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,7 +19,7 @@ public class LayerBasicGlow<T extends LivingEntity> extends RenderLayer<T, Entit
     public LayerBasicGlow(RenderLayerParent<T, EntityModel<T>> renderer, Identifier texture) {
         super(renderer);
         this.texture = texture;
-        this.renderType = RenderType.eyes(texture);
+        this.renderType = RenderTypes.eyes(texture);
     }
 
     public boolean shouldCombineTextures() {

@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 
@@ -52,7 +53,7 @@ public class RenderSpectre extends MobRenderer<EntitySpectre, ModelSpectre> {
         }
 
         public RenderType renderType() {
-            return RenderType.eyes(TEXTURE_EYES);
+            return RenderTypes.eyes(TEXTURE_EYES);
         }
     }
 

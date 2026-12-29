@@ -11,7 +11,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
@@ -85,7 +85,7 @@ public class ParticleStaticSpark extends Particle {
                 .bufferSource();
         // In 1.21, merged vertex consumers with different formats can cause issues
         // Use entityTranslucent directly without the static particle overlay
-        VertexConsumer portalStatic = multibuffersource$buffersource.getBuffer(RenderType.entityTranslucent(TEXTURES[textureIndex]));
+        VertexConsumer portalStatic = multibuffersource$buffersource.getBuffer(RenderTypes.entityTranslucent(TEXTURES[textureIndex]));
         PoseStack posestack = new PoseStack();
         PoseStack.Pose posestack$pose = posestack.last();
         // Matrix4f matrix4f = posestack$pose.pose();

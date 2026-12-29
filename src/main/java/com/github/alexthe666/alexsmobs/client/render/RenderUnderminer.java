@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -226,7 +227,7 @@ public class RenderUnderminer extends MobRenderer<EntityUnderminer, EntityModel<
     @Nullable
     protected RenderType getRenderType(EntityUnderminer farseer, boolean normal, boolean invis, boolean outline) {
         Identifier resourcelocation = this.getTextureLocation(farseer);
-        return outline ? RenderType.outline(resourcelocation) : AMRenderTypes.getUnderminer(resourcelocation);
+        return outline ? RenderTypes.outline(resourcelocation) : AMRenderTypes.getUnderminer(resourcelocation);
     }
 
     public Identifier getTextureLocation(EntityUnderminer entity) {

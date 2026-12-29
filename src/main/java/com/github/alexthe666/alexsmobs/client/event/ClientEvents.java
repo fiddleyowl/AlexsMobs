@@ -45,12 +45,12 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.LiquidBlockRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -187,13 +187,13 @@ public class ClientEvents {
             float roll = event.getEntity().walkDistO
                     + (event.getEntity().walkDist - event.getEntity().walkDistO) * event.getPartialTick();
             VertexConsumer vertexconsumer = ItemRenderer.getArmorFoilBuffer(event.getMultiBufferSource(),
-                    RenderType.armorCutoutNoCull(ROCKY_CHESTPLATE_TEXTURE),
+                    RenderTypes.armorCutoutNoCull(ROCKY_CHESTPLATE_TEXTURE),
                     event.getEntity().getItemBySlot(EquipmentSlot.CHEST).hasFoil());
             event.getPoseStack().translate(0.0D,
                     event.getEntity().getBbHeight() - event.getEntity().getBbHeight() * 0.5F, 0.0D);
-            event.getPoseStack().mulPose(Axis.YN.rotationDegrees(180F + yRot));
-            event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(180.0F));
-            event.getPoseStack().mulPose(Axis.XP.rotationDegrees(100F * roll));
+            event.getPoseStack().rotate(Axis.YN.rotationDegrees(180F + yRot));
+            event.getPoseStack().rotate(Axis.ZP.rotationDegrees(180.0F));
+            event.getPoseStack().rotate(Axis.XP.rotationDegrees(100F * roll));
             ROCKY_CHESTPLATE_MODEL.setupAnim(event.getEntity(), limbSwing, limbSwingAmount,
                     event.getEntity().tickCount + event.getPartialTick(), 0, 0);
             ROCKY_CHESTPLATE_MODEL.renderToBuffer(event.getPoseStack(), vertexconsumer, event.getPackedLight(),
@@ -224,7 +224,7 @@ public class ClientEvents {
                         && event.getEntity().getBbWidth() > event.getEntity().getBbHeight()) {
             event.getPoseStack().pushPose();
             event.getPoseStack().translate(0.0D, event.getEntity().getBbHeight() + 0.1F, 0.0D);
-            event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(180.0F));
+            event.getPoseStack().rotate(Axis.ZP.rotationDegrees(180.0F));
             event.getEntity().yBodyRotO = -event.getEntity().yBodyRotO;
             event.getEntity().yBodyRot = -event.getEntity().yBodyRot;
             event.getEntity().yHeadRotO = -event.getEntity().yHeadRotO;
@@ -232,7 +232,7 @@ public class ClientEvents {
         }
         if (event.getEntity().hasEffect(AMEffectRegistry.ENDER_FLU)) {
             event.getPoseStack().pushPose();
-            event.getPoseStack().mulPose(Axis.YP.rotationDegrees(
+            event.getPoseStack().rotate(Axis.YP.rotationDegrees(
                     (float) (Math.cos((double) event.getEntity().tickCount * 7F) * Math.PI * (double) 1.2F)));
             float vibrate = 0.05F;
             event.getPoseStack().translate((event.getEntity().getRandom().nextFloat() - 0.5F) * vibrate,
@@ -326,11 +326,11 @@ public class ClientEvents {
                     matrixStackIn.scale(0.5F, 0.5F, 0.5F);
                     matrixStackIn.translate(leftHand ? -falconry.getHandOffset() : falconry.getHandOffset(), -0.6F,
                             -1F);
-                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(yaw));
+                    matrixStackIn.rotate(Axis.YP.rotationDegrees(yaw));
                     if (leftHand) {
-                        matrixStackIn.mulPose(Axis.YP.rotationDegrees(90));
+                        matrixStackIn.rotate(Axis.YP.rotationDegrees(90));
                     } else {
-                        matrixStackIn.mulPose(Axis.YN.rotationDegrees(90));
+                        matrixStackIn.rotate(Axis.YN.rotationDegrees(90));
                     }
                     renderEntity(entity, 0, 0, 0, 0, event.getPartialTick(), matrixStackIn,
                             event.getMultiBufferSource(), event.getPackedLight());

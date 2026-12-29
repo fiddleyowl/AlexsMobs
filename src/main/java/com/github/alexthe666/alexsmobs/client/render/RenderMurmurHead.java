@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -57,7 +58,7 @@ public class RenderMurmurHead extends MobRenderer<EntityMurmurHead, ModelMurmurH
             Vec3 top = head.getNeckTop(partialTicks).subtract(renderingAt);
             Vec3 moveDownFrom = bottom.subtract(top);
             Vec3 moveUpTowards = top.subtract(bottom);
-            RenderType renderType = RenderType.entityCutoutNoCull(getTextureLocation(head));
+            RenderType renderType = RenderTypes.entityCutout(getTextureLocation(head));
             int overlayCoords = getOverlayCoords(head, this.getWhiteOverlayProgress(head, partialTicks));
             matrixStackIn.translate(moveDownFrom.x, moveDownFrom.y - 0.5F, moveDownFrom.z);
             Vec3 currentNeckButt = Vec3.ZERO;

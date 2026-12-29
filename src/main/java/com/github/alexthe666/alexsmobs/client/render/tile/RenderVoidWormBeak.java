@@ -5,9 +5,9 @@ import com.github.alexthe666.alexsmobs.client.model.ModelVoidWormBeak;
 import com.github.alexthe666.alexsmobs.tileentity.TileEntityVoidWormBeak;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 
@@ -33,11 +33,11 @@ public class RenderVoidWormBeak<T extends TileEntityVoidWormBeak> implements Blo
             case SOUTH -> matrixStackIn.translate(0.5, 0.5F, 1.5F);
             case WEST -> matrixStackIn.translate(-0.5F, 0.5F, 0.5F);
         }
-        matrixStackIn.mulPose(dir.getOpposite().getRotation());
+        matrixStackIn.rotate(dir.getOpposite().getRotation());
         matrixStackIn.pushPose();
         matrixStackIn.translate(0, -0.01F, 0.0F);
         HEAD_MODEL.renderBeak(tileEntityIn, partialTicks);
-        HEAD_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)),
+        HEAD_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE)),
                 combinedLightIn, combinedOverlayIn, -1);
         matrixStackIn.popPose();
         matrixStackIn.popPose();

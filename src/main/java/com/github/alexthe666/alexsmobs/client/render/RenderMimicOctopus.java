@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -38,7 +39,7 @@ public class RenderMimicOctopus extends MobRenderer<EntityMimicOctopus, ModelMim
             .parse("alexsmobs:textures/entity/mimic_octopus_eyes.png");
     private static final Identifier GUARDIAN_BEAM_TEXTURE = Identifier
             .withDefaultNamespace("textures/entity/guardian_beam.png");
-    private static final RenderType BEAM_RENDER_TYPE = RenderType.entityCutoutNoCull(GUARDIAN_BEAM_TEXTURE);
+    private static final RenderType BEAM_RENDER_TYPE = RenderTypes.entityCutout(GUARDIAN_BEAM_TEXTURE);
 
     public RenderMimicOctopus(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new ModelMimicOctopus(), 0.4F);
@@ -74,8 +75,8 @@ public class RenderMimicOctopus extends MobRenderer<EntityMimicOctopus, ModelMim
             vector3d2 = vector3d2.normalize();
             float f5 = (float) Math.acos(vector3d2.y);
             float f6 = (float) Math.atan2(vector3d2.z, vector3d2.x);
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(((Mth.PI / 2F) - f6) * Mth.RAD_TO_DEG));
-            matrixStackIn.mulPose(Axis.XP.rotationDegrees(f5 * Mth.RAD_TO_DEG));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(((Mth.PI / 2F) - f6) * Mth.RAD_TO_DEG));
+            matrixStackIn.rotate(Axis.XP.rotationDegrees(f5 * Mth.RAD_TO_DEG));
             int i = 1;
             float f7 = f1 * 0.05F * -1.5F;
             float f8 = f * f;

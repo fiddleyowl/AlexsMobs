@@ -9,6 +9,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nullable;
@@ -32,7 +33,7 @@ public class RenderTarantulaHawk extends MobRenderer<EntityTarantulaHawk, Entity
             this.model = MODEL;
             matrixStackIn.scale(0.9F, 0.9F, 0.9F);
             float f = entitylivingbaseIn.prevDragProgress + (entitylivingbaseIn.dragProgress - entitylivingbaseIn.prevDragProgress) * partialTickTime;
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(f * 180 * 0.2F));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(f * 180 * 0.2F));
         }
     }
 
@@ -45,11 +46,11 @@ public class RenderTarantulaHawk extends MobRenderer<EntityTarantulaHawk, Entity
     protected RenderType getRenderType(EntityTarantulaHawk hawk, boolean b0, boolean b1, boolean b2) {
         Identifier resourcelocation = this.getTextureLocation(hawk);
         if (b1) {
-            return RenderType.itemEntityTranslucentCull(resourcelocation);
+            return RenderTypes.entityTranslucentCull(resourcelocation);
         } else if (b0) {
-            return RenderType.entityTranslucent(resourcelocation);
+            return RenderTypes.entityTranslucent(resourcelocation);
         } else {
-            return b2 ? RenderType.outline(resourcelocation) : null;
+            return b2 ? RenderTypes.outline(resourcelocation) : null;
         }
     }
 

@@ -6,9 +6,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -25,14 +25,14 @@ public class RenderGust extends EntityRenderer<EntityGust> {
         matrixStackIn.pushPose();
         matrixStackIn.translate(0.0D, (double)0.5F, 0.0D);
         if(!entityIn.getVertical()){
-            matrixStackIn.mulPose(Axis.XP.rotationDegrees(180F));
+            matrixStackIn.rotate(Axis.XP.rotationDegrees(180F));
         }else{
-            matrixStackIn.mulPose(Axis.XP.rotationDegrees(-180F));
+            matrixStackIn.rotate(Axis.XP.rotationDegrees(-180F));
 
         }
-        matrixStackIn.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entityIn.yRotO, entityIn.getYRot()) - 90.0F));
+        matrixStackIn.rotate(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entityIn.yRotO, entityIn.getYRot()) - 90.0F));
         matrixStackIn.scale(0.5F, 0.5F, 0.5F);
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityTranslucent(TEXTURE));
+        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityTranslucent(TEXTURE));
         this.model.hideEyes();
         this.model.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
         this.model.animateGust(entityIn, 0, 0, entityIn.tickCount + partialTicks);

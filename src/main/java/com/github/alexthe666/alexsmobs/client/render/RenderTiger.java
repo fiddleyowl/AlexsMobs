@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -172,7 +173,7 @@ public class RenderTiger extends MobRenderer<EntityTiger, ModelTiger> {
         float f1 = (float) (vec3.y - d4);
         float f2 = (float) (vec3.z - d5);
         float f3 = 0.025F;
-        VertexConsumer vertexconsumer = p_115465_.getBuffer(RenderType.leash());
+        VertexConsumer vertexconsumer = p_115465_.getBuffer(RenderTypes.leash());
         Matrix4f matrix4f = p_115464_.last().pose();
         float f4 = (float) (Mth.fastInvSqrt(f * f + f2 * f2) * 0.025F / 2.0F);
         float f5 = f2 * f4;
@@ -228,7 +229,7 @@ public class RenderTiger extends MobRenderer<EntityTiger, ModelTiger> {
     protected RenderType getRenderType(EntityTiger tiger, boolean b0, boolean b1, boolean b2) {
         if (tiger.isStealth()) {
             Identifier resourcelocation = this.getTextureLocation(tiger);
-            return RenderType.itemEntityTranslucentCull(resourcelocation);
+            return RenderTypes.entityTranslucentCull(resourcelocation);
         } else {
             return super.getRenderType(tiger, b0, b1, b2);
         }

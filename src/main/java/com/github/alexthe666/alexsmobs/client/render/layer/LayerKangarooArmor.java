@@ -14,10 +14,10 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -73,7 +73,7 @@ public class LayerKangarooArmor extends RenderLayer<EntityKangaroo, ModelKangaro
             translateToHead(matrixStackIn);
             float f = 0.1F * (float) Math.sin((roo.tickCount + partialTicks) * 0.1F) + (roo.isBaby() ? 0.2F : 0F);
             matrixStackIn.translate(0.0F, -0.75F - f, -0.2F);
-            matrixStackIn.mulPose(Axis.XP.rotationDegrees(90F));
+            matrixStackIn.rotate(Axis.XP.rotationDegrees(90F));
             matrixStackIn.scale(1.3F, 1.3F, 1.3F);
             ItemInHandRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
             renderer.renderItem(roo, haloStack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn,
@@ -118,8 +118,8 @@ public class LayerKangarooArmor extends RenderLayer<EntityKangaroo, ModelKangaro
                 } else {
                     translateToHead(matrixStackIn);
                     matrixStackIn.translate(0, -0.2, -0.1F);
-                    matrixStackIn.mulPose((new Quaternionf()).rotateX(Mth.PI));
-                    matrixStackIn.mulPose((new Quaternionf()).rotateY(Mth.PI));
+                    matrixStackIn.rotate((new Quaternionf()).rotateX(Mth.PI));
+                    matrixStackIn.rotate((new Quaternionf()).rotateY(Mth.PI));
                     matrixStackIn.scale(1.0F, 1.0F, 1.0F);
                     Minecraft.getInstance().getItemRenderer().renderStatic(itemstack, ItemDisplayContext.FIXED,
                             packedLightIn, OverlayTexture.NO_OVERLAY, matrixStackIn, bufferIn, roo.level(), 0);
@@ -181,7 +181,7 @@ public class LayerKangarooArmor extends RenderLayer<EntityKangaroo, ModelKangaro
             int packedLightIn, boolean glintIn, HumanoidModel modelIn, float red, float green, float blue,
             Identifier armorResource, boolean notAVanillaModel) {
         VertexConsumer ivertexbuilder = ItemRenderer.getFoilBuffer(bufferIn,
-                RenderType.entityCutoutNoCull(armorResource), false, glintIn);
+                RenderTypes.entityCutout(armorResource), false, glintIn);
         renderer.getModel().copyPropertiesTo(modelIn);
         float sitProgress = entity.prevSitProgress + (entity.sitProgress - entity.prevSitProgress)
                 * Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
@@ -227,7 +227,7 @@ public class LayerKangarooArmor extends RenderLayer<EntityKangaroo, ModelKangaro
             int packedLightIn, boolean glintIn, HumanoidModel modelIn, float red, float green, float blue,
             Identifier armorResource, boolean notAVanillaModel) {
         VertexConsumer ivertexbuilder = ItemRenderer.getFoilBuffer(bufferIn,
-                RenderType.entityCutoutNoCull(armorResource), false, glintIn);
+                RenderTypes.entityCutout(armorResource), false, glintIn);
         renderer.getModel().copyPropertiesTo(modelIn);
         modelIn.head.xRot = 0F;
         modelIn.head.yRot = 0F;

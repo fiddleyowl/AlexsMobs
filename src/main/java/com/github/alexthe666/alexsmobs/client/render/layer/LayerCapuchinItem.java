@@ -50,7 +50,7 @@ public class LayerCapuchinItem extends RenderLayer<EntityCapuchinMonkey, ModelCa
             matrixStackIn.translate(0, 0.5F, 0F);
             matrixStackIn.scale(1.2F, 1.2F, 1.2F);
             matrixStackIn.pushPose();
-            matrixStackIn.mulPose(Axis.XP.rotationDegrees(f));
+            matrixStackIn.rotate(Axis.XP.rotationDegrees(f));
             VertexConsumer ivertexbuilder = bufferIn.getBuffer(DART_MODEL.renderType(DART_TEXTURE));
             DART_MODEL.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
             matrixStackIn.popPose();
@@ -69,8 +69,8 @@ public class LayerCapuchinItem extends RenderLayer<EntityCapuchinMonkey, ModelCa
                 translateToHand(false, matrixStackIn);
                 matrixStackIn.translate(0.125F, 0.5F, 0.1F);
             }
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(-2.5F));
-            matrixStackIn.mulPose(Axis.XP.rotationDegrees(-90F));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(-2.5F));
+            matrixStackIn.rotate(Axis.XP.rotationDegrees(-90F));
             ItemInHandRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
             renderer.renderItem(entitylivingbaseIn, itemstack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn);
             matrixStackIn.popPose();

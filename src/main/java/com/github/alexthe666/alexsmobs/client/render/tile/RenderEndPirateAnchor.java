@@ -6,9 +6,9 @@ import com.github.alexthe666.alexsmobs.tileentity.TileEntityEndPirateAnchor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
 public class RenderEndPirateAnchor<T extends TileEntityEndPirateAnchor> implements BlockEntityRenderer<T> {
@@ -32,14 +32,14 @@ public class RenderEndPirateAnchor<T extends TileEntityEndPirateAnchor> implemen
         // BlockEndPirateAnchor.PieceType.CHAIN;
         matrixStackIn.translate(0.5F, 1.5F, 0.5F);
         matrixStackIn.pushPose();
-        matrixStackIn.mulPose(Axis.XP.rotationDegrees(180.0F));
+        matrixStackIn.rotate(Axis.XP.rotationDegrees(180.0F));
         if (east) {
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(90.0F));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(90.0F));
         }
         ANCHOR_MODEL.renderAnchor(tileEntityIn, partialTicks, east);
-        ANCHOR_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderType.entityCutout(TEXTURE_ANCHOR)),
+        ANCHOR_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.entityCutoutCull(TEXTURE_ANCHOR)),
                 combinedLightIn, combinedOverlayIn, -1);
-        ANCHOR_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderType.eyes(TEXTURE_ANCHOR_GLOW)),
+        ANCHOR_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.eyes(TEXTURE_ANCHOR_GLOW)),
                 combinedLightIn, combinedOverlayIn, -1);
 
         matrixStackIn.popPose();

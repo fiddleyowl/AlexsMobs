@@ -10,13 +10,13 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -56,14 +56,14 @@ public class RenderBaldEagle extends MobRenderer<EntityBaldEagle, ModelBaldEagle
                         matrixStackIn.translate(-0.3F, -0.7F, 0.5F);
                         ((HumanoidModel) ((LivingEntityRenderer) playerRender).getModel()).leftArm.translateAndRotate(matrixStackIn);
                         matrixStackIn.translate(-0.2F, 0.5F, -0.18F);
-                        matrixStackIn.mulPose(Axis.XP.rotationDegrees(40F));
-                        matrixStackIn.mulPose(Axis.YP.rotationDegrees(70F));
+                        matrixStackIn.rotate(Axis.XP.rotationDegrees(40F));
+                        matrixStackIn.rotate(Axis.YP.rotationDegrees(70F));
                     }else{
                         matrixStackIn.translate(0.3F, -0.7F, 0.5F);
                         ((HumanoidModel) ((LivingEntityRenderer) playerRender).getModel()).rightArm.translateAndRotate(matrixStackIn);
                         matrixStackIn.translate(0.2F, 0.5F, -0.18F);
-                        matrixStackIn.mulPose(Axis.XP.rotationDegrees(40F));
-                        matrixStackIn.mulPose(Axis.YP.rotationDegrees(-70F));
+                        matrixStackIn.rotate(Axis.XP.rotationDegrees(40F));
+                        matrixStackIn.rotate(Axis.YP.rotationDegrees(-70F));
                     }
                 }
             }
@@ -83,7 +83,7 @@ public class RenderBaldEagle extends MobRenderer<EntityBaldEagle, ModelBaldEagle
 
         public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, EntityBaldEagle entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
             if (entitylivingbaseIn.hasCap()) {
-                VertexConsumer lead = bufferIn.getBuffer(RenderType.entityTranslucent(TEXTURE_CAP));
+                VertexConsumer lead = bufferIn.getBuffer(RenderTypes.entityTranslucent(TEXTURE_CAP));
                 this.getParentModel().renderToBuffer(matrixStackIn, lead, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0), -1);
             }
         }

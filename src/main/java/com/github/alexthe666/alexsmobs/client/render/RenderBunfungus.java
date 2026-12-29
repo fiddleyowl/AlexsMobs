@@ -52,8 +52,8 @@ public class RenderBunfungus extends MobRenderer<EntityBunfungus, ModelBunfungus
             matrixStackIn.pushPose();
             translateToHand(matrixStackIn);
             matrixStackIn.translate(0.3F, 0.45F, -0.15F);
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(90F));
-            matrixStackIn.mulPose(Axis.XP.rotationDegrees(-90F));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(90F));
+            matrixStackIn.rotate(Axis.XP.rotationDegrees(-90F));
             matrixStackIn.scale(1.15F, 1.15F, 1.15F);
             ItemInHandRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
             renderer.renderItem(entitylivingbaseIn, itemstack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn);

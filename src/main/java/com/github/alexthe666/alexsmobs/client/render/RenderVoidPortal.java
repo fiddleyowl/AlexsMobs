@@ -4,9 +4,9 @@ import com.github.alexthe666.alexsmobs.entity.EntityVoidPortal;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3f;
@@ -41,7 +41,7 @@ public class RenderVoidPortal extends EntityRenderer<EntityVoidPortal> {
     public void render(EntityVoidPortal entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn,
             MultiBufferSource bufferIn, int packedLightIn) {
         matrixStackIn.pushPose();
-        matrixStackIn.mulPose(entityIn.getAttachmentFacing().getOpposite().getRotation());
+        matrixStackIn.rotate(entityIn.getAttachmentFacing().getOpposite().getRotation());
         matrixStackIn.translate(0.5D, 0, 0.5D);
         matrixStackIn.scale(2F, 2F, 2F);
         renderPortal(entityIn, matrixStackIn, bufferIn, false);
@@ -73,7 +73,7 @@ public class RenderVoidPortal extends EntityRenderer<EntityVoidPortal> {
         // In 1.21, merged vertex consumers with different formats can cause issues
         // Use entityCutoutNoCull for shattered, getFullBright for normal
         VertexConsumer ivertexbuilder = shattered
-                ? bufferIn.getBuffer(RenderType.entityCutoutNoCull(tex))
+                ? bufferIn.getBuffer(RenderTypes.entityCutout(tex))
                 : bufferIn.getBuffer(AMRenderTypes.getFullBright(tex));
         renderArc(matrixStackIn, ivertexbuilder);
     }

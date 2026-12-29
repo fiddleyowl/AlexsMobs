@@ -63,13 +63,13 @@ public class RenderMungus extends MobRenderer<EntityMungus, ModelMungus> {
     protected void setupRotations(EntityMungus entityLiving, PoseStack matrixStackIn, float ageInTicks,
             float rotationYaw, float partialTicks, float tickDelta) {
         if (entityLiving.deathTime > 0) {
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F - rotationYaw));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F - rotationYaw));
             float f = ((float) entityLiving.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F;
             f = Mth.sqrt(f);
             if (f > 1.0F) {
                 f = 1.0F;
             }
-            matrixStackIn.mulPose(Axis.XP.rotationDegrees(f * -90));
+            matrixStackIn.rotate(Axis.XP.rotationDegrees(f * -90));
         } else {
             super.setupRotations(entityLiving, matrixStackIn, ageInTicks, rotationYaw, partialTicks, tickDelta);
         }
@@ -135,8 +135,8 @@ public class RenderMungus extends MobRenderer<EntityMungus, ModelMungus> {
             vector3d2 = vector3d2.normalize();
             float f5 = (float) Math.acos(vector3d2.y);
             float f6 = (float) Math.atan2(vector3d2.z, vector3d2.x);
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(((Mth.PI / 2F) - f6) * Mth.RAD_TO_DEG));
-            matrixStackIn.mulPose(Axis.XP.rotationDegrees(f5 * Mth.RAD_TO_DEG));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(((Mth.PI / 2F) - f6) * Mth.RAD_TO_DEG));
+            matrixStackIn.rotate(Axis.XP.rotationDegrees(f5 * Mth.RAD_TO_DEG));
             int i = 1;
             float f7 = f1 * 0.05F * 1.5F;
             float f8 = 1F;
@@ -271,7 +271,7 @@ public class RenderMungus extends MobRenderer<EntityMungus, ModelMungus> {
             if (mushroomCount >= 3) {
                 matrixStackIn.pushPose();
                 matrixStackIn.translate(0.76F, -0.4F, 0.1D);
-                matrixStackIn.mulPose(Axis.ZP.rotationDegrees(90F));
+                matrixStackIn.rotate(Axis.ZP.rotationDegrees(90F));
                 matrixStackIn.scale(-1.0F, -1.0F, 1.0F);
                 matrixStackIn.translate(-0.5D, -0.5D, -0.5D);
                 blockrendererdispatcher.renderSingleBlock(blockstate, matrixStackIn, bufferIn, packedLightIn, i);
@@ -280,7 +280,7 @@ public class RenderMungus extends MobRenderer<EntityMungus, ModelMungus> {
             if (mushroomCount >= 4) {
                 matrixStackIn.pushPose();
                 matrixStackIn.translate(-0.76F, -1.0F, 0.1D);
-                matrixStackIn.mulPose(Axis.ZP.rotationDegrees(-60F));
+                matrixStackIn.rotate(Axis.ZP.rotationDegrees(-60F));
                 matrixStackIn.scale(-1.0F, -1.0F, 1.0F);
                 matrixStackIn.translate(-0.5D, -0.5D, -0.5D);
                 blockrendererdispatcher.renderSingleBlock(blockstate, matrixStackIn, bufferIn, packedLightIn, i);
@@ -289,7 +289,7 @@ public class RenderMungus extends MobRenderer<EntityMungus, ModelMungus> {
             if (mushroomCount >= 5) {
                 matrixStackIn.pushPose();
                 matrixStackIn.translate(-0.76F, -0.1F, 0.1D);
-                matrixStackIn.mulPose(Axis.ZP.rotationDegrees(-100F));
+                matrixStackIn.rotate(Axis.ZP.rotationDegrees(-100F));
                 matrixStackIn.scale(-1.0F, -1.0F, 1.0F);
                 matrixStackIn.translate(-0.5D, -0.5D, -0.5D);
                 blockrendererdispatcher.renderSingleBlock(blockstate, matrixStackIn, bufferIn, packedLightIn, i);

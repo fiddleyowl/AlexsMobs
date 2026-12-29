@@ -32,7 +32,7 @@ public class RenderPollenBall extends EntityRenderer<EntityPollenBall> {
         matrixStackIn.pushPose();
         matrixStackIn.translate(0.0D, (double) -0.25F, 0.0D);
         matrixStackIn
-                .mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entityIn.yRotO, entityIn.getYRot()) - 180F));
+                .rotate(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entityIn.yRotO, entityIn.getYRot()) - 180F));
         matrixStackIn.pushPose();
         matrixStackIn.translate(0, 0.5F, 0);
         matrixStackIn.scale(1F, 1F, 1F);

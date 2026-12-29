@@ -6,12 +6,12 @@ import com.github.alexthe666.alexsmobs.entity.EntityGiantSquidPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
 public class RenderGiantSquid extends MobRenderer<EntityGiantSquid, ModelGiantSquid> {
@@ -63,7 +63,7 @@ public class RenderGiantSquid extends MobRenderer<EntityGiantSquid, ModelGiantSq
         public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn,
                 EntityGiantSquid squid, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks,
                 float netHeadYaw, float headPitch) {
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityTranslucent(TEXTURE_DEPRESSURIZED));
+            VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityTranslucent(TEXTURE_DEPRESSURIZED));
             float alpha = squid.prevDepressurization
                     + (squid.getDepressurization() - squid.prevDepressurization) * partialTicks;
             this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn,

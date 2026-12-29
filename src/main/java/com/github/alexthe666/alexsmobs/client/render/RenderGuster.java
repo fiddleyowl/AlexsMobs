@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
@@ -31,11 +32,11 @@ public class RenderGuster extends MobRenderer<EntityGuster, ModelGuster> {
     protected RenderType getRenderType(EntityGuster p_230496_1_, boolean p_230496_2_, boolean p_230496_3_, boolean p_230496_4_) {
         Identifier resourcelocation = this.getTextureLocation(p_230496_1_);
         if (p_230496_3_) {
-            return RenderType.entityTranslucent(resourcelocation);
+            return RenderTypes.entityTranslucent(resourcelocation);
         } else if (p_230496_2_) {
-            return RenderType.entityTranslucent(resourcelocation);
+            return RenderTypes.entityTranslucent(resourcelocation);
         } else {
-            return p_230496_4_ ? RenderType.outline(resourcelocation) : null;
+            return p_230496_4_ ? RenderTypes.outline(resourcelocation) : null;
         }
     }
 

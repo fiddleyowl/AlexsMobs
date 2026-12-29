@@ -10,10 +10,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -57,7 +57,7 @@ public class RenderTendonSegment extends EntityRenderer<EntityTendonSegment> {
             Vec3 currentNeckButt = from;
             // In 1.21, merged vertex consumers with different formats can cause issues
             // Skip the glint effect and use the base texture only
-            VertexConsumer neckConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(RenderMurmurBody.TEXTURE));
+            VertexConsumer neckConsumer = buffer.getBuffer(RenderTypes.entityCutout(RenderMurmurBody.TEXTURE));
             ModelMurmurNeck.THIN = true;
             double remainingDistance = to.distanceTo(from);
             while (segmentCount < RenderMurmurHead.MAX_NECK_SEGMENTS && remainingDistance > 0) {
@@ -74,7 +74,7 @@ public class RenderTendonSegment extends EntityRenderer<EntityTendonSegment> {
             ModelMurmurNeck.THIN = false;
             // In 1.21, merged vertex consumers with different formats can cause issues
             // Skip the glint effect and use the base texture only
-            VertexConsumer clawConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(CLAW_TEXTURE));
+            VertexConsumer clawConsumer = buffer.getBuffer(RenderTypes.entityCutout(CLAW_TEXTURE));
             if(entity.hasClaw() || entity.isRetracting()){
                 poseStack.pushPose();
                 poseStack.translate(to.x, to.y, to.z);

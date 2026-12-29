@@ -50,14 +50,14 @@ public class RenderPotoo extends MobRenderer<EntityPotoo, ModelPotoo> {
                         matrixStackIn.translate(-0.3F, -0.7F, 0.5F);
                         ((HumanoidModel) ((LivingEntityRenderer) playerRender).getModel()).leftArm.translateAndRotate(matrixStackIn);
                         matrixStackIn.translate(-0.1F, 0.6F, -0.1F);
-                        matrixStackIn.mulPose(Axis.XP.rotationDegrees(55F));
-                        matrixStackIn.mulPose(Axis.YP.rotationDegrees(70F));
+                        matrixStackIn.rotate(Axis.XP.rotationDegrees(55F));
+                        matrixStackIn.rotate(Axis.YP.rotationDegrees(70F));
                     }else{
                         matrixStackIn.translate(0.3F, -0.7F, 0.5F);
                         ((HumanoidModel) ((LivingEntityRenderer) playerRender).getModel()).rightArm.translateAndRotate(matrixStackIn);
                         matrixStackIn.translate(0.1F, 0.6F, -0.1F);
-                        matrixStackIn.mulPose(Axis.XP.rotationDegrees(55F));
-                        matrixStackIn.mulPose(Axis.YP.rotationDegrees(-70F));
+                        matrixStackIn.rotate(Axis.XP.rotationDegrees(55F));
+                        matrixStackIn.rotate(Axis.YP.rotationDegrees(-70F));
                     }
                 }
             }

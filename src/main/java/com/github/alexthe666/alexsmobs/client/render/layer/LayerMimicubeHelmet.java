@@ -11,10 +11,10 @@ import com.mojang.math.Axis;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -80,7 +80,7 @@ public class LayerMimicubeHelmet extends RenderLayer<EntityMimicube, ModelMimicu
                         1F + 0.3F * (1 - helmetSwap));
                 boolean flag1 = itemstack.hasFoil();
                 int clampedLight = helmetSwap > 0 ? (int) (-100 * helmetSwap) : packedLightIn;
-                matrixStackIn.mulPose(Axis.YP.rotationDegrees(360 * helmetSwap));
+                matrixStackIn.rotate(Axis.YP.rotationDegrees(360 * helmetSwap));
                 DyedItemColor dyedColor = itemstack.get(DataComponents.DYED_COLOR);
                 if (dyedColor != null) {
                     int i = dyedColor.rgb();
@@ -105,7 +105,7 @@ public class LayerMimicubeHelmet extends RenderLayer<EntityMimicube, ModelMimicu
             int packedLightIn, boolean glintIn, HumanoidModel modelIn, float red, float green, float blue,
             Identifier armorResource, boolean notAVanillaModel) {
         VertexConsumer ivertexbuilder = ItemRenderer.getFoilBuffer(bufferIn,
-                RenderType.entityCutoutNoCull(armorResource), false, glintIn);
+                RenderTypes.entityCutout(armorResource), false, glintIn);
         if (notAVanillaModel) {
             renderer.getModel().copyPropertiesTo(modelIn);
             modelIn.body.y = 0;

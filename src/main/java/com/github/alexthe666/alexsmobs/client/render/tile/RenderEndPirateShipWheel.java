@@ -6,9 +6,9 @@ import com.github.alexthe666.alexsmobs.client.render.AMRenderTypes;
 import com.github.alexthe666.alexsmobs.tileentity.TileEntityEndPirateShipWheel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 
@@ -36,10 +36,10 @@ public class RenderEndPirateShipWheel<T extends TileEntityEndPirateShipWheel> im
             case SOUTH -> matrixStackIn.translate(0.5, 0.5F, 1.5F);
             case WEST -> matrixStackIn.translate(-0.5F, 0.5F, 0.5F);
         }
-        matrixStackIn.mulPose(dir.getOpposite().getRotation());
+        matrixStackIn.rotate(dir.getOpposite().getRotation());
         matrixStackIn.pushPose();
         WHEEL_MODEL.renderWheel(tileEntityIn, partialTicks);
-        WHEEL_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)),
+        WHEEL_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE)),
                 combinedLightIn, combinedOverlayIn, -1);
         WHEEL_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(AMRenderTypes.entityCutoutNoCull(TEXTURE_GLOW)),
                 240, combinedOverlayIn, -1);

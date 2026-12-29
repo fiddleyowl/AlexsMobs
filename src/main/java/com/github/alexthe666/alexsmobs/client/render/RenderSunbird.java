@@ -46,10 +46,10 @@ public class RenderSunbird extends MobRenderer<EntitySunbird, ModelSunbird> {
         if (scale > 0.0F) {
             poseStack.pushPose();
             poseStack.translate(0, entity.getBbHeight() * 0.5F, 0);
-            poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            poseStack.rotate(this.entityRenderDispatcher.cameraOrientation());
+            poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
             poseStack.pushPose();
-            poseStack.mulPose(Axis.ZP.rotationDegrees(ageInTicks * 8F));
+            poseStack.rotate(Axis.ZP.rotationDegrees(ageInTicks * 8F));
             poseStack.translate(-scale * 0.5F, -scale * 0.5F, 0);
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f = posestack$pose.pose();

@@ -10,8 +10,8 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -47,13 +47,13 @@ public class LayerAnteaterTongueItem extends RenderLayer<EntityAnteater, ModelAn
             if(anteater.hasAntOnTongue()){
                 matrixStackIn.pushPose();
                 matrixStackIn.translate(0F, -1.35F, -0.01F);
-                VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+                VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE));
                 ANT_MODEL.animateAnteater(anteater, partialTicks);
                 ANT_MODEL.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
                 matrixStackIn.popPose();
 
             }else{
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90F));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(90F));
                 ItemInHandRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
                 renderer.renderItem(anteater, itemstack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn);
             }

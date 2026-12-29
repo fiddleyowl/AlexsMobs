@@ -29,7 +29,7 @@ public class RenderCentipedeHead extends MobRenderer<EntityCentipedeHead, Advanc
 
         Pose pose = entity.getPose();
         if (pose != Pose.SLEEPING) {
-            stack.mulPose(Axis.YP.rotationDegrees(180.0F - yawIn));
+            stack.rotate(Axis.YP.rotationDegrees(180.0F - yawIn));
         }
 
         if (entity.deathTime > 0) {
@@ -39,12 +39,12 @@ public class RenderCentipedeHead extends MobRenderer<EntityCentipedeHead, Advanc
                 f = 1.0F;
             }
             stack.translate(0, f * 1F, 0);
-            stack.mulPose(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entity)));
+            stack.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entity)));
         } else if (entity.hasCustomName()) {
             String s = ChatFormatting.stripFormatting(entity.getName().getString());
             if (("Dinnerbone".equals(s) || "Grumm".equals(s))) {
                 stack.translate(0.0D, (double) (entity.getBbHeight() + 0.1F), 0.0D);
-                stack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+                stack.rotate(Axis.ZP.rotationDegrees(180.0F));
             }
         }
     }

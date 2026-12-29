@@ -9,9 +9,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -45,11 +45,11 @@ public class RenderTransmutationTable<T extends TileEntityTransmutationTable> im
                 }
                 float ageInTicks = partialTicks + tileEntityIn.ticksExisted;
 
-                matrixStackIn.mulPose(dir.getOpposite().getRotation());
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F));
+                matrixStackIn.rotate(dir.getOpposite().getRotation());
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F));
                 matrixStackIn.pushPose();
                 MODEL.animate(tileEntityIn, partialTicks);
-                MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderType.entityTranslucent(TEXTURE)),
+                MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.entityTranslucent(TEXTURE)),
                                 combinedLightIn,
                                 combinedOverlayIn, -1);
                 MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(AMRenderTypes.getEyesAlphaEnabled(GLOW_TEXTURE)),
@@ -58,7 +58,7 @@ public class RenderTransmutationTable<T extends TileEntityTransmutationTable> im
                                                 0.5F + (float) Math.sin(ageInTicks * 0.05F) * 0.25F));
                 // In 1.21, merged vertex consumers with different formats can cause issues
                 // Render using just the overlay texture without the static effect
-                VertexConsumer staticyOverlay = bufferIn.getBuffer(RenderType.entityCutoutNoCull(OVERLAY));
+                VertexConsumer staticyOverlay = bufferIn.getBuffer(RenderTypes.entityCutout(OVERLAY));
                 OVERLAY_MODEL.animate(tileEntityIn, partialTicks);
                 OVERLAY_MODEL.renderToBuffer(matrixStackIn, staticyOverlay, combinedLightIn, OverlayTexture.NO_OVERLAY,
                                 -1);

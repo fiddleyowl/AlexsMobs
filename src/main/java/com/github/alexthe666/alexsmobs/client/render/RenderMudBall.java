@@ -5,9 +5,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3f;
@@ -24,12 +24,12 @@ public class RenderMudBall extends EntityRenderer<EntityMudBall> {
             int p_114085_) {
         p_114083_.pushPose();
         p_114083_.scale(0.7F, 0.7F, 0.7F);
-        p_114083_.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        p_114083_.mulPose(Axis.YP.rotationDegrees(180.0F));
+        p_114083_.rotate(this.entityRenderDispatcher.cameraOrientation());
+        p_114083_.rotate(Axis.YP.rotationDegrees(180.0F));
         PoseStack.Pose $$6 = p_114083_.last();
         Matrix4f $$7 = $$6.pose();
         Matrix3f $$8 = $$6.normal();
-        VertexConsumer $$9 = p_114084_.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+        VertexConsumer $$9 = p_114084_.getBuffer(RenderTypes.entityCutout(TEXTURE));
         vertex($$9, $$7, $$8, p_114085_, 0.0F, 0, 0, 1);
         vertex($$9, $$7, $$8, p_114085_, 1.0F, 0, 1, 1);
         vertex($$9, $$7, $$8, p_114085_, 1.0F, 1, 1, 0);
