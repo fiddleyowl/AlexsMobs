@@ -37,6 +37,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import org.joml.Quaternionf;
 
@@ -393,6 +394,9 @@ public class AMItemstackRenderer implements SpecialModelRenderer<ItemStack> {
                     if (this.renderedEntites.get(index) == null && !blockedRenderEntities.contains(local)) {
                         try {
                             Entity entity = local.create(level, EntitySpawnReason.LOAD);
+                            if (entity != null) {
+                                BaseSpawner.SET_DISPLAY_ENTITY_ID.process(entity);
+                            }
                             if (entity instanceof EntityBlobfish) {
                                 ((EntityBlobfish) entity).setDepressurized(true);
                             }
@@ -413,6 +417,9 @@ public class AMItemstackRenderer implements SpecialModelRenderer<ItemStack> {
                                 && !blockedRenderEntities.contains(type)) {
                             try {
                                 Entity entity = type.create(level, EntitySpawnReason.LOAD);
+                                if (entity != null) {
+                                    BaseSpawner.SET_DISPLAY_ENTITY_ID.process(entity);
+                                }
                                 if (entity instanceof EntityBlobfish) {
                                     ((EntityBlobfish) entity).setDepressurized(true);
                                 }
