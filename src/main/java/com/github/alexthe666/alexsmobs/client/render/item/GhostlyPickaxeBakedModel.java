@@ -1,72 +1,56 @@
 package com.github.alexthe666.alexsmobs.client.render.item;
 
 import com.github.alexthe666.alexsmobs.client.render.AMRenderTypes;
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.item.CuboidItemModelWrapper;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.model.data.ModelData;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
+import net.minecraft.client.resources.model.sprite.TextureSlots;
+import net.minecraft.resources.Identifier;
+import org.joml.Matrix4fc;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class GhostlyPickaxeBakedModel extends BakedModelWrapper {
+public record GhostlyPickaxeBakedModel(Identifier base) implements ItemModel.Unbaked {
+    public static final MapCodec<GhostlyPickaxeBakedModel> CODEC = Identifier.CODEC.fieldOf("base").xmap(GhostlyPickaxeBakedModel::new, GhostlyPickaxeBakedModel::base);
 
-    public GhostlyPickaxeBakedModel(BakedModel bakedModel) {
-        super(bakedModel);
+    @Override
+    public MapCodec<GhostlyPickaxeBakedModel> type() {
+        return CODEC;
     }
 
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
-        return transformQuads(super.getQuads(state, side, rand));
+    public void resolveDependencies(ResolvableModel.Resolver resolver) {
+        resolver.markDependency(base);
     }
 
     @Override
-    public List<RenderType> getRenderTypes(ItemStack itemStack, boolean fabulous) {
-        return List.of(AMRenderTypes.getGhostPickaxe(TextureAtlas.LOCATION_BLOCKS));
-    }
-
-    @Override
-    public BakedModel applyTransform(ItemDisplayContext cameraTransformType, PoseStack poseStack, boolean applyLeftHandTransform) {
-        this.getTransforms().getTransform(cameraTransformType).apply(applyLeftHandTransform, poseStack);
-        return this;
-    }
-
-    @Override
-    public List<BakedQuad> getQuads(@org.jetbrains.annotations.Nullable BlockState state, @org.jetbrains.annotations.Nullable Direction side, @NotNull RandomSource rand, @NotNull ModelData extraData, @Nullable RenderType renderType) {
-        return transformQuads(originalModel.getQuads(state, side, rand, extraData, renderType));
-    }
-
-    private static List<BakedQuad> transformQuads(List<BakedQuad> oldQuads) {
-        List<BakedQuad> quads = new ArrayList<>();
-        for(BakedQuad quad : oldQuads){
-            quads.add(setFullbright(quad));
+    public ItemModel bake(ItemModel.BakingContext context, Matrix4fc transformation) {
+        ModelBaker baker = context.blockModelBaker();
+        ResolvedModel model = baker.getModel(base);
+        TextureSlots textures = model.getTopTextureSlots();
+        QuadCollection.Builder quads = new QuadCollection.Builder();
+        for (BakedQuad quad : model.bakeTopGeometry(textures, baker, BlockModelRotation.IDENTITY).getAll()) {
+            quads.addUnculledFace(setFullbright(quad));
         }
-        return quads;
+        return new CuboidItemModelWrapper(List.of(), quads.build(), ModelRenderProperties.fromResolvedModel(baker, model, textures), transformation);
     }
 
     private static BakedQuad setFullbright(BakedQuad quad) {
-        int[] vertexData = quad.getVertices().clone();
-        int step = vertexData.length / 4;
-
-        vertexData[6] = 0x00F000F0;
-        vertexData[6 + step] = 0x00F000F0;
-        vertexData[6 + 2 * step] = 0x00F000F0;
-        vertexData[6 + 3 * step] = 0x00F000F0;
-        return new BakedQuad(vertexData, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade());
-    }
-
-    @Override
-    public List<BakedModel> getRenderPasses(ItemStack itemStack, boolean fabulous) {
-        return List.of(this);
+        BakedQuad.MaterialInfo material = quad.materialInfo();
+        RenderType ghost = AMRenderTypes.getGhostPickaxe(material.sprite().atlasLocation());
+        BakedQuad.MaterialInfo fullbright = new BakedQuad.MaterialInfo(material.sprite(), material.layer(),
+                ghost, material.itemGlintRenderType(), material.itemGlintSpecialRenderType(), material.tintIndex(),
+                material.shadeDirectionOverride(), 15, material.ambientOcclusion());
+        return new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(),
+                quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(), quad.direction(),
+                fullbright, quad.bakedNormals(), quad.bakedColors());
     }
 }

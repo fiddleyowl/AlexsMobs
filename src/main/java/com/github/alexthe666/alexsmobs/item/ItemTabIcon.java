@@ -1,6 +1,5 @@
 package com.github.alexthe666.alexsmobs.item;
 
-import com.github.alexthe666.alexsmobs.AlexsMobs;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -9,7 +8,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import javax.annotation.Nullable;
 
@@ -25,19 +23,14 @@ public class ItemTabIcon extends ItemInventoryOnly {
 
     public static String getCustomDisplayEntityString(ItemStack stack) {
         return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
-                .getString("DisplayEntityType");
-    }
-
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsMobs.PROXY.getISTERProperties());
+                .getStringOr("DisplayEntityType", "");
     }
 
     @Nullable
     public static EntityType getEntityType(@Nullable CompoundTag tag) {
         if (tag != null && tag.contains("DisplayEntityType")) {
-            String entityType = tag.getString("DisplayEntityType");
-            return BuiltInRegistries.ENTITY_TYPE.get(Identifier.tryParse(entityType));
+            String entityType = tag.getStringOr("DisplayEntityType", "");
+            return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.tryParse(entityType));
         }
         return null;
     }

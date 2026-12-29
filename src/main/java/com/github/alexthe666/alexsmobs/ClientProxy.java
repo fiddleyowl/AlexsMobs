@@ -9,7 +9,6 @@ import com.github.alexthe666.alexsmobs.client.particle.*;
 import com.github.alexthe666.alexsmobs.client.render.*;
 import com.github.alexthe666.alexsmobs.client.render.item.AMItemRenderProperties;
 import com.github.alexthe666.alexsmobs.client.render.item.CustomArmorRenderProperties;
-import com.github.alexthe666.alexsmobs.client.render.item.GhostlyPickaxeBakedModel;
 import com.github.alexthe666.alexsmobs.client.render.tile.RenderCapsid;
 import com.github.alexthe666.alexsmobs.client.render.tile.RenderEndPirateAnchor;
 import com.github.alexthe666.alexsmobs.client.render.tile.RenderEndPirateAnchorWinch;
@@ -44,7 +43,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.common.NeoForge;
@@ -236,7 +234,7 @@ public class ClientProxy extends CommonProxy {
 
     public void init() {
         IEventBus bus = net.neoforged.fml.ModLoadingContext.get().getActiveContainer().getEventBus();
-        bus.addListener(ClientProxy::onBakingCompleted);
+        bus.addListener(AMItemRenderProperties::registerModels);
         bus.addListener(ClientProxy::onItemColors);
         bus.addListener(ClientProxy::onBlockColors);
         bus.addListener(ClientLayerRegistry::onAddLayers);
@@ -300,19 +298,6 @@ public class ClientProxy extends CommonProxy {
                     });
         } catch (Exception e) {
             AlexsMobs.LOGGER.warn("Could not load item models for weapons");
-        }
-    }
-
-    private static void onBakingCompleted(final ModelEvent.ModifyBakingResult e) {
-        String ghostlyPickaxe = "alexsmobs:ghostly_pickaxe";
-        List<net.minecraft.client.resources.model.ModelResourceLocation> toProcess = new java.util.ArrayList<>();
-        for (net.minecraft.client.resources.model.ModelResourceLocation id : e.getModels().keySet()) {
-            if (id.id().toString().contains(ghostlyPickaxe)) {
-                toProcess.add(id);
-            }
-        }
-        for (net.minecraft.client.resources.model.ModelResourceLocation id : toProcess) {
-            e.getModels().put(id, new GhostlyPickaxeBakedModel(e.getModels().get(id)));
         }
     }
 
@@ -468,11 +453,6 @@ public class ClientProxy extends CommonProxy {
     // Empty method - kept for potential future use
     @OnlyIn(Dist.CLIENT)
     public void onRegisterEntityRenders(EntityRenderersEvent.RegisterLayerDefinitions event) {
-    }
-
-    @Override
-    public Object getISTERProperties() {
-        return new AMItemRenderProperties();
     }
 
     @Override
