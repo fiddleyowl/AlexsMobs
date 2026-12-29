@@ -3,7 +3,6 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelCombJelly;
 import com.github.alexthe666.alexsmobs.entity.EntityCombJelly;
 import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
-import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -64,7 +63,7 @@ public class RenderCombJelly extends CitadelMobRenderer<EntityCombJelly, ModelCo
             float limbSwing = state.walkAnimationPos;
             float limbSwingAmount = state.walkAnimationSpeed;
             float ageInTicks = state.ageInTicks;
-            VertexConsumer rainbow = AMRenderTypes.createMergedVertexConsumer(GeometryBuffer.submit(bufferIn, AMRenderTypes.COMBJELLY_RAINBOW_GLINT), GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE_OVERLAY)));
+            VertexConsumer rainbow = AMRenderTypes.createMergedVertexConsumer(bufferIn, AMRenderTypes.COMBJELLY_RAINBOW_GLINT, RenderTypes.entityCutout(TEXTURE_OVERLAY));
             STRIPES_MODEL.setupAnim(entitylivingbaseIn, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             STRIPES_MODEL.renderToBuffer(matrixStackIn, rainbow, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
         }

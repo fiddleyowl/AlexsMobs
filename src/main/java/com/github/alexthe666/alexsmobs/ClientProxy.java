@@ -49,7 +49,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -108,7 +107,7 @@ public class ClientProxy extends CommonProxy {
         bus.addListener(ClientLayerRegistry::onAddLayers);
         setupParticles(bus);
         bus.addListener(ClientProxy::onRegisterMenuScreens);
-        bus.addListener(ClientProxy::onRegisterRenderBuffers);
+        bus.addListener(AMRenderTypes::registerPipelines);
     }
 
     public void clientInit() {
@@ -300,15 +299,6 @@ public class ClientProxy extends CommonProxy {
         BlockEntityRenderers.register(AMTileEntityRegistry.END_PIRATE_SHIP_WHEEL.get(), RenderEndPirateShipWheel::new);
         BlockEntityRenderers.register(AMTileEntityRegistry.END_PIRATE_FLAG.get(), RenderEndPirateFlag::new);
         // MenuScreens.register handled via RegisterMenuScreensEvent
-    }
-
-    private static void onRegisterRenderBuffers(final RegisterRenderBuffersEvent event) {
-        // Register custom render buffers for special visual effects
-        event.registerRenderBuffer(AMRenderTypes.COMBJELLY_RAINBOW_GLINT);
-        event.registerRenderBuffer(AMRenderTypes.VOID_WORM_PORTAL_OVERLAY);
-        event.registerRenderBuffer(AMRenderTypes.STATIC_PORTAL);
-        event.registerRenderBuffer(AMRenderTypes.STATIC_PARTICLE);
-        event.registerRenderBuffer(AMRenderTypes.STATIC_ENTITY);
     }
 
     private static void onBakingCompleted(final ModelEvent.ModifyBakingResult e) {

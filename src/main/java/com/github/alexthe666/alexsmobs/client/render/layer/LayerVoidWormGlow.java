@@ -53,7 +53,7 @@ public abstract class LayerVoidWormGlow<T extends LivingEntity> extends RenderLa
                     this.layerModel = body.isTail() ? tailModel : bodyModel;
                 }
                 this.layerModel.setupAnim(state);
-                VertexConsumer consumer = AMRenderTypes.createMergedVertexConsumer(GeometryBuffer.submit(bufferIn, AMRenderTypes.VOID_WORM_PORTAL_OVERLAY), GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(texture)));
+                VertexConsumer consumer = AMRenderTypes.createMergedVertexConsumer(bufferIn, AMRenderTypes.VOID_WORM_PORTAL_OVERLAY, RenderTypes.entityCutout(texture));
                 this.layerModel.renderToBuffer(matrixStackIn, consumer, 240, OverlayTexture.NO_OVERLAY, -1);
             } else {
                 float f = getAlpha(worm);
