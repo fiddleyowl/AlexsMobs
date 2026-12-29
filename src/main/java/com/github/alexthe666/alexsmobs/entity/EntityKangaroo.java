@@ -13,6 +13,7 @@ import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.google.common.collect.Maps;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -41,10 +42,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DispenserMenu;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -808,16 +809,16 @@ public class EntityKangaroo extends TamableAnimal implements ContainerListener, 
                     if (stack.getItem().canEquip(stack, EquipmentSlot.HEAD, this)  && !this.isBaby() && helmetIndex == -1) {
                         helmetIndex = i;
                     }
-                    if (stack.getItem() instanceof ArmorItem && !this.isBaby()) {
-                        ArmorItem armorItem = (ArmorItem) stack.getItem();
-                        if (armorItem.getEquipmentSlot() == EquipmentSlot.HEAD) {
+                    Equippable armorItem = stack.get(DataComponents.EQUIPPABLE);
+                    if (armorItem != null && !this.isBaby()) {
+                        if (armorItem.slot() == EquipmentSlot.HEAD) {
                             double prot = getProtectionForItem(stack, EquipmentSlot.HEAD);
                             if (prot > 0 && prot > helmetArmor) {
                                 helmetArmor = prot;
                                 helmetIndex = i;
                             }
                         }
-                        if (armorItem.getEquipmentSlot() == EquipmentSlot.CHEST) {
+                        if (armorItem.slot() == EquipmentSlot.CHEST) {
                             double prot = getProtectionForItem(stack, EquipmentSlot.CHEST);
                             if (prot > 0 && prot > chestplateArmor) {
                                 chestplateArmor = prot;

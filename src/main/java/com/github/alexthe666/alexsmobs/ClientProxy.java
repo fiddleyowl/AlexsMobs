@@ -90,7 +90,13 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
-    private static void registerCarverTransform(RegisterClientExtensionsEvent event) {
+    private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerItem(new CustomArmorRenderProperties(),
+                AMItemRegistry.ROADDRUNNER_BOOTS, AMItemRegistry.CROCODILE_CHESTPLATE, AMItemRegistry.CENTIPEDE_LEGGINGS,
+                AMItemRegistry.MOOSE_HEADGEAR, AMItemRegistry.FRONTIER_CAP, AMItemRegistry.SOMBRERO,
+                AMItemRegistry.SPIKED_TURTLE_SHELL, AMItemRegistry.EMU_LEGGINGS, AMItemRegistry.FEDORA,
+                AMItemRegistry.TARANTULA_HAWK_ELYTRA, AMItemRegistry.FROSTSTALKER_HELMET, AMItemRegistry.ROCKY_CHESTPLATE,
+                AMItemRegistry.FLYING_FISH_BOOTS, AMItemRegistry.NOVELTY_HAT, AMItemRegistry.UNSETTLING_KIMONO);
         event.registerItem(new IClientItemExtensions() {
             @Override
             public boolean applyCustomHandTransform(PoseStack matrixStackIn, PlayerRenderState playerState, HumanoidArm arm, ItemStack itemInHand, float partialTick, float equipProcess, float swingProcess) {
@@ -307,7 +313,7 @@ public class ClientProxy extends CommonProxy {
         IEventBus bus = net.neoforged.fml.ModLoadingContext.get().getActiveContainer().getEventBus();
         bus.addListener(AMItemRenderProperties::registerModels);
         bus.addListener(ClientProxy::registerItemProperties);
-        bus.addListener(ClientProxy::registerCarverTransform);
+        bus.addListener(ClientProxy::registerClientExtensions);
         bus.addListener(ClientProxy::onBlockColors);
         bus.addListener(ClientLayerRegistry::onAddLayers);
         setupParticles(bus);

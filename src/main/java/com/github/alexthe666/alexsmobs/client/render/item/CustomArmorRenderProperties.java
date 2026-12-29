@@ -8,6 +8,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
@@ -65,6 +66,11 @@ public class CustomArmorRenderProperties implements IClientItemExtensions {
         model.body.visible = slot == EquipmentSlot.CHEST || slot == EquipmentSlot.LEGS;
         model.leftArm.visible = model.rightArm.visible = slot == EquipmentSlot.CHEST;
         model.leftLeg.visible = model.rightLeg.visible = slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET;
+    }
+
+    @Override
+    public Identifier getArmorTexture(ItemStack stack, EquipmentClientInfo.LayerType type, EquipmentClientInfo.Layer layer, Identifier _default) {
+        return layer.textureId().withPath(path -> "textures/armor/" + path + ".png");
     }
 
     @Override

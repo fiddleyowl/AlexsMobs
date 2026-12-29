@@ -10,7 +10,6 @@ import com.github.alexthe666.alexsmobs.effect.AMEffectRegistry;
 import com.github.alexthe666.alexsmobs.entity.AMEntityRegistry;
 import com.github.alexthe666.alexsmobs.event.ServerEvents;
 import com.github.alexthe666.alexsmobs.inventory.AMMenuRegistry;
-import com.github.alexthe666.alexsmobs.item.AMArmorMaterial;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.message.*;
 import com.github.alexthe666.alexsmobs.misc.*;
@@ -70,7 +69,6 @@ public class AlexsMobs {
         AMBlockRegistry.DEF_REG.register(modEventBus);
         AMEntityRegistry.DEF_REG.register(modEventBus);
         AMItemRegistry.DEF_REG.register(modEventBus);
-        AMArmorMaterial.ARMOR_MATERIALS.register(modEventBus);
         AMTileEntityRegistry.DEF_REG.register(modEventBus);
         AMPointOfInterestRegistry.DEF_REG.register(modEventBus);
         AMFeatureRegistry.DEF_REG.register(modEventBus);

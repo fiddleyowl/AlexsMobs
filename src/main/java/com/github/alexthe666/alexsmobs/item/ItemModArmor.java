@@ -3,76 +3,69 @@ package com.github.alexthe666.alexsmobs.item;
 import com.github.alexthe666.alexsmobs.AlexsMobs;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.neoforged.neoforge.common.NeoForgeMod;
 
-import javax.annotation.Nullable;
-import java.util.List;
-
-public class ItemModArmor extends ArmorItem {
+public class ItemModArmor extends Item {
     private Multimap<Holder<Attribute>, AttributeModifier> attributeMapCroc;
     private Multimap<Holder<Attribute>, AttributeModifier> attributeMapMoose;
     private Multimap<Holder<Attribute>, AttributeModifier> attributeMapFlyingFish;
     private Multimap<Holder<Attribute>, AttributeModifier> attributeMapKimono;
     private final AMArmorMaterial amMaterial;
+    private final ArmorType type;
 
-    public ItemModArmor(AMArmorMaterial armorMaterial, ArmorItem.Type slot) {
-        super(armorMaterial.getHolder(), slot, new Item.Properties().durability(armorMaterial.getDurabilityForType(slot)));
+    public ItemModArmor(Item.Properties properties, AMArmorMaterial armorMaterial, ArmorType slot) {
+        super(properties.humanoidArmor(armorMaterial.getMaterial(), slot).durability(armorMaterial.getDurabilityForType(slot)));
         this.amMaterial = armorMaterial;
-    }
-
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsMobs.PROXY.getArmorRenderProperties());
+        this.type = slot;
     }
 
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
         if (this.amMaterial == AMItemRegistry.CENTIPEDE_ARMOR_MATERIAL) {
-            tooltip.add(Component.translatable("item.alexsmobs.centipede_leggings.desc").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.alexsmobs.centipede_leggings.desc").withStyle(ChatFormatting.GRAY));
         }
         if (this.amMaterial == AMItemRegistry.EMU_ARMOR_MATERIAL) {
-            tooltip.add(Component.translatable("item.alexsmobs.emu_leggings.desc").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.alexsmobs.emu_leggings.desc").withStyle(ChatFormatting.GRAY));
         }
-        super.appendHoverText(stack, context, tooltip, flagIn);
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
         if (this.amMaterial == AMItemRegistry.ROADRUNNER_ARMOR_MATERIAL) {
-            tooltip.add(Component.translatable("item.alexsmobs.roadrunner_boots.desc").withStyle(ChatFormatting.BLUE));
+            tooltip.accept(Component.translatable("item.alexsmobs.roadrunner_boots.desc").withStyle(ChatFormatting.BLUE));
         }
         if (this.amMaterial == AMItemRegistry.RACCOON_ARMOR_MATERIAL) {
-            tooltip.add(Component.translatable("item.alexsmobs.frontier_cap.desc").withStyle(ChatFormatting.BLUE));
+            tooltip.accept(Component.translatable("item.alexsmobs.frontier_cap.desc").withStyle(ChatFormatting.BLUE));
         }
         if (this.amMaterial == AMItemRegistry.FROSTSTALKER_ARMOR_MATERIAL) {
-            tooltip.add(Component.translatable("item.alexsmobs.froststalker_helmet.desc").withStyle(ChatFormatting.AQUA));
+            tooltip.accept(Component.translatable("item.alexsmobs.froststalker_helmet.desc").withStyle(ChatFormatting.AQUA));
         }
         if (this.amMaterial == AMItemRegistry.ROCKY_ARMOR_MATERIAL) {
-            tooltip.add(Component.translatable("item.alexsmobs.rocky_chestplate.desc").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.alexsmobs.rocky_chestplate.desc").withStyle(ChatFormatting.GRAY));
         }
         if (this.amMaterial == AMItemRegistry.SOMBRERO_ARMOR_MATERIAL && AlexsMobs.isAprilFools()) {
-            tooltip.add(Component.translatable("item.alexsmobs.sombrero.special_desc").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.alexsmobs.sombrero.special_desc").withStyle(ChatFormatting.GRAY));
         }
         if (this.amMaterial == AMItemRegistry.FLYING_FISH_MATERIAL) {
-            tooltip.add(Component.translatable("item.alexsmobs.flying_fish_boots.desc").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.alexsmobs.flying_fish_boots.desc").withStyle(ChatFormatting.GRAY));
         }
         if (this.amMaterial == AMItemRegistry.NOVELTY_HAT_MATERIAL) {
-            tooltip.add(Component.translatable("item.alexsmobs.novelty_hat.desc").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.alexsmobs.novelty_hat.desc").withStyle(ChatFormatting.GRAY));
         }
         if (this.amMaterial == AMItemRegistry.KIMONO_MATERIAL) {
-            tooltip.add(Component.translatable("item.alexsmobs.unsettling_kimono.desc").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.alexsmobs.unsettling_kimono.desc").withStyle(ChatFormatting.GRAY));
         }
     }
 
@@ -147,41 +140,6 @@ public class ItemModArmor extends ArmorItem {
             return attributeMapKimono;
         }
         return ImmutableMultimap.of();
-    }
-
-    @Nullable
-    @Override
-    public Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-        if (this.amMaterial == AMItemRegistry.CROCODILE_ARMOR_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/crocodile_chestplate.png");
-        } else if (this.amMaterial == AMItemRegistry.ROADRUNNER_ARMOR_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/roadrunner_boots.png");
-        } else if (this.amMaterial == AMItemRegistry.CENTIPEDE_ARMOR_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/centipede_leggings.png");
-        } else if (this.amMaterial == AMItemRegistry.MOOSE_ARMOR_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/moose_headgear.png");
-        } else if (this.amMaterial == AMItemRegistry.RACCOON_ARMOR_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/frontier_cap.png");
-        } else if (this.amMaterial == AMItemRegistry.SOMBRERO_ARMOR_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/sombrero.png");
-        } else if (this.amMaterial == AMItemRegistry.SPIKED_TURTLE_SHELL_ARMOR_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/spiked_turtle_shell.png");
-        } else if (this.amMaterial == AMItemRegistry.FEDORA_ARMOR_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/fedora.png");
-        } else if (this.amMaterial == AMItemRegistry.EMU_ARMOR_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/emu_leggings.png");
-        } else if (this.amMaterial == AMItemRegistry.FROSTSTALKER_ARMOR_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/froststalker_helmet.png");
-        } else if (this.amMaterial == AMItemRegistry.ROCKY_ARMOR_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/rocky_chestplate.png");
-        } else if (this.amMaterial == AMItemRegistry.FLYING_FISH_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/flying_fish_boots.png");
-        } else if (this.amMaterial == AMItemRegistry.NOVELTY_HAT_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/novelty_hat.png");
-        } else if (this.amMaterial == AMItemRegistry.KIMONO_MATERIAL) {
-            return Identifier.parse("alexsmobs:textures/armor/unsettling_kimono.png");
-        }
-        return super.getArmorTexture(stack, entity, slot, layer, innerModel);
     }
 }
 
