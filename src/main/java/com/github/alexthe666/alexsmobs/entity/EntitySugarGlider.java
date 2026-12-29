@@ -6,6 +6,7 @@ import com.github.alexthe666.alexsmobs.entity.util.Maths;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import com.google.common.collect.Maps;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
@@ -239,7 +240,7 @@ public class EntitySugarGlider extends TamableAnimal implements IFollower {
         Vec3 vector3d = this.getDeltaMovement();
         if (!this.level().isClientSide()) {
             this.setBesideClimbableBlock(this.horizontalCollision);
-            if (this.onGround() || this.isOrderedToSit() || this.isInWaterOrBubble() || this.isInLava() || this.isGliding() || this.isPassenger()) {
+            if (this.onGround() || this.isOrderedToSit() || EntityFluidHelper.isInWaterOrBubble(this) || this.isInLava() || this.isGliding() || this.isPassenger()) {
                 this.entityData.set(ATTACHED_FACE, Direction.DOWN);
             } else {
                 Direction closestDirection = Direction.DOWN;

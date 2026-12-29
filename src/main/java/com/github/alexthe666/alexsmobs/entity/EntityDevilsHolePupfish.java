@@ -7,6 +7,7 @@ import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.github.alexthe666.alexsmobs.world.AMWorldData;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -164,7 +165,7 @@ public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal
         if(chaseCooldown > 0){
             chaseCooldown--;
         }
-        final boolean inWaterOrBubble = this.isInWaterOrBubble();
+        final boolean inWaterOrBubble = EntityFluidHelper.isInWaterOrBubble(this);
         if (!inWaterOrBubble && onLandProgress < 5F) {
             onLandProgress++;
         }
@@ -203,7 +204,7 @@ public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal
                 }
             }
         }
-        if(!isInWaterOrBubble() && this.isAlive()){
+        if(!EntityFluidHelper.isInWaterOrBubble(this) && this.isAlive()){
             if (this.onGround() && random.nextFloat() < 0.5F) {
                 this.setDeltaMovement(this.getDeltaMovement().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F, 0.5D, (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F));
                 this.setYRot(this.random.nextFloat() * 360.0F);
@@ -321,7 +322,7 @@ public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal
     }
 
     protected void handleAirSupply(int i) {
-        if (this.isAlive() && !this.isInWaterOrBubble()) {
+        if (this.isAlive() && !EntityFluidHelper.isInWaterOrBubble(this)) {
             this.setAirSupply(i - 1);
             if (this.getAirSupply() == -20) {
                 this.setAirSupply(0);
@@ -398,7 +399,7 @@ public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal
 
         @Override
         public boolean canUse() {
-            if(!pupfish.isInWaterOrBubble() || pupfish.chaseTime > pupfish.maxChaseTime || pupfish.chaseCooldown > 0){
+            if(!EntityFluidHelper.isInWaterOrBubble(pupfish) || pupfish.chaseTime > pupfish.maxChaseTime || pupfish.chaseCooldown > 0){
                 return false;
             }
             if(pupfish.chasePartner != null && pupfish.chasePartner.isAlive()){
@@ -505,7 +506,7 @@ public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal
 
         @Override
         public boolean canUse() {
-            if (!pupfish.isInWaterOrBubble()) {
+            if (!EntityFluidHelper.isInWaterOrBubble(pupfish)) {
                 return false;
             }
             if (this.runDelay > 0) {

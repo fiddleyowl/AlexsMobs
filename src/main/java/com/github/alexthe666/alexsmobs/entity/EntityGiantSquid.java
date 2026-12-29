@@ -7,6 +7,7 @@ import com.github.alexthe666.alexsmobs.entity.ai.EntityAINearestTarget3D;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -202,7 +203,7 @@ public class EntityGiantSquid extends WaterAnimal {
         });
         this.targetSelector.addGoal(3, new EntityAINearestTarget3D(this, LivingEntity.class, 70, false, true, AMEntityRegistry.buildPredicateFromTag(AMTagRegistry.GIANT_SQUID_TARGETS)) {
             public boolean canUse() {
-                return  !EntityGiantSquid.this.isInWaterOrBubble() && !EntityGiantSquid.this.isCaptured() && super.canUse();
+                return  !EntityFluidHelper.isInWaterOrBubble(EntityGiantSquid.this) && !EntityGiantSquid.this.isCaptured() && super.canUse();
             }
         });
     }
@@ -301,7 +302,7 @@ public class EntityGiantSquid extends WaterAnimal {
             this.setPartPositionFromBuffer(this.tentaclesPart4, pitch, -3.4F, 10);
             this.setPartPositionFromBuffer(this.tentaclesPart5, pitch, -5.4F, 15);
             this.setPartPositionFromBuffer(this.tentaclesPart6, pitch, -7.4F, 20);
-            if (this.isInWaterOrBubble()) {
+            if (EntityFluidHelper.isInWaterOrBubble(this)) {
                 if (this.mantleCollisionPart.scale != 1F) {
                     this.mantleCollisionPart.scale = 1F;
                     this.mantleCollisionPart.refreshDimensions();
@@ -331,7 +332,7 @@ public class EntityGiantSquid extends WaterAnimal {
                 float decrease = Math.min(2F, -this.getSquidPitch());
                 this.incrementSquidPitch(decrease);
             }
-            if (this.isInWaterOrBubble()) {
+            if (EntityFluidHelper.isInWaterOrBubble(this)) {
                 float dist = (float) this.getDeltaMovement().y() * 45;
                 if (entityData.get(OVERRIDE_BODYROT)) {
                     this.decrementSquidPitch(dist);
@@ -343,7 +344,7 @@ public class EntityGiantSquid extends WaterAnimal {
                 this.setDeltaMovement(this.getDeltaMovement().add(0, -0.05F, 0));
             }
             // Flop on land like other fish
-            if (!this.isInWaterOrBubble() && this.onGround() && this.random.nextFloat() < 0.02F) {
+            if (!EntityFluidHelper.isInWaterOrBubble(this) && this.onGround() && this.random.nextFloat() < 0.02F) {
                 this.setDeltaMovement(this.getDeltaMovement().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.15F, 0.3D, (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F));
                 this.setYRot(this.random.nextFloat() * 360.0F);
                 this.playSound(SoundEvents.GUARDIAN_FLOP, this.getSoundVolume(), this.getVoicePitch());
@@ -507,7 +508,7 @@ public class EntityGiantSquid extends WaterAnimal {
     public Vec3 collide(Vec3 movement) {
         if (touchingUnloadedChunk()) {
             return movement;
-        } else if (!this.isInWaterOrBubble()) {
+        } else if (!EntityFluidHelper.isInWaterOrBubble(this)) {
             return performCollision(movement, this.getBoundingBox());
         } else {
             return performCollision(movement, this.mantleCollisionPart.getBoundingBox());
@@ -673,7 +674,7 @@ public class EntityGiantSquid extends WaterAnimal {
 
         @Override
         public boolean canUse() {
-            if (EntityGiantSquid.this.isInWaterOrBubble() && !EntityGiantSquid.this.horizontalCollision && !EntityGiantSquid.this.isCaptured() && runDelay-- <= 0) {
+            if (EntityFluidHelper.isInWaterOrBubble(EntityGiantSquid.this) && !EntityGiantSquid.this.horizontalCollision && !EntityGiantSquid.this.isCaptured() && runDelay-- <= 0) {
                 EntityCachalotWhale closest = null;
                 float dist = 50;
                 for (EntityCachalotWhale dude : EntityGiantSquid.this.level().getEntitiesOfClass(EntityCachalotWhale.class, EntityGiantSquid.this.getBoundingBox().inflate(dist))) {
@@ -778,7 +779,7 @@ public class EntityGiantSquid extends WaterAnimal {
 
         @Override
         public boolean canUse() {
-            return EntityGiantSquid.this.isInWaterOrBubble() && EntityGiantSquid.this.getTarget() != null && EntityGiantSquid.this.getTarget().isAlive();
+            return EntityFluidHelper.isInWaterOrBubble(EntityGiantSquid.this) && EntityGiantSquid.this.getTarget() != null && EntityGiantSquid.this.getTarget().isAlive();
         }
 
         public void tick() {

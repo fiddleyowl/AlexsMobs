@@ -8,6 +8,7 @@ import com.github.alexthe666.alexsmobs.entity.util.Maths;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -244,7 +245,7 @@ public class EntityToucan extends Animal implements ITargetsDroppedItems {
             if (flying) {
                 this.setNoGravity(true);
                 if (this.isFlying() && !this.onGround()) {
-                    if (!this.isInWaterOrBubble()) {
+                    if (!EntityFluidHelper.isInWaterOrBubble(this)) {
                         this.setDeltaMovement(this.getDeltaMovement().multiply(1F, 0.6F, 1F));
                     }
                 }

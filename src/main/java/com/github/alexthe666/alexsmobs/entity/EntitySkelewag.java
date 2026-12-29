@@ -9,7 +9,9 @@ import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -35,11 +37,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import javax.annotation.Nullable;
 
@@ -120,7 +122,7 @@ public class EntitySkelewag extends Monster implements IAnimatedEntity {
     public void tick(){
         super.tick();
         this.prevOnLandProgress = onLandProgress;
-        boolean onLand = !this.isInWaterOrBubble() && this.onGround();
+        boolean onLand = !EntityFluidHelper.isInWaterOrBubble(this) && this.onGround();
         if (onLand && onLandProgress < 5F) {
             onLandProgress++;
         }
@@ -157,7 +159,7 @@ public class EntitySkelewag extends Monster implements IAnimatedEntity {
         if(onLandProgress >= 5.0F && this.isVehicle()){
             this.ejectPassengers();
         }
-        if(!isInWaterOrBubble()){
+        if(!EntityFluidHelper.isInWaterOrBubble(this)){
             if (this.onGround() && random.nextFloat() < 0.2F) {
                 this.setDeltaMovement(this.getDeltaMovement().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F, 0.5D, (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F));
                 this.setYRot(this.random.nextFloat() * 360.0F);
@@ -216,8 +218,8 @@ public class EntitySkelewag extends Monster implements IAnimatedEntity {
     }
 
     @Override
-    public boolean canBeRiddenUnderFluidType(FluidType type, Entity rider) {
-        return true;
+    public boolean dismountsUnderFluid(Holder<Fluid> type, Entity rider) {
+        return false;
     }
 
     @Nullable
@@ -237,8 +239,8 @@ public class EntitySkelewag extends Monster implements IAnimatedEntity {
     }
 
     @Override
-    public boolean canDrownInFluidType(FluidType type) {
-        return false; // Skelewag can breathe underwater
+    public boolean canBreatheUnderFluid(Fluid type) {
+        return true; // Skelewag can breathe underwater
     }
 
     @Override

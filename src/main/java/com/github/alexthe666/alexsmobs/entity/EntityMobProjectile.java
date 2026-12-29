@@ -1,5 +1,6 @@
 package com.github.alexthe666.alexsmobs.entity;
 
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -72,7 +73,7 @@ public abstract class EntityMobProjectile extends Entity {
         this.updateRotation();
         if (this.isInWall() && (!isInWater() || removeInWater())) {
             this.remove(RemovalReason.DISCARDED);
-        } else if (this.isInWaterOrBubble() && this.removeInWater()) {
+        } else if (EntityFluidHelper.isInWaterOrBubble(this) && this.removeInWater()) {
             this.remove(RemovalReason.DISCARDED);
         } else {
             this.setDeltaMovement(vector3d.scale(0.99F));

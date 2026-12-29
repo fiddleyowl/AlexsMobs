@@ -11,6 +11,7 @@ import com.github.alexthe666.alexsmobs.misc.AMAdvancementTriggerRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -116,7 +117,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
         super.registerGoals();
         this.goalSelector.addGoal(0, new FloatGoal(this) {
             public boolean canUse() {
-                return super.canUse() && (EntityBaldEagle.this.getAirSupply() < 30 || EntityBaldEagle.this.getTarget() == null || !EntityBaldEagle.this.getTarget().isInWaterOrBubble() && EntityBaldEagle.this.getY() > EntityBaldEagle.this.getTarget().getY());
+                return super.canUse() && (EntityBaldEagle.this.getAirSupply() < 30 || EntityBaldEagle.this.getTarget() == null || !EntityFluidHelper.isInWaterOrBubble(EntityBaldEagle.this.getTarget()) && EntityBaldEagle.this.getY() > EntityBaldEagle.this.getTarget().getY());
             }
         });
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
@@ -566,7 +567,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                 this.setNoGravity(false);
             }
 
-            if (this.isInWaterOrBubble() && this.isVehicle()) {
+            if (EntityFluidHelper.isInWaterOrBubble(this) && this.isVehicle()) {
                 this.setDeltaMovement(this.getDeltaMovement().add(0, 0.1F, 0));
             }
 
@@ -574,12 +575,12 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                 this.setDeltaMovement(this.getDeltaMovement().add(0, -0.1F, 0));
             }
 
-            if (this.getTarget() != null && this.isInWaterOrBubble()) {
+            if (this.getTarget() != null && EntityFluidHelper.isInWaterOrBubble(this)) {
                 timeFlying = 0;
                 this.setFlying(true);
             }
 
-            if (this.onGround() && this.timeFlying > 30 && isFlying() && !this.isInWaterOrBubble()) {
+            if (this.onGround() && this.timeFlying > 30 && isFlying() && !EntityFluidHelper.isInWaterOrBubble(this)) {
                 this.setFlying(false);
             }
         }
@@ -719,7 +720,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                 living.yBodyRot = this.yBodyRot + 90F;
             }
             float extraY = 0F;
-            if (passenger instanceof AbstractFish && !passenger.isInWaterOrBubble()) {
+            if (passenger instanceof AbstractFish && !EntityFluidHelper.isInWaterOrBubble(passenger)) {
                 extraY = 0.1F;
             }
             moveFunc.accept(passenger, this.getX() + extraX, this.getY() - 0.3F + extraY + passenger.getBbHeight() * 0.3F, this.getZ() + extraZ);
@@ -959,7 +960,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                 }
                 if (this.eagle.isBaby()) {
                     this.flightTarget = false;
-                } else if (this.eagle.isInWaterOrBubble()) {
+                } else if (EntityFluidHelper.isInWaterOrBubble(this.eagle)) {
                     this.flightTarget = true;
                 } else if (this.eagle.hasCap()) {
                     this.flightTarget = false;
@@ -996,7 +997,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                 orbitResetCooldown++;
             }
             if (orbitResetCooldown > 0 && eagle.orbitPos != null) {
-                if (orbitTime < maxOrbitTime && !eagle.isInWaterOrBubble()) {
+                if (orbitTime < maxOrbitTime && !EntityFluidHelper.isInWaterOrBubble(eagle)) {
                     orbitTime++;
                 } else {
                     orbitTime = 0;
@@ -1011,7 +1012,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                 eagle.getMoveControl().setWantedPosition(x, y, z, 1F);
             } else {
                 if (!eagle.onGround() && eagle.isFlying()) {
-                    if (!eagle.isInWaterOrBubble()) {
+                    if (!EntityFluidHelper.isInWaterOrBubble(eagle)) {
                         eagle.setDeltaMovement(eagle.getDeltaMovement().multiply(1.2F, 0.6F, 1.2F));
                     }
                 } else {
@@ -1024,7 +1025,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                 eagle.orbitPos = null;
                 orbitResetCooldown = -400 - random.nextInt(400);
             }
-            if (eagle.timeFlying > 30 && isFlying() && (!level().isEmptyBlock(eagle.getBlockPosBelowThatAffectsMyMovement()) || eagle.onGround()) && !eagle.isInWaterOrBubble()) {
+            if (eagle.timeFlying > 30 && isFlying() && (!level().isEmptyBlock(eagle.getBlockPosBelowThatAffectsMyMovement()) || eagle.onGround()) && !EntityFluidHelper.isInWaterOrBubble(eagle)) {
                 eagle.setFlying(false);
                 orbitTime = 0;
                 eagle.orbitPos = null;
@@ -1127,7 +1128,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                     eagle.getMoveControl().setWantedPosition(vec.x, vec.y, vec.z, 1.2F);
                 }
             } else if (target != null) {
-                if (eagle.isFlying() || eagle.isInWaterOrBubble()) {
+                if (eagle.isFlying() || EntityFluidHelper.isInWaterOrBubble(eagle)) {
                     final double d0 = eagle.getX() - target.getX();
                     final double d2 = eagle.getZ() - target.getZ();
                     final double xzDist = Math.sqrt(d0 * d0 + d2 * d2);
@@ -1136,7 +1137,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                         yAddition = 3D;
                     }
                     eagle.setTackling(true);
-                    eagle.getMoveControl().setWantedPosition(target.getX(), target.getY() + yAddition, target.getZ(), eagle.isInWaterOrBubble() ? 1.3F : 1.0F);
+                    eagle.getMoveControl().setWantedPosition(target.getX(), target.getY() + yAddition, target.getZ(), EntityFluidHelper.isInWaterOrBubble(eagle) ? 1.3F : 1.0F);
                 } else {
                     this.eagle.getNavigation().moveTo(target, 1F);
                 }
@@ -1166,7 +1167,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                     } else {
                         eagle.doHurtTarget(target);
                     }
-                } else if (eagle.distanceTo(target) > 12 || target.isInWaterOrBubble()) {
+                } else if (eagle.distanceTo(target) > 12 || EntityFluidHelper.isInWaterOrBubble(target)) {
                     eagle.setFlying(true);
                 }
             }

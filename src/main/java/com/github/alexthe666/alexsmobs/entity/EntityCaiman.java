@@ -7,6 +7,7 @@ import com.github.alexthe666.alexsmobs.entity.ai.*;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.github.alexthe666.alexsmobs.mixin.LivingEntityAccessor;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -46,6 +47,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -53,8 +56,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 
 public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollower {
@@ -196,7 +197,7 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
         this.prevSitProgress = sitProgress;
         this.prevVibrateProgress = vibrateProgress;
 
-        final boolean ground = !this.isInWaterOrBubble();
+        final boolean ground = !EntityFluidHelper.isInWaterOrBubble(this);
         final boolean bellowing = this.isBellowing();
         final boolean grabbing = this.getHeldMobId() != -1;
         final boolean sitting = this.isSitting() && ground;
@@ -248,11 +249,11 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
                 ((LivingEntityAccessor) fish).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, fish.registryAccess(), fishNbt.buildResult()));
             }
         } else {
-            if (this.isInWaterOrBubble() && this.isBellowing()) {
+            if (EntityFluidHelper.isInWaterOrBubble(this) && this.isBellowing()) {
                 int particles = 4 + getRandom().nextInt(3);
                 for (int i = 0; i <= particles; i++) {
                     Vec3 particleVec = new Vec3(0, 0, 1.0F).yRot((i / (float) particles) * (Mth.PI) * 2F).add(this.position());
-                    double particleY = this.getBoundingBox().minY + getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value());
+                    double particleY = this.getBoundingBox().minY + getFluidHeight(Fluids.WATER);
                     this.level().addParticle(ParticleTypes.SPLASH, particleVec.x, particleY, particleVec.z, 0, 0.3F, 0);
                 }
             }
@@ -370,8 +371,8 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
     }
 
     @Override
-    public boolean canDrownInFluidType(FluidType type) {
-        return false; // Caiman can breathe underwater
+    public boolean canBreatheUnderFluid(Fluid type) {
+        return true; // Caiman can breathe underwater
     }
 
     @Override

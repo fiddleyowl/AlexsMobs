@@ -37,12 +37,12 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import javax.annotation.Nullable;
 import java.util.Collections;
@@ -339,8 +339,8 @@ public class EntityAlligatorSnappingTurtle extends Animal implements ISemiAquati
     }
 
     @Override
-    public boolean canDrownInFluidType(FluidType type) {
-        return false; // Alligator Snapping Turtle can breathe underwater
+    public boolean canBreatheUnderFluid(Fluid type) {
+        return true; // Alligator Snapping Turtle can breathe underwater
     }
 
     public float getWalkTargetValue(BlockPos pos, LevelReader worldIn) {

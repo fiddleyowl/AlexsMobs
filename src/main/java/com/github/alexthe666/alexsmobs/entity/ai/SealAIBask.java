@@ -1,6 +1,7 @@
 package com.github.alexthe666.alexsmobs.entity.ai;
 
 import com.github.alexthe666.alexsmobs.entity.EntitySeal;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 import java.util.EnumSet;
@@ -14,11 +15,11 @@ public class SealAIBask extends Goal {
     }
 
     public boolean canContinueToUse() {
-        return this.seal.isBasking() && !this.seal.isInWaterOrBubble();
+        return this.seal.isBasking() && !EntityFluidHelper.isInWaterOrBubble(this.seal);
     }
 
     public boolean canUse() {
-        if (this.seal.isInWaterOrBubble()) {
+        if (EntityFluidHelper.isInWaterOrBubble(this.seal)) {
             return false;
         } else {
             return seal.getLastHurtByMob() == null && seal.getTarget() == null && seal.isBasking();

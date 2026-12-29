@@ -7,6 +7,7 @@ import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -666,10 +667,10 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
             if (this.phage.isVehicle() || phage.isSitting() || phage.shouldFollow() || (phage.getTarget() != null && phage.getTarget().isAlive()) || this.phage.isPassenger()) {
                 return false;
             } else {
-                if (this.phage.getRandom().nextInt(30) != 0 && !phage.isFlying() && !phage.isInWaterOrBubble()) {
+                if (this.phage.getRandom().nextInt(30) != 0 && !phage.isFlying() && !EntityFluidHelper.isInWaterOrBubble(phage)) {
                     return false;
                 }
-                if (this.phage.onGround() && !phage.isInWaterOrBubble()) {
+                if (this.phage.onGround() && !EntityFluidHelper.isInWaterOrBubble(phage)) {
                     this.flightTarget = random.nextInt(4) == 0 && !phage.isBaby();
                 } else {
                     this.flightTarget = random.nextInt(5) > 0 && phage.timeFlying < 100 && !phage.isBaby();

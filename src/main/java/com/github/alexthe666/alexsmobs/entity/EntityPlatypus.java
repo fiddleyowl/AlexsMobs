@@ -9,6 +9,7 @@ import com.github.alexthe666.alexsmobs.entity.util.Maths;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -364,7 +365,7 @@ public class EntityPlatypus extends Animal implements ISemiAquatic, ITargetsDrop
         super.tick();
         prevInWaterProgress = inWaterProgress;
         prevDigProgress = digProgress;
-        boolean dig = isDigging() && isInWaterOrBubble();
+        boolean dig = isDigging() && EntityFluidHelper.isInWaterOrBubble(this);
         if (dig && digProgress < 5F) {
             digProgress++;
         }
@@ -372,7 +373,7 @@ public class EntityPlatypus extends Animal implements ISemiAquatic, ITargetsDrop
             digProgress--;
         }
 
-        if (this.isInWaterOrBubble()) {
+        if (EntityFluidHelper.isInWaterOrBubble(this)) {
             if (inWaterProgress < 5F)
                 inWaterProgress++;
 

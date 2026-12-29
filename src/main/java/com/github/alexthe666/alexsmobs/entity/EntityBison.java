@@ -11,6 +11,7 @@ import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -191,7 +192,7 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
                 snowTimer = 200 + random.nextInt(400);
                 if (this.isSnowy()) {
                     if (!permSnow) {
-                        if (this.getRemainingFireTicks() > 0 || this.isInWaterOrBubble() || !EntityGrizzlyBear.isSnowingAt(level(), this.blockPosition().above())) {
+                        if (this.getRemainingFireTicks() > 0 || EntityFluidHelper.isInWaterOrBubble(this) || !EntityGrizzlyBear.isSnowingAt(level(), this.blockPosition().above())) {
                             this.setSnowy(false);
                         }
                     }
@@ -267,7 +268,7 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
             feedingsSinceLastShear = 0;
             this.setSheared(false);
         }
-        if (!this.level().isClientSide() && this.isCharging() && (this.getTarget() == null && this.chargePartner == null || this.isInWaterOrBubble())) {
+        if (!this.level().isClientSide() && this.isCharging() && (this.getTarget() == null && this.chargePartner == null || EntityFluidHelper.isInWaterOrBubble(this))) {
             this.setCharging(false);
         }
         AnimationHandler.INSTANCE.updateAnimations(this);
@@ -441,7 +442,7 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
     }
 
     public boolean isValidCharging() {
-        return !this.isBaby() && this.isAlive() && chargeCooldown == 0 && !this.isInWaterOrBubble();
+        return !this.isBaby() && this.isAlive() && chargeCooldown == 0 && !EntityFluidHelper.isInWaterOrBubble(this);
     }
 
 

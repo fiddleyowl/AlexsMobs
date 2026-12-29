@@ -2,6 +2,7 @@ package com.github.alexthe666.alexsmobs.entity;
 
 import com.github.alexthe666.alexsmobs.enchantment.AMEnchantmentRegistry;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.util.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -231,7 +232,7 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
             }
         } else {
             this.checkInsideBlocks();
-            float slowdown = this.isInWaterOrBubble() || onGround() ? 0.05F : 0.98F;
+            float slowdown = EntityFluidHelper.isInWaterOrBubble(this) || onGround() ? 0.05F : 0.98F;
             tickMovement();
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().multiply(slowdown, slowdown, slowdown));

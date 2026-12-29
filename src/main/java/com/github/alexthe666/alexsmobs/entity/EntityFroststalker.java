@@ -8,6 +8,7 @@ import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -294,12 +295,12 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
 
         if (!this.level().isClientSide()) {
             if (this.tickCount % 200 == 0) {
-                if (isInWaterRainOrBubble() && !this.hasSpikes()) {
+                if (EntityFluidHelper.isInWaterRainOrBubble(this) && !this.hasSpikes()) {
                     this.setSpiked(true);
                 }
-                if (this.isHotBiome() && !isInWaterRainOrBubble()) {
+                if (this.isHotBiome() && !EntityFluidHelper.isInWaterRainOrBubble(this)) {
                     this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 400));
-                    if (random.nextInt(2) == 0 && !this.isInWaterRainOrBubble()) {
+                    if (random.nextInt(2) == 0 && !EntityFluidHelper.isInWaterRainOrBubble(this)) {
                         this.setSpiked(false);
                     }
                 }

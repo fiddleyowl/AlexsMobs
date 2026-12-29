@@ -7,6 +7,7 @@ import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.github.alexthe666.alexsmobs.mixin.LivingEntityAccessor;
 import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -593,7 +594,7 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
 
         @Override
         public boolean canUse() {
-            if (!catfish.isInWaterOrBubble() || catfish.eatCooldown > 0) {
+            if (!EntityFluidHelper.isInWaterOrBubble(catfish) || catfish.eatCooldown > 0) {
                 return false;
             }
             if (executionCooldown > 0) {
@@ -667,7 +668,7 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
 
         @Override
         public boolean canUse() {
-            if (!fish.isInWaterOrBubble()) {
+            if (!EntityFluidHelper.isInWaterOrBubble(fish)) {
                 return false;
             }
             if (this.runDelay > 0) {

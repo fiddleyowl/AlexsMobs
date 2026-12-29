@@ -6,6 +6,7 @@ import com.github.alexthe666.alexsmobs.entity.ai.AnimalAIWanderRanged;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -174,7 +175,7 @@ public class EntityRoadrunner extends Animal {
             }
         }
 
-        if (this.level().isClientSide() && this.isMeep() && this.onGround() && !this.isInWaterOrBubble() && this.getDeltaMovement().lengthSqr() > 0.03D) {
+        if (this.level().isClientSide() && this.isMeep() && this.onGround() && !EntityFluidHelper.isInWaterOrBubble(this) && this.getDeltaMovement().lengthSqr() > 0.03D) {
             Vec3 vector3d = this.getViewVector(0.0F);
             final float yRotRad = this.getYRot() * Mth.DEG_TO_RAD;
             float f = Mth.cos(yRotRad) * 0.2F;

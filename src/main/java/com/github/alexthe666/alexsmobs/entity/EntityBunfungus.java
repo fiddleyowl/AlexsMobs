@@ -9,6 +9,7 @@ import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -136,7 +137,7 @@ public class EntityBunfungus extends PathfinderMob implements IAnimatedEntity {
         });
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, false, false, (mob) -> {
-            return mob instanceof Enemy && !(mob instanceof Creeper) && !(mob.is(net.minecraft.tags.EntityTypeTags.AQUATIC) && mob.isInWaterOrBubble()) && !mob.is(AMTagRegistry.BUNFUNGUS_IGNORES);
+            return mob instanceof Enemy && !(mob instanceof Creeper) && !(mob.is(net.minecraft.tags.EntityTypeTags.AQUATIC) && EntityFluidHelper.isInWaterOrBubble(mob)) && !mob.is(AMTagRegistry.BUNFUNGUS_IGNORES);
         }));
     }
 
@@ -177,7 +178,7 @@ public class EntityBunfungus extends PathfinderMob implements IAnimatedEntity {
             this.entityData.set(JUMP_ACTIVE, !this.onGround());
         }
 
-        if (this.entityData.get(JUMP_ACTIVE) && !isInWaterOrBubble()) {
+        if (this.entityData.get(JUMP_ACTIVE) && !EntityFluidHelper.isInWaterOrBubble(this)) {
             if (jumpProgress < 5F) {
                 jumpProgress += 0.5F;
                 if (reboundProgress > 0) {
@@ -303,7 +304,7 @@ public class EntityBunfungus extends PathfinderMob implements IAnimatedEntity {
                 this.level().addParticle(data, this.getX() + extraX, this.getY() + random.nextFloat() * 0.1F, this.getZ() + extraZ, 0, d0, 0);
             }
         } else {
-            if (this.level().isDay() && this.getTarget() == null && !this.isBegging() && !this.isInWaterOrBubble()) {
+            if (this.level().isDay() && this.getTarget() == null && !this.isBegging() && !EntityFluidHelper.isInWaterOrBubble(this)) {
                 if (tickCount % 10 == 0 && this.getRandom().nextInt(300) == 0) {
                     this.setSleeping(true);
                 }

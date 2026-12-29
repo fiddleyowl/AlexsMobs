@@ -8,9 +8,11 @@ import com.github.alexthe666.alexsmobs.misc.AMAdvancementTriggerRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import com.google.common.collect.Sets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -53,7 +55,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -63,8 +67,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
@@ -411,8 +413,8 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic 
     }
 
     @Override
-    public boolean canBeRiddenUnderFluidType(FluidType type, Entity rider) {
-        return true;
+    public boolean dismountsUnderFluid(Holder<Fluid> type, Entity rider) {
+        return false;
     }
 
     protected float getBlockSpeedFactor() {
@@ -475,8 +477,8 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic 
     }
 
     @Override
-    public double getFluidMotionScale(FluidType type) {
-        return type == NeoForgeMod.WATER_TYPE.value() || type == NeoForgeMod.LAVA_TYPE.value() ? 1.0F : super.getFluidMotionScale(type);
+    public double getFluidMotionScale(Fluid type) {
+        return type == Fluids.WATER || type == Fluids.LAVA ? 1.0F : super.getFluidMotionScale(type);
     }
 
     public boolean hurt(DamageSource source, float amount) {
@@ -536,8 +538,8 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic 
     }
 
     @Override
-    public boolean canDrownInFluidType(FluidType type) {
-        return false; // Laviathan can breathe in all fluids (lava creature)
+    public boolean canBreatheUnderFluid(Fluid type) {
+        return true; // Laviathan can breathe in all fluids (lava creature)
     }
 
     public boolean isPushedByFluid() {
@@ -571,7 +573,7 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic 
         }
 
         if (!this.level().isClientSide()) {
-            if (!this.isObsidian() && this.isInWaterOrBubble()) {
+            if (!this.isObsidian() && EntityFluidHelper.isInWaterOrBubble(this)) {
                 if (conversionTime < 300) {
                     conversionTime++;
                 } else {
@@ -625,10 +627,10 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic 
                 this.allParts[l].zOld = avector3d[l].z;
             }
         }
-        if ((this.isInLava() || this.isInWaterOrBubble()) && this.isLandNavigator) {
+        if ((this.isInLava() || EntityFluidHelper.isInWaterOrBubble(this)) && this.isLandNavigator) {
             switchNavigator(false);
         }
-        if (!(this.isInLava() || this.isInWaterOrBubble()) && !this.isLandNavigator) {
+        if (!(this.isInLava() || EntityFluidHelper.isInWaterOrBubble(this)) && !this.isLandNavigator) {
             switchNavigator(true);
         }
         if (!this.level().isClientSide()) {
@@ -906,7 +908,7 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic 
     }
 
     public boolean shouldSwim() {
-        return getMaxFluidHeight() >= 0.1F || this.isInLava() || this.isInWaterOrBubble();
+        return getMaxFluidHeight() >= 0.1F || this.isInLava() || EntityFluidHelper.isInWaterOrBubble(this);
     }
 
     private float getXForPart(float yaw, float degree) {

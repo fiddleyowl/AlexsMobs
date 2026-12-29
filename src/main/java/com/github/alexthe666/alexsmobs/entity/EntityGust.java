@@ -1,6 +1,7 @@
 package com.github.alexthe666.alexsmobs.entity;
 
 import com.github.alexthe666.alexsmobs.client.particle.AMParticleRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -77,7 +78,7 @@ public class EntityGust extends Entity {
             this.remove(RemovalReason.DISCARDED);
         }
         this.updateRotation();
-         if (this.isInWaterOrBubble()) {
+         if (EntityFluidHelper.isInWaterOrBubble(this)) {
             this.remove(RemovalReason.DISCARDED);
         } else {
             this.setDeltaMovement(vector3d);

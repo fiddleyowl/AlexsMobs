@@ -3,6 +3,7 @@ package com.github.alexthe666.alexsmobs.entity;
 import com.github.alexthe666.alexsmobs.entity.ai.*;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -189,7 +190,7 @@ public class EntitySeal extends Animal implements ISemiAquatic, IHerdPanic, ITar
         prevDigProgress = digProgress;
         prevBobbingProgress = bobbingProgress;
         prevSwimAngle = this.getSwimAngle();
-        boolean dig = isDigging() && isInWaterOrBubble();
+        boolean dig = isDigging() && EntityFluidHelper.isInWaterOrBubble(this);
         float f2 = (float) -((float) this.getDeltaMovement().y * (double) Mth.RAD_TO_DEG);
         if (isInWater()) {
             this.setXRot(f2 * 2.5F);
@@ -232,12 +233,12 @@ public class EntitySeal extends Animal implements ISemiAquatic, IHerdPanic, ITar
         }
         if (!this.level().isClientSide()) {
             if (isBasking()) {
-                if (this.getLastHurtByMob() != null || isInLove() || revengeCooldown > 0 || this.isInWaterOrBubble() || this.getTarget() != null || baskingTimer > 1000 && this.getRandom().nextInt(100) == 0) {
+                if (this.getLastHurtByMob() != null || isInLove() || revengeCooldown > 0 || EntityFluidHelper.isInWaterOrBubble(this) || this.getTarget() != null || baskingTimer > 1000 && this.getRandom().nextInt(100) == 0) {
                     this.setBasking(false);
                 }
             } else {
                 if (this.getTarget() == null && !isInLove() && this.getLastHurtByMob() == null && revengeCooldown == 0 && !isBasking() && baskingTimer == 0 && this.getRandom().nextInt(15) == 0) {
-                    if (!isInWaterOrBubble()) {
+                    if (!EntityFluidHelper.isInWaterOrBubble(this)) {
                         this.setBasking(true);
                     }
                 }

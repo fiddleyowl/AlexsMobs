@@ -5,6 +5,7 @@ import com.github.alexthe666.alexsmobs.entity.ai.AnimalAIRandomSwimming;
 import com.github.alexthe666.alexsmobs.entity.ai.AquaticMoveController;
 import com.github.alexthe666.alexsmobs.entity.ai.SwimmerJumpPathNavigator;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -132,7 +133,7 @@ public class EntityFlyingFish extends WaterAnimal implements FlyingAnimal, Bucke
         super.tick();
         this.prevOnLandProgress = onLandProgress;
         this.prevFlyProgress = flyProgress;
-        boolean onLand = !this.isInWaterOrBubble() && this.onGround();
+        boolean onLand = !EntityFluidHelper.isInWaterOrBubble(this) && this.onGround();
         if (onLand && onLandProgress < 5F) {
             onLandProgress++;
         }
@@ -144,7 +145,7 @@ public class EntityFlyingFish extends WaterAnimal implements FlyingAnimal, Bucke
             if (flyProgress < 5F)
                 flyProgress++;
 
-            if (!this.isInWaterOrBubble() && this.getDeltaMovement().y < 0.0)
+            if (!EntityFluidHelper.isInWaterOrBubble(this) && this.getDeltaMovement().y < 0.0)
                 this.setDeltaMovement(this.getDeltaMovement().multiply(1.0F, 0.5F, 1.0F));
         } else {
             if (flyProgress > 0F)
@@ -160,7 +161,7 @@ public class EntityFlyingFish extends WaterAnimal implements FlyingAnimal, Bucke
             f2 = -f2;
         }
         this.setXRot(rotlerp(this.getXRot(), f2, 9));
-        if(!isInWaterOrBubble() && this.isAlive()){
+        if(!EntityFluidHelper.isInWaterOrBubble(this) && this.isAlive()){
             if (this.onGround() && random.nextFloat() < 0.05F) {
                 this.setDeltaMovement(this.getDeltaMovement().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F, 0.5D, (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F));
                 this.setYRot(this.random.nextFloat() * 360.0F);
@@ -182,7 +183,7 @@ public class EntityFlyingFish extends WaterAnimal implements FlyingAnimal, Bucke
     }
 
     protected void handleAirSupply(int i) {
-        if (this.isAlive() && !this.isInWaterOrBubble()) {
+        if (this.isAlive() && !EntityFluidHelper.isInWaterOrBubble(this)) {
             this.setAirSupply(i - 1);
             if (this.getAirSupply() == -20) {
                 this.setAirSupply(0);
@@ -347,7 +348,7 @@ public class EntityFlyingFish extends WaterAnimal implements FlyingAnimal, Bucke
 
         @Override
         public boolean canUse() {
-            if(!fish.isInWaterOrBubble()){
+            if(!EntityFluidHelper.isInWaterOrBubble(fish)){
                 return false;
             }else if(fish.glideIn == 0 || fish.getRandom().nextInt(80) == 0){
                 BlockPos found = findSurfacePos();
@@ -395,7 +396,7 @@ public class EntityFlyingFish extends WaterAnimal implements FlyingAnimal, Bucke
 
         @Override
         public boolean canContinueToUse() {
-            return surface != null && glide != null && (!fish.onGround() || fish.isInWaterOrBubble());
+            return surface != null && glide != null && (!fish.onGround() || EntityFluidHelper.isInWaterOrBubble(fish));
         }
 
         @Override
@@ -412,7 +413,7 @@ public class EntityFlyingFish extends WaterAnimal implements FlyingAnimal, Bucke
 
         @Override
         public void tick() {
-            if(fish.isInWaterOrBubble() && fish.distanceToSqr(Vec3.atCenterOf(surface)) > 3F){
+            if(EntityFluidHelper.isInWaterOrBubble(fish) && fish.distanceToSqr(Vec3.atCenterOf(surface)) > 3F){
                 fish.getNavigation().moveTo(surface.getX() + 0.5F, surface.getY() + 1F, surface.getZ() + 0.5F, 1.2F);
                 if(fish.isGliding()){
                     stop();
@@ -427,7 +428,7 @@ public class EntityFlyingFish extends WaterAnimal implements FlyingAnimal, Bucke
                 double y = 0;
                 if(!fish.isGliding()){
                     y = 0.4F + random.nextFloat() * 0.2F;
-                }else if(fish.isGliding() && fish.isInWaterOrBubble()){
+                }else if(fish.isGliding() && EntityFluidHelper.isInWaterOrBubble(fish)){
                     stop();
                 }
                 Vec3 move = fish.getDeltaMovement().add(target.x, y, (double) (target.y));

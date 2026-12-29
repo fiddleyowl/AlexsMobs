@@ -6,6 +6,7 @@ import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -36,11 +37,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -113,8 +114,8 @@ public class EntityBananaSlug extends Animal {
     }
 
     @Override
-    public boolean canDrownInFluidType(FluidType type) {
-        return false; // Banana slug can breathe underwater
+    public boolean canBreatheUnderFluid(Fluid type) {
+        return true; // Banana slug can breathe underwater
     }
 
     @javax.annotation.Nullable
@@ -201,7 +202,7 @@ public class EntityBananaSlug extends Animal {
         if (!this.level().isClientSide()) {
             this.setBesideClimbableBlock(this.horizontalCollision);
             this.setBesideClimbableBlock(this.horizontalCollision || this.verticalCollision && !this.onGround());
-            if (this.onGround() || this.isInWaterOrBubble() || this.isInLava()) {
+            if (this.onGround() || EntityFluidHelper.isInWaterOrBubble(this) || this.isInLava()) {
                 this.entityData.set(ATTACHED_FACE, Direction.DOWN);
             } else  if (this.verticalCollision) {
                 this.entityData.set(ATTACHED_FACE, Direction.UP);
@@ -270,7 +271,7 @@ public class EntityBananaSlug extends Animal {
     }
 
     private boolean isTrailVisible() {
-        if(this.isInWaterOrBubble()){
+        if(EntityFluidHelper.isInWaterOrBubble(this)){
             return false;
         }
         if(this.onGround()){

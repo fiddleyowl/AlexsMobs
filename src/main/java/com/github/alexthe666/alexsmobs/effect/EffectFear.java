@@ -1,5 +1,6 @@
 package com.github.alexthe666.alexsmobs.effect;
 
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -16,7 +17,7 @@ public class EffectFear extends MobEffect {
 
     @Override
     public boolean applyEffectTick(LivingEntity entity, int amplifier) {
-        if(entity.getDeltaMovement().y > 0 && !entity.isInWaterOrBubble()){
+        if(entity.getDeltaMovement().y > 0 && !EntityFluidHelper.isInWaterOrBubble(entity)){
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, 0, 1));
         }
         return true;

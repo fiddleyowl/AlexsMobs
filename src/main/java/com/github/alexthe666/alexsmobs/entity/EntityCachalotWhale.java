@@ -8,6 +8,7 @@ import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -430,7 +431,7 @@ public class EntityCachalotWhale extends Animal {
         } else {
             this.setXRot(Math.clamp(rPitch, -90, 90));
         }
-        if (this.onGround() && !this.isInWaterOrBubble()) {
+        if (this.onGround() && !EntityFluidHelper.isInWaterOrBubble(this)) {
             this.setBeached(true);
             this.setXRot(0);
             this.setSleeping(false);
@@ -438,7 +439,7 @@ public class EntityCachalotWhale extends Animal {
         if (this.isBeached()) {
             this.whaleSpeedMod = 0;
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.5, 1F, 0.5));
-            if (this.isInWaterOrBubble()) {
+            if (EntityFluidHelper.isInWaterOrBubble(this)) {
                 Player entity = this.level().getNearestPlayer(REWARD_PLAYER_PREDICATE, this);
                 if (this.getLastHurtByMob() != entity) {
                     rewardPlayer = entity;
@@ -447,7 +448,7 @@ public class EntityCachalotWhale extends Animal {
                 this.setBeached(false);
             }
         }
-        if (rewardPlayer != null && !hasRewardedPlayer && this.isInWaterOrBubble()) {
+        if (rewardPlayer != null && !hasRewardedPlayer && EntityFluidHelper.isInWaterOrBubble(this)) {
             final double d0 = rewardPlayer.getX() - this.getX();
             final double d1 = rewardPlayer.getEyeY() - this.getEyeY();
             final double d2 = rewardPlayer.getZ() - this.getZ();
@@ -620,7 +621,7 @@ public class EntityCachalotWhale extends Animal {
                     this.setCaughtSquidId(-1);
                     this.lookAt(target, 360, 360);
                     waitForEchoFlag = this.getLastHurtByMob() == null || !this.getLastHurtByMob().is(target);
-                    if (target instanceof Player || !target.isInWaterOrBubble()) {
+                    if (target instanceof Player || !EntityFluidHelper.isInWaterOrBubble(target)) {
                         waitForEchoFlag = false;
                     }
                     if (waitForEchoFlag && !receivedEcho) {
@@ -721,7 +722,7 @@ public class EntityCachalotWhale extends Animal {
                 this.setXRot(0);
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0, 0, 0));
             }
-            if (isSleepTime() && !this.isSleeping() && this.isInWaterOrBubble() && this.getTarget() == null) {
+            if (isSleepTime() && !this.isSleeping() && EntityFluidHelper.isInWaterOrBubble(this) && this.getTarget() == null) {
                 this.setSleeping(true);
             }
             if (this.isSleeping() && (!isSleepTime() || this.getTarget() != null)) {
@@ -760,7 +761,7 @@ public class EntityCachalotWhale extends Animal {
 
     private boolean isSleepTime() {
         final long time = level().getDayTime();
-        return time > 18000 && time < 22812 && this.isInWaterOrBubble();
+        return time > 18000 && time < 22812 && EntityFluidHelper.isInWaterOrBubble(this);
     }
 
     public Vec3 getReturnEchoVector() {

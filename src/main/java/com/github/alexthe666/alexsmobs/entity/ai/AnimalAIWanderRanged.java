@@ -1,6 +1,7 @@
 package com.github.alexthe666.alexsmobs.entity.ai;
 
 import com.github.alexthe666.alexsmobs.entity.EntityKangaroo;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
@@ -53,7 +54,7 @@ public class AnimalAIWanderRanged extends RandomStrollGoal {
 
     @Nullable
     protected Vec3 getPosition() {
-        if (this.mob.isInWaterOrBubble()) {
+        if (EntityFluidHelper.isInWaterOrBubble(this.mob)) {
             Vec3 vector3d = LandRandomPos.getPos(this.mob, xzRange, yRange);
             return vector3d == null ? super.getPosition() : vector3d;
         } else {

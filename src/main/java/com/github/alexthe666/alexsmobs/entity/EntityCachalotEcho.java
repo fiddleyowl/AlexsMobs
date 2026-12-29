@@ -1,5 +1,6 @@
 package com.github.alexthe666.alexsmobs.entity;
 
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -105,7 +106,7 @@ public class EntityCachalotEcho extends Entity {
                 whale.recieveEcho();
             }
         }
-        if (!playerLaunched && !this.level().isClientSide() && !this.isInWaterOrBubble()) {
+        if (!playerLaunched && !this.level().isClientSide() && !EntityFluidHelper.isInWaterOrBubble(this)) {
             remove(RemovalReason.DISCARDED);
         }
         if (this.tickCount > 100) {

@@ -23,6 +23,7 @@ import com.github.alexthe666.alexsmobs.world.AMWorldData;
 import com.github.alexthe666.alexsmobs.world.BeachedCachalotWhaleSpawner;
 import com.github.alexthe666.alexsmobs.mixin.AbstractArrowAccessor;
 import com.github.alexthe666.alexsmobs.mixin.NoiseBasedChunkGeneratorAccessor;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import net.minecraft.ChatFormatting;
@@ -754,7 +755,7 @@ public class ServerEvents {
             }
         }
         if (entity.getItemBySlot(EquipmentSlot.HEAD).getItem() == AMItemRegistry.SOMBRERO.get()
-                && !entity.level().isClientSide() && AlexsMobs.isAprilFools() && entity.isInWaterOrBubble()) {
+                && !entity.level().isClientSide() && AlexsMobs.isAprilFools() && EntityFluidHelper.isInWaterOrBubble(entity)) {
             RandomSource random = entity.getRandom();
             if (random.nextInt(245) == 0 && !EntitySeaBear.isMobSafe(entity)) {
                 final int dist = 32;
@@ -826,7 +827,7 @@ public class ServerEvents {
                         living.addEffect(new MobEffectInstance(AMEffectRegistry.EXSANGUINATION, 60, 2));
                         flag = true;
                     }
-                    if (event.getEntity().isInWaterOrBubble()) {
+                    if (EntityFluidHelper.isInWaterOrBubble(event.getEntity())) {
                         event.getEntity().setAirSupply(
                                 Math.min(event.getEntity().getMaxAirSupply(), event.getEntity().getAirSupply() + 150));
                         flag = true;

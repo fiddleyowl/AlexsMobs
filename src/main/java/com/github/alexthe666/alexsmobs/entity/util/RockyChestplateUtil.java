@@ -2,6 +2,7 @@ package com.github.alexthe666.alexsmobs.entity.util;
 
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import com.github.alexthe666.citadel.server.message.PropertiesMessage;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
@@ -64,7 +65,7 @@ public class RockyChestplateUtil {
     }
 
     public static void tickRockyRolling(LivingEntity roller) {
-        if(roller.isInWaterOrBubble()){
+        if(EntityFluidHelper.isInWaterOrBubble(roller)){
             roller.setDeltaMovement(roller.getDeltaMovement().add(0, -0.015F, 0));
         }
         CompoundTag tag = CitadelEntityData.getOrCreateCitadelTag(roller);
@@ -95,9 +96,9 @@ public class RockyChestplateUtil {
             roller.refreshDimensions();
             Vec3 vec3 = roller.onGround() ? roller.getDeltaMovement() : roller.getDeltaMovement().multiply(0.9D, 1D, 0.9D);
             float f = roller.getYRot() * Mth.DEG_TO_RAD;
-            float f1 = roller.isInWaterOrBubble() ? 0.05F : 0.15F;
+            float f1 = EntityFluidHelper.isInWaterOrBubble(roller) ? 0.05F : 0.15F;
             Vec3 rollDelta = new Vec3(vec3.x + (double) (-Mth.sin(f) * f1), 0.0D, vec3.z + (double) (Mth.cos(f) * f1));
-            double rollY = roller.isInWaterOrBubble() || roller.isShiftKeyDown() ? -0.1F : rollCounter >= MAX_ROLL_TICKS ? 0.27D : vec3.y;
+            double rollY = EntityFluidHelper.isInWaterOrBubble(roller) || roller.isShiftKeyDown() ? -0.1F : rollCounter >= MAX_ROLL_TICKS ? 0.27D : vec3.y;
             roller.setDeltaMovement(rollDelta.add(0.0D, rollY, 0.0D));
             if(rollCounter > 1 || !roller.isSprinting()){
                 rollFor(roller, rollCounter - 1);

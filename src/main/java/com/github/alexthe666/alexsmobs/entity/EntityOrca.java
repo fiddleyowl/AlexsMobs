@@ -11,6 +11,7 @@ import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -241,7 +242,7 @@ public class EntityOrca extends TamableAnimal implements IAnimatedEntity {
             this.setAirSupply(this.getMaxAirSupply());
         } else {
 
-            if (this.isInWaterRainOrBubble()) {
+            if (EntityFluidHelper.isInWaterRainOrBubble(this)) {
                 this.setMoistness(2400);
             } else {
                 this.setMoistness(this.getMoistness() - 1);
@@ -318,7 +319,7 @@ public class EntityOrca extends TamableAnimal implements IAnimatedEntity {
     }
 
     public boolean doHurtTarget(Entity entityIn) {
-        if(this.isInWaterOrBubble() && random.nextBoolean()){
+        if(EntityFluidHelper.isInWaterOrBubble(this) && random.nextBoolean()){
             this.setAnimation(ANIMATION_TAILSWING);
         }else{
             this.setAnimation(ANIMATION_BITE);

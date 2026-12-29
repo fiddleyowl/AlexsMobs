@@ -10,6 +10,7 @@ import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -535,7 +536,7 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
             snowTimer = 200 + random.nextInt(400);
             if(this.isSnowy()){
                if(!permSnow){
-                   if (!this.level().isClientSide() || this.getRemainingFireTicks() > 0 || this.isInWaterOrBubble() || !isSnowingAt(level(), this.blockPosition().above())) {
+                   if (!this.level().isClientSide() || this.getRemainingFireTicks() > 0 || EntityFluidHelper.isInWaterOrBubble(this) || !isSnowingAt(level(), this.blockPosition().above())) {
                        this.setSnowy(false);
                    }
                }

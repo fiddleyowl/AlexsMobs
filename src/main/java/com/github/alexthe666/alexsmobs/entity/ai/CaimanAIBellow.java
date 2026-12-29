@@ -2,9 +2,10 @@ package com.github.alexthe666.alexsmobs.entity.ai;
 
 import com.github.alexthe666.alexsmobs.entity.EntityCaiman;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
 
 import java.util.EnumSet;
 
@@ -20,7 +21,7 @@ public class CaimanAIBellow extends Goal {
 
     @Override
     public boolean canUse() {
-        return caiman.getTarget() == null && caiman.bellowCooldown <= 0 && caiman.isInWaterOrBubble() && !caiman.shouldFollow();
+        return caiman.getTarget() == null && caiman.bellowCooldown <= 0 && EntityFluidHelper.isInWaterOrBubble(caiman) && !caiman.shouldFollow();
     }
 
     @Override
@@ -35,8 +36,8 @@ public class CaimanAIBellow extends Goal {
     }
 
     public void tick(){
-        if(caiman.isInWaterOrBubble()){
-            final double d1 = caiman.getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value());
+        if(EntityFluidHelper.isInWaterOrBubble(caiman)){
+            final double d1 = caiman.getFluidHeight(Fluids.WATER);
             caiman.getNavigation().stop();
             if(d1 > 0.3F){
                 final double d2 = Math.pow(d1 - 0.3F, 2);

@@ -9,6 +9,7 @@ import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.github.alexthe666.alexsmobs.tileentity.TileEntityTerrapinEgg;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -139,7 +140,7 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
         prevRetreatProgress = retreatProgress;
         prevSpinProgress = spinProgress;
 
-        final boolean inWaterOrBubble = this.isInWaterOrBubble();
+        final boolean inWaterOrBubble = EntityFluidHelper.isInWaterOrBubble(this);
         final boolean spinning = this.isSpinning();
         final boolean retreated = this.hasRetreated();
 
@@ -196,10 +197,10 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
             }
         }
         if (!this.level().isClientSide()) {
-            if (this.isInWaterOrBubble() && this.isLandNavigator) {
+            if (EntityFluidHelper.isInWaterOrBubble(this) && this.isLandNavigator) {
                 switchNavigator(false);
             }
-            if (!this.isInWaterOrBubble() && !this.isLandNavigator) {
+            if (!EntityFluidHelper.isInWaterOrBubble(this) && !this.isLandNavigator) {
                 switchNavigator(true);
             }
             if (isInWater()) {
@@ -422,7 +423,7 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
     }
 
     public void push(Entity entity) {
-        if (this.isInWaterOrBubble() || entity instanceof EntityTerrapin) {
+        if (EntityFluidHelper.isInWaterOrBubble(this) || entity instanceof EntityTerrapin) {
             super.push(entity);
         } else {
             entity.setDeltaMovement(entity.getDeltaMovement().add(this.getDeltaMovement()));
@@ -430,7 +431,7 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
     }
 
     public boolean canBeCollidedWith() {
-        return this.isInWaterOrBubble() ? super.canBeCollidedWith() : this.isAlive();
+        return EntityFluidHelper.isInWaterOrBubble(this) ? super.canBeCollidedWith() : this.isAlive();
     }
 
     private void spinFor(int time) {

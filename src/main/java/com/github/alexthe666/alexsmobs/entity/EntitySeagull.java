@@ -9,6 +9,7 @@ import com.github.alexthe666.alexsmobs.entity.util.Maths;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import com.google.common.base.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -325,7 +326,7 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
                 if (this.getFlightLookYaw() > this.targetFlightLookYaw && lookYawDist > 0.5F) {
                     this.setFlightLookYaw(this.getFlightLookYaw() - Math.min(lookYawDist, 4F));
                 }
-                if (this.onGround() && !this.isInWaterOrBubble() && this.timeFlying > 30) {
+                if (this.onGround() && !EntityFluidHelper.isInWaterOrBubble(this) && this.timeFlying > 30) {
                     this.setFlying(false);
                 }
                 timeFlying++;
@@ -367,7 +368,7 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
         if(treasureSitTime > 0){
             treasureSitTime--;
         }
-        if(this.isSitting() && this.isInWaterOrBubble()){
+        if(this.isSitting() && EntityFluidHelper.isInWaterOrBubble(this)){
             this.setDeltaMovement(this.getDeltaMovement().add(0, 0.02F, 0));
         }
     }
@@ -685,7 +686,7 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
                 }
                 if (this.eagle.isBaby()) {
                     this.flightTarget = false;
-                } else if (this.eagle.isInWaterOrBubble()) {
+                } else if (EntityFluidHelper.isInWaterOrBubble(this.eagle)) {
                     this.flightTarget = true;
                 } else if (this.eagle.onGround()) {
                     this.flightTarget = random.nextInt(10) == 0;
@@ -720,7 +721,7 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
                 orbitResetCooldown++;
             }
             if (orbitResetCooldown > 0 && eagle.orbitPos != null) {
-                if (orbitTime < maxOrbitTime && !eagle.isInWaterOrBubble()) {
+                if (orbitTime < maxOrbitTime && !EntityFluidHelper.isInWaterOrBubble(eagle)) {
                     orbitTime++;
                 } else {
                     orbitTime = 0;
@@ -747,7 +748,7 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
                     orbitResetCooldown = -400 - random.nextInt(400);
                 }
             }
-            if (isFlying() && (!level().isEmptyBlock(eagle.getBlockPosBelowThatAffectsMyMovement()) || eagle.onGround()) && !eagle.isInWaterOrBubble() && eagle.timeFlying > 30) {
+            if (isFlying() && (!level().isEmptyBlock(eagle.getBlockPosBelowThatAffectsMyMovement()) || eagle.onGround()) && !EntityFluidHelper.isInWaterOrBubble(eagle) && eagle.timeFlying > 30) {
                 eagle.setFlying(false);
                 orbitTime = 0;
                 eagle.orbitPos = null;

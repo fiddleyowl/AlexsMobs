@@ -40,6 +40,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -47,7 +48,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -265,8 +265,8 @@ public class EntityCosmicCod extends Mob implements Bucketable {
     }
 
     @Override
-    public boolean canDrownInFluidType(FluidType type) {
-        return false; // Cosmic cod can breathe in all fluids (space fish)
+    public boolean canBreatheUnderFluid(Fluid type) {
+        return true; // Cosmic cod can breathe in all fluids (space fish)
     }
 
     public boolean isPushedByWater() {

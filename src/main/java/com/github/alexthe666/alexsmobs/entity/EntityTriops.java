@@ -7,6 +7,7 @@ import com.github.alexthe666.alexsmobs.entity.ai.CreatureAITargetItems;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -119,7 +120,7 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWaterOrBubble()) {
+        if (this.isEffectiveAi() && EntityFluidHelper.isInWaterOrBubble(this)) {
             this.moveRelative(this.getSpeed(), travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.9D, 0.8D, 0.9D));
@@ -170,7 +171,7 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
 
 
     protected void handleAirSupply(int i) {
-        if (this.isAlive() && !this.isInWaterOrBubble()) {
+        if (this.isAlive() && !EntityFluidHelper.isInWaterOrBubble(this)) {
             this.setAirSupply(i - 1);
             if (this.getAirSupply() == -20) {
                 this.setAirSupply(0);
@@ -240,7 +241,7 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
         this.prevSwimRot = swimRot;
         this.prevTail1Yaw = tail1Yaw;
         this.prevTail2Yaw = tail2Yaw;
-        final boolean onLand = !this.isInWaterOrBubble() && this.onGround();
+        final boolean onLand = !EntityFluidHelper.isInWaterOrBubble(this) && this.onGround();
         this.setXRot((float) -((float) this.getDeltaMovement().y * 2.2F * Mth.RAD_TO_DEG));
         if (onLand && onLandProgress < 5F) {
             onLandProgress++;
@@ -323,7 +324,7 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
     }
 
     public boolean isSearchingForMate() {
-        return this.isAlive() && this.isInWaterOrBubble() && this.fedCarrot && this.breedCooldown <= 0;
+        return this.isAlive() && EntityFluidHelper.isInWaterOrBubble(this) && this.fedCarrot && this.breedCooldown <= 0;
     }
 
     @Override
@@ -376,7 +377,7 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
 
         @Override
         public boolean canUse() {
-            if (!EntityTriops.this.isInWaterOrBubble() || !EntityTriops.this.fedCarrot || EntityTriops.this.breedCooldown > 0 || EntityTriops.this.breedWith != null) {
+            if (!EntityFluidHelper.isInWaterOrBubble(EntityTriops.this) || !EntityTriops.this.fedCarrot || EntityTriops.this.breedCooldown > 0 || EntityTriops.this.breedWith != null) {
                 return false;
             }
             if (executionCooldown > 0) {

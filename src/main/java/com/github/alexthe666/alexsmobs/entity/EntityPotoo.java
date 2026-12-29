@@ -10,6 +10,7 @@ import com.github.alexthe666.alexsmobs.message.MessageMosquitoMountPlayer;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.AdvancedPathNavigate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -197,7 +198,7 @@ public class EntityPotoo extends Animal implements IFalconry {
 
             if (this.isFlying()) {
                 if (!this.onGround()) {
-                    if (!this.isInWaterOrBubble()) {
+                    if (!EntityFluidHelper.isInWaterOrBubble(this)) {
                         this.setDeltaMovement(this.getDeltaMovement().multiply(1F, 0.6F, 1F));
                     }
                 } else if (timeFlying > 20) {

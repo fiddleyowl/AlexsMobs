@@ -49,12 +49,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import javax.annotation.Nullable;
 import java.util.function.Predicate;
@@ -481,8 +481,8 @@ public class EntityCrocodile extends TamableAnimal implements IAnimatedEntity, I
     }
 
     @Override
-    public boolean canDrownInFluidType(FluidType type) {
-        return false; // Crocodile can breathe underwater
+    public boolean canBreatheUnderFluid(Fluid type) {
+        return true; // Crocodile can breathe underwater
     }
 
     public float getWalkTargetValue(BlockPos pos, LevelReader worldIn) {

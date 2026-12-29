@@ -2,6 +2,7 @@ package com.github.alexthe666.alexsmobs.entity.util;
 
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import com.github.alexthe666.citadel.server.message.PropertiesMessage;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,7 +48,7 @@ public class FlyingFishBootsUtil {
 
     public static void tickFlyingFishBoots(LivingEntity fishy) {
         int boostTime = getBoostTicks(fishy);
-        if(boostTime <= 15 && fishy.isInWaterOrBubble() && !fishy.onGround()){
+        if(boostTime <= 15 && EntityFluidHelper.isInWaterOrBubble(fishy) && !fishy.onGround()){
             // In 1.21+, we check if player is trying to swim up instead of directly accessing input
             boolean isJumping = fishy instanceof Player player && player.isSwimming() && player.getDeltaMovement().y > 0;
             if(fishy.getFluidHeight(FluidTags.WATER) < 0.4F && isJumping &&( !(fishy instanceof Player) || !((Player) fishy).getAbilities().flying)){
@@ -60,7 +61,7 @@ public class FlyingFishBootsUtil {
             }
         }
         if(boostTime > 0){
-            if(!fishy.isInWaterOrBubble() && !fishy.onGround()){
+            if(!EntityFluidHelper.isInWaterOrBubble(fishy) && !fishy.onGround()){
                 if(fishy.getDeltaMovement().y < 0){
                     fishy.setDeltaMovement(fishy.getDeltaMovement().multiply(1F, 0.75F, 1F));
                 }

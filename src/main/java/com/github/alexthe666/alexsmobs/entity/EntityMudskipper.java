@@ -6,6 +6,7 @@ import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -44,13 +45,13 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
@@ -123,8 +124,8 @@ public class EntityMudskipper extends TamableAnimal implements IFollower, ISemiA
     }
 
     @Override
-    public boolean canDrownInFluidType(FluidType type) {
-        return false; // Mudskipper can breathe underwater
+    public boolean canBreatheUnderFluid(Fluid type) {
+        return true; // Mudskipper can breathe underwater
     }
 
     protected void registerGoals() {
@@ -224,7 +225,7 @@ public class EntityMudskipper extends TamableAnimal implements IFollower, ISemiA
                 mudProgress -= 0.5f;
         }
 
-        boolean swim = !this.onGround() && this.isInWaterOrBubble();
+        boolean swim = !this.onGround() && EntityFluidHelper.isInWaterOrBubble(this);
         if(swimProgress < 5F && swim){
             swimProgress++;
         }
@@ -232,7 +233,7 @@ public class EntityMudskipper extends TamableAnimal implements IFollower, ISemiA
             swimProgress--;
         }
         if (!this.level().isClientSide()) {
-            if (isInWaterOrBubble()) {
+            if (EntityFluidHelper.isInWaterOrBubble(this)) {
                 swimTimer++;
             } else {
                 swimTimer--;
