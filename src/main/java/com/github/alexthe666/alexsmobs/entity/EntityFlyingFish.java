@@ -300,7 +300,7 @@ public class EntityFlyingFish extends WaterAnimal implements FlyingAnimal, Bucke
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         Bucketable.loadDefaultDataFromBucketTag(this, compound);
         if (compound.contains("Variant")){
-            this.setVariant(compound.getInt("Variant"));
+            this.setVariant(compound.getIntOr("Variant", 0));
         }
     }
 

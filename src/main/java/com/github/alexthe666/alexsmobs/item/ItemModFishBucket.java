@@ -50,8 +50,8 @@ public class ItemModFishBucket extends MobBucketItem {
         EntityType fishType = getFishType();
         CompoundTag compoundnbt = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (fishType == AMEntityRegistry.LOBSTER.get()) {
-            if (compoundnbt.contains("BucketVariantTag", 3)) {
-                int i = compoundnbt.getInt("BucketVariantTag");
+            if (compoundnbt.getInt("BucketVariantTag").isPresent()) {
+                int i = compoundnbt.getIntOr("BucketVariantTag", 0);
                 String s = "entity.alexsmobs.lobster.variant_" + EntityLobster.getVariantName(i);
                 tooltip.add(
                         (Component.translatable(s)).withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
@@ -59,7 +59,7 @@ public class ItemModFishBucket extends MobBucketItem {
         }
         if (fishType == AMEntityRegistry.TERRAPIN.get()) {
             if (compoundnbt.contains("TerrapinData")) {
-                int i = compoundnbt.getCompound("TerrapinData").getInt("TurtleType");
+                int i = compoundnbt.getCompoundOrEmpty("TerrapinData").getIntOr("TurtleType", 0);
                 tooltip.add((Component
                         .translatable(TerrapinTypes.values()[Math.clamp(i, 0, TerrapinTypes.values().length - 1)]
                                 .getTranslationName()))
@@ -67,8 +67,8 @@ public class ItemModFishBucket extends MobBucketItem {
             }
         }
         if (fishType == AMEntityRegistry.COMB_JELLY.get()) {
-            if (compoundnbt.contains("BucketVariantTag", 3)) {
-                int i = compoundnbt.getInt("BucketVariantTag");
+            if (compoundnbt.getInt("BucketVariantTag").isPresent()) {
+                int i = compoundnbt.getIntOr("BucketVariantTag", 0);
                 String s = "entity.alexsmobs.comb_jelly.variant_" + i;
                 tooltip.add(
                         (Component.translatable(s)).withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));

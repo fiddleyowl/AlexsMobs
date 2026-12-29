@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -46,12 +47,12 @@ public class ItemGhostlyPickaxe extends PickaxeItem {
         CompoundTag compoundtag = customData.copyTag();
         SimpleContainer container = new SimpleContainer(9);
         if(compoundtag.contains("Items")){
-            net.minecraft.nbt.ListTag listtag = compoundtag.getList("Items", 10);
+            net.minecraft.nbt.ListTag listtag = compoundtag.getListOrEmpty("Items");
             for(int i = 0; i < listtag.size(); ++i) {
-                CompoundTag compoundtag1 = listtag.getCompound(i);
-                int j = compoundtag1.getByte("Slot") & 255;
+                CompoundTag compoundtag1 = listtag.getCompoundOrEmpty(i);
+                int j = compoundtag1.getByteOr("Slot", (byte) 0) & 255;
                 if (j >= 0 && j < container.getContainerSize()) {
-                    container.setItem(j, ItemStack.parseOptional(user.registryAccess(), compoundtag1));
+                    container.setItem(j, ItemStack.CODEC.parse(user.registryAccess().createSerializationContext(NbtOps.INSTANCE), compoundtag1).result().orElse(ItemStack.EMPTY));
                 }
             }
         }
@@ -65,7 +66,7 @@ public class ItemGhostlyPickaxe extends PickaxeItem {
                 for(int i = 0; i < container.getContainerSize(); ++i) {
                     ItemStack itemstack = container.getItem(i);
                     if (!itemstack.isEmpty()) {
-                        CompoundTag compoundtag1 = (CompoundTag) itemstack.save(user.registryAccess());
+                        CompoundTag compoundtag1 = (CompoundTag) ItemStack.CODEC.encodeStart(user.registryAccess().createSerializationContext(NbtOps.INSTANCE), itemstack).getOrThrow();
                         compoundtag1.putByte("Slot", (byte)i);
                         listtag.add(compoundtag1);
                     }
@@ -93,12 +94,12 @@ public class ItemGhostlyPickaxe extends PickaxeItem {
                 SimpleContainer container = new SimpleContainer(9);
                 boolean flag = false;
                 if(compoundtag.contains("Items")){
-                    net.minecraft.nbt.ListTag listtag = compoundtag.getList("Items", 10);
+                    net.minecraft.nbt.ListTag listtag = compoundtag.getListOrEmpty("Items");
                     for(int k = 0; k < listtag.size(); ++k) {
-                        CompoundTag compoundtag1 = listtag.getCompound(k);
-                        int j = compoundtag1.getByte("Slot") & 255;
+                        CompoundTag compoundtag1 = listtag.getCompoundOrEmpty(k);
+                        int j = compoundtag1.getByteOr("Slot", (byte) 0) & 255;
                         if (j >= 0 && j < container.getContainerSize()) {
-                            container.setItem(j, ItemStack.parseOptional(entity.registryAccess(), compoundtag1));
+                            container.setItem(j, ItemStack.CODEC.parse(entity.registryAccess().createSerializationContext(NbtOps.INSTANCE), compoundtag1).result().orElse(ItemStack.EMPTY));
                         }
                     }
                 }
@@ -115,7 +116,7 @@ public class ItemGhostlyPickaxe extends PickaxeItem {
                     for(int k = 0; k < container.getContainerSize(); ++k) {
                         ItemStack itemstack = container.getItem(k);
                         if (!itemstack.isEmpty()) {
-                            CompoundTag compoundtag1 = (CompoundTag) itemstack.save(entity.registryAccess());
+                            CompoundTag compoundtag1 = (CompoundTag) ItemStack.CODEC.encodeStart(entity.registryAccess().createSerializationContext(NbtOps.INSTANCE), itemstack).getOrThrow();
                             compoundtag1.putByte("Slot", (byte)k);
                             listtag.add(compoundtag1);
                         }
@@ -136,14 +137,14 @@ public class ItemGhostlyPickaxe extends PickaxeItem {
         super.appendHoverText(stack, context, tooltip, flagIn);
         CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         CompoundTag compoundtag = customData.copyTag();
-        if (compoundtag != null && compoundtag.contains("Items", 9)) {
+        if (compoundtag != null && compoundtag.getList("Items").isPresent()) {
             SimpleContainer container = new SimpleContainer(9);
-            net.minecraft.nbt.ListTag listtag = compoundtag.getList("Items", 10);
+            net.minecraft.nbt.ListTag listtag = compoundtag.getListOrEmpty("Items");
             for(int k = 0; k < listtag.size(); ++k) {
-                CompoundTag compoundtag1 = listtag.getCompound(k);
-                int j = compoundtag1.getByte("Slot") & 255;
+                CompoundTag compoundtag1 = listtag.getCompoundOrEmpty(k);
+                int j = compoundtag1.getByteOr("Slot", (byte) 0) & 255;
                 if (j >= 0 && j < container.getContainerSize()) {
-                    container.setItem(j, ItemStack.parseOptional(context.registries(), compoundtag1));
+                    container.setItem(j, ItemStack.CODEC.parse(context.registries().createSerializationContext(NbtOps.INSTANCE), compoundtag1).result().orElse(ItemStack.EMPTY));
                 }
             }
             int i = 0;
@@ -171,14 +172,14 @@ public class ItemGhostlyPickaxe extends PickaxeItem {
     private void dropAllContents(Level level, Vec3 vec3, ItemStack pickaxe){
         CustomData customData = pickaxe.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         CompoundTag compoundtag = customData.copyTag();
-        if (compoundtag != null && compoundtag.contains("Items", 9)) {
+        if (compoundtag != null && compoundtag.getList("Items").isPresent()) {
             SimpleContainer container = new SimpleContainer(9);
-            net.minecraft.nbt.ListTag listtag = compoundtag.getList("Items", 10);
+            net.minecraft.nbt.ListTag listtag = compoundtag.getListOrEmpty("Items");
             for(int k = 0; k < listtag.size(); ++k) {
-                CompoundTag compoundtag1 = listtag.getCompound(k);
-                int j = compoundtag1.getByte("Slot") & 255;
+                CompoundTag compoundtag1 = listtag.getCompoundOrEmpty(k);
+                int j = compoundtag1.getByteOr("Slot", (byte) 0) & 255;
                 if (j >= 0 && j < container.getContainerSize()) {
-                    container.setItem(j, ItemStack.parseOptional(level.registryAccess(), compoundtag1));
+                    container.setItem(j, ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), compoundtag1).result().orElse(ItemStack.EMPTY));
                 }
             }
             for (int slot = 0; slot < container.getContainerSize(); slot++) {
@@ -194,7 +195,7 @@ public class ItemGhostlyPickaxe extends PickaxeItem {
             for(int k = 0; k < container.getContainerSize(); ++k) {
                 ItemStack itemstack = container.getItem(k);
                 if (!itemstack.isEmpty()) {
-                    CompoundTag compoundtag1 = (CompoundTag) itemstack.save(level.registryAccess());
+                    CompoundTag compoundtag1 = (CompoundTag) ItemStack.CODEC.encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), itemstack).getOrThrow();
                     compoundtag1.putByte("Slot", (byte)k);
                     listtag1.add(compoundtag1);
                 }

@@ -246,13 +246,13 @@ public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         Bucketable.loadDefaultDataFromBucketTag(this, compound);
         if (compound.contains("BucketScale")){
-            this.setPupfishScale(compound.getFloat("BucketScale"));
+            this.setPupfishScale(compound.getFloatOr("BucketScale", 0.0F));
         }
         if (compound.contains("BabyAge")){
-            this.setBabyAge(compound.getInt("BabyAge"));
+            this.setBabyAge(compound.getIntOr("BabyAge", 0));
         }
         if (compound.contains("BreedNextChase")){
-            this.breedNextChase = compound.getBoolean("BreedNextChase");
+            this.breedNextChase = compound.getBooleanOr("BreedNextChase", false);
         }
     }
 

@@ -37,7 +37,7 @@ public class FlyingFishBootsUtil {
     public static int getBoostTicks(LivingEntity entity) {
         CompoundTag lassoedTag = CitadelEntityData.getOrCreateCitadelTag(entity);
         if (lassoedTag.contains(BOOST_TICKS)) {
-            return lassoedTag.getInt(BOOST_TICKS);
+            return lassoedTag.getIntOr(BOOST_TICKS, 0);
         }
         return 0;
     }

@@ -269,10 +269,10 @@ public class EntityCombJelly extends WaterAnimal implements Bucketable {
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         Bucketable.loadDefaultDataFromBucketTag(this, compound);
         if (compound.contains("BucketScale")){
-            this.setJellyScale(compound.getFloat("BucketScale"));
+            this.setJellyScale(compound.getFloatOr("BucketScale", 0.0F));
         }
         if (compound.contains("BucketVariantTag")){
-            this.setVariant(compound.getInt("BucketVariantTag"));
+            this.setVariant(compound.getIntOr("BucketVariantTag", 0));
         }
     }
 

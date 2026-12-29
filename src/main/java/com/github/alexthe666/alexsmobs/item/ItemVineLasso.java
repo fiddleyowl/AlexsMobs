@@ -30,7 +30,7 @@ public class ItemVineLasso extends Item {
 
     public static boolean isItemInUse(ItemStack stack) {
         return stack.has(DataComponents.CUSTOM_DATA) && stack.get(DataComponents.CUSTOM_DATA).contains("Swinging")
-                && stack.get(DataComponents.CUSTOM_DATA).copyTag().getBoolean("Swinging");
+                && stack.get(DataComponents.CUSTOM_DATA).copyTag().getBooleanOr("Swinging", false);
     }
 
     public void inventoryTick(ItemStack stack, Level world, Entity entity, int i, boolean b) {

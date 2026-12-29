@@ -4,8 +4,9 @@ import com.github.alexthe666.alexsmobs.AlexsMobs;
 import com.github.alexthe666.alexsmobs.config.AMConfig;
 import com.github.alexthe666.alexsmobs.mixin.NoiseBasedChunkGeneratorAccessor;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -13,7 +14,8 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.SavedDataStorage;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -24,6 +26,8 @@ import java.util.UUID;
 public class AMWorldData extends SavedData {
 
     private static final String IDENTIFIER = "alexsmobs_world_data";
+    public static final SavedDataType<AMWorldData> FACTORY = new SavedDataType<>(Identifier.fromNamespaceAndPath(AlexsMobs.MODID, IDENTIFIER),
+            AMWorldData::new, CompoundTag.CODEC.xmap(AMWorldData::load, data -> data.save(new CompoundTag())));
     private ServerLevel level;
     private int tickCounter;
     private int beachedCachalotSpawnDelay;
@@ -45,11 +49,8 @@ public class AMWorldData extends SavedData {
             ServerLevel overworld = world.getServer().getLevel(Level.OVERWORLD);
             AMWorldData fromMap = dataMap.get(overworld);
             if(fromMap == null){
-                DimensionDataStorage storage = overworld.getDataStorage();
-                AMWorldData data = storage.computeIfAbsent(
-                    new SavedData.Factory<>(AMWorldData::new, AMWorldData::load),
-                    IDENTIFIER
-                );
+                SavedDataStorage storage = overworld.getDataStorage();
+                AMWorldData data = storage.computeIfAbsent(FACTORY);
                 if (data != null) {
                     data.level =  overworld;
                     data.setDirty();
@@ -62,22 +63,16 @@ public class AMWorldData extends SavedData {
         return null;
     }
 
-    public static AMWorldData load(CompoundTag nbt, HolderLookup.Provider provider) {
+    public static AMWorldData load(CompoundTag nbt) {
         AMWorldData data = new AMWorldData();
-        if (nbt.contains("BeachedCachalotSpawnDelay", 99)) {
-            data.beachedCachalotSpawnDelay = nbt.getInt("BeachedCachalotSpawnDelay");
-        }
-        if (nbt.contains("BeachedCachalotSpawnChance", 99)) {
-            data.beachedCachalotSpawnChance = nbt.getInt("BeachedCachalotSpawnChance");
-        }
-        if (nbt.contains("BeachedCachalotId", 8)) {
-            data.beachedCachalotID = UUID.fromString(nbt.getString("BeachedCachalotId"));
-        }
+        data.beachedCachalotSpawnDelay = nbt.getIntOr("beachedCachalotSpawnDelay", nbt.getIntOr("BeachedCachalotSpawnDelay", 0));
+        data.beachedCachalotSpawnChance = nbt.getIntOr("beachedCachalotSpawnChance", nbt.getIntOr("BeachedCachalotSpawnChance", 0));
+        data.beachedCachalotID = nbt.read("beachedCachalotId", UUIDUtil.STRING_CODEC).or(() -> nbt.read("BeachedCachalotId", UUIDUtil.STRING_CODEC)).orElse(null);
         if (nbt.contains("PupfishChunkX") && nbt.contains("PupfishChunkZ")) {
-            data.pupfishChunk = new ChunkPos(nbt.getInt("PupfishChunkX"), nbt.getInt("PupfishChunkZ"));
+            data.pupfishChunk = new ChunkPos(nbt.getIntOr("PupfishChunkX", 0), nbt.getIntOr("PupfishChunkZ", 0));
         }
         if (nbt.contains("NoPupfishChunk")) {
-            data.noPupfishChunk = nbt.getBoolean("NoPupfishChunk");
+            data.noPupfishChunk = nbt.getBooleanOr("NoPupfishChunk", false);
         }
         return data;
     }
@@ -109,8 +104,7 @@ public class AMWorldData extends SavedData {
         ++this.tickCounter;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag compound, HolderLookup.Provider provider) {
+    public CompoundTag save(CompoundTag compound) {
         compound.putInt("beachedCachalotSpawnDelay", this.beachedCachalotSpawnDelay);
         compound.putInt("beachedCachalotSpawnChance", this.beachedCachalotSpawnChance);
         if (this.beachedCachalotID != null) {

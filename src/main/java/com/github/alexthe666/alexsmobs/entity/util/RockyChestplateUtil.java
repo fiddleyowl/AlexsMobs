@@ -41,7 +41,7 @@ public class RockyChestplateUtil {
     public static int getRollingTicksLeft(LivingEntity entity) {
         CompoundTag lassoedTag = CitadelEntityData.getOrCreateCitadelTag(entity);
         if (lassoedTag.contains(ROCKY_ROLL_TICKS)) {
-            return lassoedTag.getInt(ROCKY_ROLL_TICKS);
+            return lassoedTag.getIntOr(ROCKY_ROLL_TICKS, 0);
         }
         return 0;
     }
@@ -50,7 +50,7 @@ public class RockyChestplateUtil {
     public static int getRollingTimestamp(LivingEntity entity) {
         CompoundTag lassoedTag = CitadelEntityData.getOrCreateCitadelTag(entity);
         if (lassoedTag.contains(ROCKY_ROLL_TIMESTAMP)) {
-            return lassoedTag.getInt(ROCKY_ROLL_TIMESTAMP);
+            return lassoedTag.getIntOr(ROCKY_ROLL_TIMESTAMP, 0);
         }
         return 0;
     }

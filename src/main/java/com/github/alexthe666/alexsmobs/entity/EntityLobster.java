@@ -162,8 +162,8 @@ public class EntityLobster extends WaterAnimal implements ISemiAquatic, Bucketab
     @Override
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         Bucketable.loadDefaultDataFromBucketTag(this, compound);
-        if (compound.contains("BucketVariantTag", 3)) {
-            this.setVariant(compound.getInt("BucketVariantTag"));
+        if (compound.getInt("BucketVariantTag").isPresent()) {
+            this.setVariant(compound.getIntOr("BucketVariantTag", 0));
         }
     }
 

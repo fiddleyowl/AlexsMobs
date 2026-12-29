@@ -3,6 +3,7 @@ package com.github.alexthe666.alexsmobs.entity.util;
 import com.github.alexthe666.alexsmobs.entity.EntityTendonSegment;
 import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
 import com.github.alexthe666.citadel.server.message.PropertiesMessage;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,7 +33,7 @@ public class TendonWhipUtil {
             tag.remove(LAST_TENDON_UUID);
             tag.putInt(LAST_TENDON_ID, -1);
         } else {
-            tag.putUUID(LAST_TENDON_UUID, tendon.getUUID());
+            tag.store(LAST_TENDON_UUID, UUIDUtil.CODEC, tendon.getUUID());
             tag.putInt(LAST_TENDON_ID, tendon.getId());
         }
         sync(entity, tag);
@@ -41,7 +42,7 @@ public class TendonWhipUtil {
     private static UUID getLastTendonUUID(LivingEntity entity) {
         CompoundTag tag = CitadelEntityData.getOrCreateCitadelTag(entity);
         if (tag.contains(LAST_TENDON_UUID)) {
-            return tag.getUUID(LAST_TENDON_UUID);
+            return tag.read(LAST_TENDON_UUID, UUIDUtil.CODEC).orElse(null);
         } else {
             return null;
         }
@@ -50,7 +51,7 @@ public class TendonWhipUtil {
     public static int getLastTendonId(LivingEntity entity) {
         CompoundTag tag = CitadelEntityData.getOrCreateCitadelTag(entity);
         if (tag.contains(LAST_TENDON_ID)) {
-            return tag.getInt(LAST_TENDON_ID);
+            return tag.getIntOr(LAST_TENDON_ID, 0);
         } else {
             return -1;
         }

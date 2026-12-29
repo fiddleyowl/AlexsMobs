@@ -266,10 +266,10 @@ public class EntityBlobfish extends WaterAnimal implements FlyingAnimal, Bucketa
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         Bucketable.loadDefaultDataFromBucketTag(this, compound);
         if (compound.contains("BucketScale")){
-            this.setBlobfishScale(compound.getFloat("BucketScale"));
+            this.setBlobfishScale(compound.getFloatOr("BucketScale", 0.0F));
         }
         if (compound.contains("Slimed")){
-            this.setSlimed(compound.getBoolean("Slimed"));
+            this.setSlimed(compound.getBooleanOr("Slimed", false));
         }
     }
 

@@ -204,8 +204,8 @@ public class ServerEvents {
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (AMConfig.giveBookOnStartup) {
             CompoundTag playerData = event.getEntity().getPersistentData();
-            CompoundTag data = playerData.getCompound(Player.PERSISTED_NBT_TAG);
-            if (data != null && !data.getBoolean("alexsmobs_has_book")) {
+            CompoundTag data = playerData.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
+            if (data != null && !data.getBooleanOr("alexsmobs_has_book", false)) {
                 ItemHandlerHelper.giveItemToPlayer(event.getEntity(),
                         new ItemStack(AMItemRegistry.ANIMAL_DICTIONARY.get()));
                 final boolean isAlex = Objects.equals(event.getEntity().getUUID(), ALEX_UUID);
@@ -731,7 +731,7 @@ public class ServerEvents {
         final ItemStack boots = entity.getItemBySlot(EquipmentSlot.FEET);
         if (!boots.isEmpty() && boots.has(DataComponents.CUSTOM_DATA)
                 && boots.get(DataComponents.CUSTOM_DATA).contains("BisonFur")
-                && boots.get(DataComponents.CUSTOM_DATA).copyTag().getBoolean("BisonFur")) {
+                && boots.get(DataComponents.CUSTOM_DATA).copyTag().getBooleanOr("BisonFur", false)) {
             BlockPos posBelow = new BlockPos((int) event.getEntity().getX(),
                     (int) (entity.getBoundingBox().minY - 0.1F), (int) entity.getZ());
             if (entity.level().getBlockState(posBelow).is(Blocks.POWDER_SNOW)) {
@@ -851,7 +851,7 @@ public class ServerEvents {
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
         CompoundTag tag = event.getItemStack().getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        if (tag.contains("BisonFur") && tag.getBoolean("BisonFur")) {
+        if (tag.contains("BisonFur") && tag.getBooleanOr("BisonFur", false)) {
             event.getToolTip()
                     .add(Component.translatable("item.alexsmobs.insulated_with_fur").withStyle(ChatFormatting.AQUA));
         }
