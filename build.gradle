@@ -3,7 +3,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.42-beta'
+    id 'net.neoforged.moddev' version '2.0.148'
 }
 
 version = '1.22.9'
@@ -19,8 +19,8 @@ repositories {
         }
     }
     maven {
-        name = "ModMaven"
-        url = "https://modmaven.dev"
+        name = "BlameJared"
+        url = "https://maven.blamejared.com"
     }
 }
 
@@ -28,15 +28,10 @@ base {
     archivesName = 'alexsmobs'
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     version = project.neo_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
 
     runs {
         client {
@@ -51,7 +46,7 @@ neoForge {
         }
 
         data {
-            data()
+            clientData()
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
     }
@@ -67,9 +62,9 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
     // Citadel dependency - use local Citadel jar from sibling project
-    implementation files('../Citadel/build/libs/citadel-1.21.1-2.7.0.jar')
+    implementation files("../Citadel/build/libs/citadel-${minecraft_version}-${citadel_version}.jar")
     
-    // JEI for 1.21.1 (optional, for recipe viewing)
+    // JEI (optional, for recipe viewing)
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
@@ -82,6 +77,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             neo_version            : neo_version,
             neo_version_range      : neo_version_range,
             loader_version_range   : loader_version_range,
+            citadel_version        : citadel_version,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,
