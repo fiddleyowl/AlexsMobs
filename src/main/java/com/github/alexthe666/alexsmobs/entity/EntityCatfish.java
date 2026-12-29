@@ -5,13 +5,14 @@ import com.github.alexthe666.alexsmobs.entity.ai.AnimalAISwimBottom;
 import com.github.alexthe666.alexsmobs.entity.ai.AquaticMoveController;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.alexsmobs.mixin.LivingEntityAccessor;
 import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -20,6 +21,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
@@ -53,12 +55,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -261,17 +268,14 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
             }
             tag.putBoolean("HasSwallowedEntity", this.hasSwallowedEntity());
             if (catfishInventory != null) {
-                final ListTag nbttaglist = new ListTag();
+                final List<ItemStackWithSlot> nbttaglist = new ArrayList<>();
                 for (int i = 0; i < this.catfishInventory.getContainerSize(); ++i) {
                     final ItemStack itemstack = this.catfishInventory.getItem(i);
                     if (!itemstack.isEmpty()) {
-                        CompoundTag slotTag = new CompoundTag();
-                        slotTag.putByte("Slot", (byte) i);
-                        net.minecraft.nbt.Tag saved = itemstack.saveOptional(this.level().registryAccess());
-                        nbttaglist.add(saved);
+                        nbttaglist.add(new ItemStackWithSlot(i, itemstack));
                     }
                 }
-                tag.put("Items", nbttaglist);
+                tag.store("Items", ItemStackWithSlot.CODEC.listOf(), this.registryAccess().createSerializationContext(NbtOps.INSTANCE), nbttaglist);
             }
         }));
     }
@@ -279,7 +283,7 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
     @Override
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         Bucketable.loadDefaultDataFromBucketTag(this, compound);
-        readAdditionalSaveData(compound);
+        readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, this.registryAccess(), compound));
     }
 
     @Override
@@ -368,46 +372,39 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
         return Bucketable.bucketMobPickup(player, hand, this).orElse(super.mobInteract(player, hand));
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("FromBucket", this.fromBucket());
         compound.putFloat("CatfishSize", this.getCatfishSize());
         if (catfishInventory != null) {
-            final ListTag nbttaglist = new ListTag();
+            final ValueOutput.TypedOutputList<ItemStackWithSlot> nbttaglist = compound.list("Items", ItemStackWithSlot.CODEC);
             for (int i = 0; i < this.catfishInventory.getContainerSize(); ++i) {
                 final ItemStack itemstack = this.catfishInventory.getItem(i);
                 if (!itemstack.isEmpty()) {
-                    CompoundTag CompoundNBT = new CompoundTag();
-                    CompoundNBT.putByte("Slot", (byte) i);
-                    net.minecraft.nbt.Tag saved = (net.minecraft.nbt.Tag) itemstack.saveOptional(this.level().registryAccess());
-                    nbttaglist.add(saved);
+                    nbttaglist.add(new ItemStackWithSlot(i, itemstack));
                 }
             }
-            compound.put("Items", nbttaglist);
         }
         compound.putString("ContainedEntityType", this.getSwallowedEntityType());
-        compound.put("ContainedData", this.getSwallowedData());
+        compound.store("ContainedData", CompoundTag.CODEC, this.getSwallowedData());
         compound.putBoolean("HasSwallowedEntity", this.hasSwallowedEntity());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFromBucket(compound.getBoolean("FromBucket"));
-        this.setCatfishSize(compound.getInt("CatfishSize"));
+        this.setFromBucket(compound.getBooleanOr("FromBucket", false));
+        this.setCatfishSize(compound.getIntOr("CatfishSize", 0));
         if (catfishInventory != null) {
-            final ListTag nbttaglist = compound.getList("Items", 10);
             this.initCatfishInventory();
-            for (int i = 0; i < nbttaglist.size(); ++i) {
-                final CompoundTag CompoundNBT = nbttaglist.getCompound(i);
-                final int j = CompoundNBT.getByte("Slot") & 255;
-                this.catfishInventory.setItem(j, ItemStack.parseOptional(this.registryAccess(), CompoundNBT));
+            for (ItemStackWithSlot item : compound.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
+                if (item.isValidInContainer(this.catfishInventory.getContainerSize())) {
+                    this.catfishInventory.setItem(item.slot(), item.stack());
+                }
             }
         }
-        this.setSwallowedEntityType(compound.getString("ContainedEntityType"));
-        if (!compound.getCompound("ContainedData").isEmpty()) {
-            this.setSwallowedData(compound.getCompound("ContainedData"));
-        }
-        this.setHasSwallowedEntity(compound.getBoolean("HasSwallowedEntity"));
+        this.setSwallowedEntityType(compound.getStringOr("ContainedEntityType", ""));
+        compound.read("ContainedData", CompoundTag.CODEC).filter(data -> !data.isEmpty()).ifPresent(this::setSwallowedData);
+        this.setHasSwallowedEntity(compound.getBooleanOr("HasSwallowedEntity", false));
     }
 
     private EntityDimensions getDimsForCatfish() {
@@ -488,9 +485,9 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
             if (mobtype != null) {
                 this.setSwallowedEntityType(mobtype.toString());
             }
-            final CompoundTag tag = new CompoundTag();
-            mob.addAdditionalSaveData(tag);
-            this.setSwallowedData(tag);
+            final TagValueOutput tag = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, mob.registryAccess());
+            ((LivingEntityAccessor) mob).alexsmobs$addAdditionalSaveData(tag);
+            this.setSwallowedData(tag.buildResult());
             this.gameEvent(GameEvent.EAT);
             this.playSound(SoundEvents.GENERIC_EAT, this.getSoundVolume(), this.getVoicePitch());
             return true;
@@ -514,7 +511,7 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
                 if (type != null) {
                     Entity entity = type.create(level());
                     if (entity instanceof final LivingEntity alive) {
-                        alive.readAdditionalSaveData(this.getSwallowedData());
+                        ((LivingEntityAccessor) alive).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, alive.registryAccess(), this.getSwallowedData()));
                         alive.setHealth(Math.max(2, alive.getMaxHealth() * 0.25F));
                         alive.setYRot(random.nextFloat() * 360 - 180);
                         alive.setPos(this.getMouthVec());

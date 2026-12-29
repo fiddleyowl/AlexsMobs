@@ -53,6 +53,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -395,30 +397,30 @@ public class EntityToucan extends Animal implements ITargetsDroppedItems {
         }
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         BlockState blockstate = this.getSaplingState();
         if (blockstate != null) {
-            compound.put("SaplingState", NbtUtils.writeBlockState(blockstate));
+            compound.store("SaplingState", CompoundTag.CODEC, NbtUtils.writeBlockState(blockstate));
         }
         compound.putInt("Variant", this.getVariant());
         compound.putInt("GoldenTime", this.getGoldenTime());
         compound.putBoolean("Enchanted", this.isEnchanted());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         BlockState blockstate = null;
-        if (compound.contains("SaplingState", 10)) {
-            blockstate = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.getCompound("SaplingState"));
+        if (compound.child("SaplingState").isPresent()) {
+            blockstate = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.read("SaplingState", CompoundTag.CODEC).orElseGet(CompoundTag::new));
             if (blockstate.isAir()) {
                 blockstate = null;
             }
         }
         this.setSaplingState(blockstate);
-        this.setVariant(compound.getInt("Variant"));
-        this.setGoldenTime(compound.getInt("GoldenTime"));
-        this.setEnchanted(compound.getBoolean("Enchanted"));
+        this.setVariant(compound.getIntOr("Variant", 0));
+        this.setGoldenTime(compound.getIntOr("GoldenTime", 0));
+        this.setEnchanted(compound.getBooleanOr("Enchanted", false));
     }
 
     public boolean isSam() {

@@ -10,7 +10,6 @@ import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -46,6 +45,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 
@@ -203,7 +204,7 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
         builder.define(TACKLING, false);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Spiked", this.hasSpikes());
         compound.putBoolean("Bipedal", this.isBipedal());
@@ -211,12 +212,12 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
         compound.putInt("StandingTime", standingTime);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setSpiked(compound.getBoolean("Spiked"));
-        this.setBipedal(compound.getBoolean("Bipedal"));
-        this.setSpikeShaking(compound.getBoolean("SpikeShaking"));
-        this.standingTime = compound.getInt("StandingTime");
+        this.setSpiked(compound.getBooleanOr("Spiked", false));
+        this.setBipedal(compound.getBooleanOr("Bipedal", false));
+        this.setSpikeShaking(compound.getBooleanOr("SpikeShaking", false));
+        this.standingTime = compound.getIntOr("StandingTime", 0);
     }
 
     public BlockPos getRestrictCenter() {

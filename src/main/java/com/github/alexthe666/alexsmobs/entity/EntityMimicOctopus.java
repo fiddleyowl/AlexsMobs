@@ -25,6 +25,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -59,6 +60,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -167,31 +172,31 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.entityData.set(MIMIC_ORDINAL, compound.getInt("MimicState"));
-        this.setUpgraded(compound.getBoolean("Upgraded"));
-        this.setOrderedToSit(compound.getBoolean("Sitting"));
-        this.setStopChange(compound.getBoolean("StopChange"));
-        this.setCommand(compound.getInt("OctoCommand"));
-        this.setMoistness(compound.getInt("Moistness"));
-        this.setFromBucket(compound.getBoolean("FromBucket"));
+        this.entityData.set(MIMIC_ORDINAL, compound.getIntOr("MimicState", 0));
+        this.setUpgraded(compound.getBooleanOr("Upgraded", false));
+        this.setOrderedToSit(compound.getBooleanOr("Sitting", false));
+        this.setStopChange(compound.getBooleanOr("StopChange", false));
+        this.setCommand(compound.getIntOr("OctoCommand", 0));
+        this.setMoistness(compound.getIntOr("Moistness", 0));
+        this.setFromBucket(compound.getBooleanOr("FromBucket", false));
         BlockState blockstate = null;
-        if (compound.contains("MimickedBlockState", 10)) {
-            blockstate = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.getCompound("MimickedBlockState"));
+        if (compound.child("MimickedBlockState").isPresent()) {
+            blockstate = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.read("MimickedBlockState", CompoundTag.CODEC).orElseGet(CompoundTag::new));
             if (blockstate.isAir()) {
                 blockstate = null;
             }
         }
         this.setMimickedBlock(blockstate);
-        this.camoCooldown = compound.getInt("CamoCooldown");
-        this.mimicCooldown = compound.getInt("MimicCooldown");
-        this.stopMimicCooldown = compound.getInt("StopMimicCooldown");
-        this.fishFeedings = compound.getInt("FishFeedings");
-        this.mimicreamFeedings = compound.getInt("MimicreamFeedings");
+        this.camoCooldown = compound.getIntOr("CamoCooldown", 0);
+        this.mimicCooldown = compound.getIntOr("MimicCooldown", 0);
+        this.stopMimicCooldown = compound.getIntOr("StopMimicCooldown", 0);
+        this.fishFeedings = compound.getIntOr("FishFeedings", 0);
+        this.mimicreamFeedings = compound.getIntOr("MimicreamFeedings", 0);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("MimicState", this.getMimicState().ordinal());
         compound.putBoolean("Upgraded", this.isUpgraded());
@@ -202,7 +207,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
         compound.putBoolean("StopChange", this.isStopChange());
         BlockState blockstate = this.getMimickedBlock();
         if (blockstate != null) {
-            compound.put("MimickedBlockState", NbtUtils.writeBlockState(blockstate));
+            compound.store("MimickedBlockState", CompoundTag.CODEC, NbtUtils.writeBlockState(blockstate));
         }
         compound.putInt("CamoCooldown", this.camoCooldown);
         compound.putInt("MimicCooldown", this.mimicCooldown);
@@ -227,10 +232,10 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
             bucket.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, this.getCustomName());
         }
         Bucketable.saveDefaultDataToBucketTag(this, bucket);
-        CompoundTag platTag = new CompoundTag();
+        TagValueOutput platTag = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, this.registryAccess());
         this.addAdditionalSaveData(platTag);
         bucket.update(DataComponents.CUSTOM_DATA, CustomData.EMPTY, data -> data.update(tag -> {
-            tag.put("MimicOctopusData", platTag);
+            tag.put("MimicOctopusData", platTag.buildResult());
         }));
     }
 
@@ -238,7 +243,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         Bucketable.loadDefaultDataFromBucketTag(this, compound);
         if (compound.contains("MimicOctopusData")) {
-            this.readAdditionalSaveData(compound.getCompound("MimicOctopusData"));
+            this.readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, this.registryAccess(), compound.getCompoundOrEmpty("MimicOctopusData")));
         }
         this.setMoistness(60000);
     }

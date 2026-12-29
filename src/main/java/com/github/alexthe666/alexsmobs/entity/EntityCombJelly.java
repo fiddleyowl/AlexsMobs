@@ -32,6 +32,8 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -208,18 +210,18 @@ public class EntityCombJelly extends WaterAnimal implements Bucketable {
         }
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("FromBucket", this.fromBucket());
         compound.putFloat("JellyScale", this.getJellyScale());
         compound.putInt("Variant", this.getVariant());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFromBucket(compound.getBoolean("FromBucket"));
-        this.setJellyScale(compound.getFloat("JellyScale"));
-        this.setVariant(compound.getInt("Variant"));
+        this.setFromBucket(compound.getBooleanOr("FromBucket", false));
+        this.setJellyScale(compound.getFloatOr("JellyScale", 0.0F));
+        this.setVariant(compound.getIntOr("Variant", 0));
     }
 
     public boolean canBlockPosBeSeen(BlockPos pos) {

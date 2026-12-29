@@ -52,6 +52,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -478,37 +480,37 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
         this.entityData.set(QUEEN, Boolean.valueOf(queen));
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.entityData.set(ATTACHED_FACE, Direction.from3DDataValue(compound.getByte("AttachFace")));
-        this.setLeaf(compound.getBoolean("Leaf"));
-        this.setQueen(compound.getBoolean("Queen"));
-        this.setAntScale(compound.getFloat("AntScale"));
+        this.entityData.set(ATTACHED_FACE, Direction.from3DDataValue(compound.getByteOr("AttachFace", (byte) 0)));
+        this.setLeaf(compound.getBooleanOr("Leaf", false));
+        this.setQueen(compound.getBooleanOr("Queen", false));
+        this.setAntScale(compound.getFloatOr("AntScale", 0.0F));
         BlockState blockstate = null;
-        if (compound.contains("HarvestedLeafState", 10)) {
-            blockstate = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.getCompound("HarvestedLeafState"));
+        if (compound.child("HarvestedLeafState").isPresent()) {
+            blockstate = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.read("HarvestedLeafState", CompoundTag.CODEC).orElseGet(CompoundTag::new));
             if (blockstate.isAir()) {
                 blockstate = null;
             }
         }
-        this.stayOutOfHiveCountdown = compound.getInt("CannotEnterHiveTicks");
-        this.haveBabyCooldown = compound.getInt("BabyCooldown");
+        this.stayOutOfHiveCountdown = compound.getIntOr("CannotEnterHiveTicks", 0);
+        this.haveBabyCooldown = compound.getIntOr("BabyCooldown", 0);
         this.hivePos = null;
-        if (compound.contains("HivePos")) {
-            this.hivePos = NbtUtils.readBlockPos(compound, "HivePos").orElse(BlockPos.ZERO);
+        if (compound.read("HivePos", BlockPos.CODEC).isPresent()) {
+            this.hivePos = compound.read("HivePos", BlockPos.CODEC).orElse(BlockPos.ZERO);
         }
         this.setLeafHarvestedState(blockstate);
-        if (compound.contains("HLPX")) {
-            int i = compound.getInt("HLPX");
-            int j = compound.getInt("HLPY");
-            int k = compound.getInt("HLPZ");
+        if (compound.getInt("HLPX").isPresent()) {
+            int i = compound.getIntOr("HLPX", 0);
+            int j = compound.getIntOr("HLPY", 0);
+            int k = compound.getIntOr("HLPZ", 0);
             this.entityData.set(LEAF_HARVESTED_POS, Optional.of(new BlockPos(i, j, k)));
         } else {
             this.entityData.set(LEAF_HARVESTED_POS, Optional.empty());
         }
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putByte("AttachFace", (byte) this.entityData.get(ATTACHED_FACE).get3DDataValue());
         compound.putBoolean("Leaf", this.hasLeaf());
@@ -516,10 +518,10 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
         compound.putFloat("AntScale", this.getAntScale());
         BlockState blockstate = this.getHarvestedState();
         if (blockstate != null) {
-            compound.put("HarvestedLeafState", NbtUtils.writeBlockState(blockstate));
+            compound.store("HarvestedLeafState", CompoundTag.CODEC, NbtUtils.writeBlockState(blockstate));
         }
         if (this.hasHive()) {
-            compound.put("HivePos", NbtUtils.writeBlockPos(this.getHivePos()));
+            compound.store("HivePos", BlockPos.CODEC, this.getHivePos());
         }
         compound.putInt("CannotEnterHiveTicks", this.stayOutOfHiveCountdown);
         compound.putInt("BabyCooldown", this.haveBabyCooldown);

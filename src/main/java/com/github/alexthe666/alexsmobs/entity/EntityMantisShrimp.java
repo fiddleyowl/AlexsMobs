@@ -5,10 +5,10 @@ import com.github.alexthe666.alexsmobs.entity.ai.*;
 import com.github.alexthe666.alexsmobs.entity.util.Maths;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.alexsmobs.mixin.LivingEntityAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -52,6 +53,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -121,10 +126,10 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
     public void awardKillScore(Entity entity, int score, DamageSource src) {
         if(entity instanceof LivingEntity living){
             if(living.getType() == EntityTypes.SHULKER){
-                CompoundTag fishNbt = new CompoundTag();
-                living.addAdditionalSaveData(fishNbt);
+                TagValueOutput fishNbt = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, living.registryAccess());
+                ((LivingEntityAccessor) living).alexsmobs$addAdditionalSaveData(fishNbt);
                 fishNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.identifier().toString());
-                living.readAdditionalSaveData(fishNbt);
+                ((LivingEntityAccessor) living).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, living.registryAccess(), fishNbt.buildResult()));
                 living.spawnAtLocation(Items.SHULKER_SHELL);
             }
         }
@@ -381,7 +386,7 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
         return type;
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("MantisShrimpSitting", this.isSitting());
         compound.putInt("Command", this.getCommand());
@@ -389,12 +394,12 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
         compound.putInt("Variant", this.getVariant());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setOrderedToSit(compound.getBoolean("MantisShrimpSitting"));
-        this.setCommand(compound.getInt("Command"));
-        this.setVariant(compound.getInt("Variant"));
-        this.setMoistness(compound.getInt("Moisture"));
+        this.setOrderedToSit(compound.getBooleanOr("MantisShrimpSitting", false));
+        this.setCommand(compound.getIntOr("Command", 0));
+        this.setVariant(compound.getIntOr("Variant", 0));
+        this.setMoistness(compound.getIntOr("Moisture", 0));
     }
 
     public void aiStep() {
@@ -431,10 +436,10 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
             if (this.entityData.get(PUNCH_TICK) == 2 && this.getTarget() != null && this.distanceTo(this.getTarget()) < 2.8D) {
                 if (this.getTarget() instanceof AbstractFish && !this.isTame()) {
                     AbstractFish fish = (AbstractFish) this.getTarget();
-                    CompoundTag fishNbt = new CompoundTag();
-                    fish.addAdditionalSaveData(fishNbt);
+                    TagValueOutput fishNbt = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, fish.registryAccess());
+                    ((LivingEntityAccessor) fish).alexsmobs$addAdditionalSaveData(fishNbt);
                     fishNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.identifier().toString());
-                    fish.readAdditionalSaveData(fishNbt);
+                    ((LivingEntityAccessor) fish).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, fish.registryAccess(), fishNbt.buildResult()));
                 }
                 this.getTarget().knockback(1.7F, this.getX() - this.getTarget().getX(), this.getZ() - this.getTarget().getZ());
                 float knockbackResist = (float) Mth.clamp((1.0D - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0, 1);

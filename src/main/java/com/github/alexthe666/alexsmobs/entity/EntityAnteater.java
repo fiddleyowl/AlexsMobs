@@ -9,7 +9,6 @@ import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -39,6 +38,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
@@ -116,16 +117,16 @@ public class EntityAnteater extends Animal implements NeutralMob, IAnimatedEntit
         return AMSoundRegistry.ANTEATER_HURT.get();
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Standing", this.isStanding());
         compound.putInt("AntCooldown", this.eatAntCooldown);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setStanding(compound.getBoolean("Standing"));
-        this.eatAntCooldown = compound.getInt("AntCooldown");
+        this.setStanding(compound.getBooleanOr("Standing", false));
+        this.eatAntCooldown = compound.getIntOr("AntCooldown", 0);
     }
 
     public boolean isFood(ItemStack stack) {

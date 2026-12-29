@@ -12,7 +12,6 @@ import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -43,6 +42,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -129,7 +130,7 @@ public class EntityUnderminer extends PathfinderMob {
         builder.define(VARIANT, 0);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Dwarf", this.isDwarf());
         compound.putBoolean("Hiding", this.isHiding());
@@ -137,19 +138,19 @@ public class EntityUnderminer extends PathfinderMob {
         compound.putInt("ResetItemTime", resetStackTime);
         compound.putInt("MineCooldown", mineCooldown);
         if(lastGivenStack != null && !lastGivenStack.isEmpty()){
-            compound.put("MineStack", lastGivenStack.save(this.registryAccess()));
+            compound.store("MineStack", ItemStack.CODEC, lastGivenStack);
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setDwarf(compound.getBoolean("Dwarf"));
-        this.setHiding(compound.getBoolean("Hiding"));
-        this.setVariant(compound.getInt("Variant"));
-        this.resetStackTime = compound.getInt("ResetItemTime");
-        this.mineCooldown = compound.getInt("MineCooldown");
-        if(compound.contains("MineStack")){
-            this.lastGivenStack = ItemStack.parseOptional(this.registryAccess(), compound.getCompound("MineStack"));
+        this.setDwarf(compound.getBooleanOr("Dwarf", false));
+        this.setHiding(compound.getBooleanOr("Hiding", false));
+        this.setVariant(compound.getIntOr("Variant", 0));
+        this.resetStackTime = compound.getIntOr("ResetItemTime", 0);
+        this.mineCooldown = compound.getIntOr("MineCooldown", 0);
+        if(compound.child("MineStack").isPresent()){
+            this.lastGivenStack = compound.read("MineStack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         }
     }
 

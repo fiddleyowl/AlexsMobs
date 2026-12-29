@@ -40,6 +40,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nonnull;
@@ -135,7 +137,7 @@ public class EntityBlobfish extends WaterAnimal implements FlyingAnimal, Bucketa
         return SoundEvents.BUCKET_FILL_FISH;
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("FromBucket", this.fromBucket());
         compound.putBoolean("Depressurized", this.isDepressurized());
@@ -143,12 +145,12 @@ public class EntityBlobfish extends WaterAnimal implements FlyingAnimal, Bucketa
         compound.putFloat("BlobfishScale", this.getBlobfishScale());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFromBucket(compound.getBoolean("FromBucket"));
-        this.setDepressurized(compound.getBoolean("Depressurized"));
-        this.setSlimed(compound.getBoolean("Slimed"));
-        this.setBlobfishScale(compound.getFloat("BlobfishScale"));
+        this.setFromBucket(compound.getBooleanOr("FromBucket", false));
+        this.setDepressurized(compound.getBooleanOr("Depressurized", false));
+        this.setSlimed(compound.getBooleanOr("Slimed", false));
+        this.setBlobfishScale(compound.getFloatOr("BlobfishScale", 0.0F));
     }
 
     private boolean hasClearance() {

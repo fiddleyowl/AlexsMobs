@@ -10,7 +10,6 @@ import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.google.common.base.Predicates;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -41,6 +40,8 @@ import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -277,19 +278,19 @@ public class EntitySunbird extends Animal implements FlyingAnimal {
     }
 
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("BeaconPosX")) {
-            int i = compound.getInt("BeaconPosX");
-            int j = compound.getInt("BeaconPosY");
-            int k = compound.getInt("BeaconPosZ");
+        if (compound.getInt("BeaconPosX").isPresent()) {
+            int i = compound.getIntOr("BeaconPosX", 0);
+            int j = compound.getIntOr("BeaconPosY", 0);
+            int k = compound.getIntOr("BeaconPosZ", 0);
             this.beaconPos = new BlockPos(i, j, k);
         } else {
             this.beaconPos = null;
         }
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         BlockPos blockpos = this.beaconPos;
         if (blockpos != null) {

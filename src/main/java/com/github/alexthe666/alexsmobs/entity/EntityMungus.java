@@ -60,6 +60,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.*;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -417,41 +419,39 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
         builder.define(SACK_SWELL, 0);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         BlockState blockstate = this.getMushroomState();
         if (blockstate != null) {
-            compound.put("MushroomState", NbtUtils.writeBlockState(blockstate));
+            compound.store("MushroomState", CompoundTag.CODEC, NbtUtils.writeBlockState(blockstate));
         }
         compound.putInt("MushroomCount", this.getMushroomCount());
         compound.putInt("Sack", this.getSackSwell());
         compound.putInt("BeamCounter", this.beamCounter);
         compound.putBoolean("AltMush", this.entityData.get(ALT_ORDER_MUSHROOMS));
         if (this.getBeamTarget() != null) {
-            compound.put("BeamTarget", NbtUtils.writeBlockPos(this.getBeamTarget()));
+            compound.store("BeamTarget", BlockPos.CODEC, this.getBeamTarget());
         }
         compound.putInt("EggTime", this.timeUntilNextEgg);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         BlockState blockstate = null;
-        if (compound.contains("MushroomState", 10)) {
-            blockstate = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.getCompound("MushroomState"));
+        if (compound.child("MushroomState").isPresent()) {
+            blockstate = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.read("MushroomState", CompoundTag.CODEC).orElseGet(CompoundTag::new));
             if (blockstate.isAir()) {
                 blockstate = null;
             }
         }
-        if (compound.contains("BeamTarget", 10)) {
-            this.setBeamTarget(NbtUtils.readBlockPos(compound, "BeamTarget").orElse(BlockPos.ZERO));
-        }
+        compound.read("BeamTarget", BlockPos.CODEC).ifPresent(this::setBeamTarget);
         this.setMushroomState(blockstate);
-        this.setMushroomCount(compound.getInt("MushroomCount"));
-        this.setSackSwell(compound.getInt("Sack"));
-        this.beamCounter = compound.getInt("BeamCounter");
-        this.entityData.set(ALT_ORDER_MUSHROOMS, compound.getBoolean("AltMush"));
-        if (compound.contains("EggTime")) {
-            this.timeUntilNextEgg = compound.getInt("EggTime");
+        this.setMushroomCount(compound.getIntOr("MushroomCount", 0));
+        this.setSackSwell(compound.getIntOr("Sack", 0));
+        this.beamCounter = compound.getIntOr("BeamCounter", 0);
+        this.entityData.set(ALT_ORDER_MUSHROOMS, compound.getBooleanOr("AltMush", false));
+        if (compound.getInt("EggTime").isPresent()) {
+            this.timeUntilNextEgg = compound.getIntOr("EggTime", 0);
         }
     }
 

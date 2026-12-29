@@ -6,10 +6,10 @@ import com.github.alexthe666.alexsmobs.entity.util.Maths;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.alexsmobs.mixin.LivingEntityAccessor;
 import com.google.common.base.Predicates;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -41,6 +42,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -207,16 +212,16 @@ public class EntityCosmaw extends TamableAnimal implements ITargetsDroppedItems,
     }
 
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("CosmawSitting", this.isSitting());
         compound.putInt("Command", this.getCommand());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setOrderedToSit(compound.getBoolean("CosmawSitting"));
-        this.setCommand(compound.getInt("Command"));
+        this.setOrderedToSit(compound.getBooleanOr("CosmawSitting", false));
+        this.setCommand(compound.getIntOr("Command", 0));
     }
 
     public void tick() {
@@ -253,10 +258,10 @@ public class EntityCosmaw extends TamableAnimal implements ITargetsDroppedItems,
                 if (this.getTarget() != null && this.distanceTo(this.getTarget()) < 3.3D) {
                     if (this.getTarget() instanceof EntityCosmicCod && !this.isTame()) {
                         EntityCosmicCod fish = (EntityCosmicCod) this.getTarget();
-                        CompoundTag fishNbt = new CompoundTag();
-                        fish.addAdditionalSaveData(fishNbt);
+                        TagValueOutput fishNbt = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, fish.registryAccess());
+                        ((LivingEntityAccessor) fish).alexsmobs$addAdditionalSaveData(fishNbt);
                         fishNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.identifier().toString());
-                        fish.readAdditionalSaveData(fishNbt);
+                        ((LivingEntityAccessor) fish).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, fish.registryAccess(), fishNbt.buildResult()));
                     }
                     this.getTarget().hurt(this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
                 }

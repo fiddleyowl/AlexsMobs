@@ -24,6 +24,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -49,6 +50,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -270,7 +275,7 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
         builder.define(FROM_BUCKET, false);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("TurtleType", this.getTurtleTypeOrdinal());
         compound.putInt("ShellType", this.getShellType());
@@ -282,16 +287,16 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
         compound.putBoolean("Bucketed", this.fromBucket());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setTurtleTypeOrdinal(compound.getInt("TurtleType"));
-        this.setShellType(compound.getInt("ShellType"));
-        this.setSkinType(compound.getInt("SkinType"));
-        this.setTurtleColor(compound.getInt("TurtleColor"));
-        this.setShellColor(compound.getInt("ShellColor"));
-        this.setSkinColor(compound.getInt("SkinColor"));
-        this.setHasEgg(compound.getBoolean("HasEgg"));
-        this.setFromBucket(compound.getBoolean("Bucketed"));
+        this.setTurtleTypeOrdinal(compound.getIntOr("TurtleType", 0));
+        this.setShellType(compound.getIntOr("ShellType", 0));
+        this.setSkinType(compound.getIntOr("SkinType", 0));
+        this.setTurtleColor(compound.getIntOr("TurtleColor", 0));
+        this.setShellColor(compound.getIntOr("ShellColor", 0));
+        this.setSkinColor(compound.getIntOr("SkinColor", 0));
+        this.setHasEgg(compound.getBooleanOr("HasEgg", false));
+        this.setFromBucket(compound.getBooleanOr("Bucketed", false));
     }
 
     protected void playStepSound(BlockPos pos, BlockState state) {
@@ -545,10 +550,10 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
         if (this.hasCustomName()) {
             bucket.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, this.getCustomName());
         }
-        CompoundTag platTag = new CompoundTag();
+        TagValueOutput platTag = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, this.registryAccess());
         this.addAdditionalSaveData(platTag);
         bucket.update(DataComponents.CUSTOM_DATA, CustomData.EMPTY, data -> data.update(tag -> {
-            tag.put("TerrapinData", platTag);
+            tag.put("TerrapinData", platTag.buildResult());
         }));
     }
 
@@ -556,7 +561,7 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         Bucketable.loadDefaultDataFromBucketTag(this, compound);
         if (compound.contains("TerrapinData")) {
-            this.readAdditionalSaveData(compound.getCompound("TerrapinData"));
+            this.readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, this.registryAccess(), compound.getCompoundOrEmpty("TerrapinData")));
         }
     }
 

@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -44,6 +45,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
@@ -175,7 +180,7 @@ public class EntityMudskipper extends TamableAnimal implements IFollower, ISemiA
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 12.0D).add(Attributes.ATTACK_DAMAGE, 2.0D).add(Attributes.MOVEMENT_SPEED, 0.2F);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("FromBucket", this.fromBucket());
         compound.putInt("DisplayCooldown", this.displayCooldown);
@@ -183,12 +188,12 @@ public class EntityMudskipper extends TamableAnimal implements IFollower, ISemiA
         compound.putBoolean("MudskipperSitting", this.isOrderedToSit());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFromBucket(compound.getBoolean("FromBucket"));
-        this.displayCooldown = compound.getInt("DisplayCooldown");
-        this.setCommand(compound.getInt("MudskipperCommand"));
-        this.setOrderedToSit(compound.getBoolean("MudskipperSitting"));
+        this.setFromBucket(compound.getBooleanOr("FromBucket", false));
+        this.displayCooldown = compound.getIntOr("DisplayCooldown", 0);
+        this.setCommand(compound.getIntOr("MudskipperCommand", 0));
+        this.setOrderedToSit(compound.getBooleanOr("MudskipperSitting", false));
     }
 
     public void tick(){
@@ -414,10 +419,10 @@ public class EntityMudskipper extends TamableAnimal implements IFollower, ISemiA
         if (this.hasCustomName()) {
             bucket.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, this.getCustomName());
         }
-        CompoundTag platTag = new CompoundTag();
+        TagValueOutput platTag = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, this.registryAccess());
         this.addAdditionalSaveData(platTag);
         bucket.update(DataComponents.CUSTOM_DATA, CustomData.EMPTY, data -> data.update(tag -> {
-            tag.put("MudskipperData", platTag);
+            tag.put("MudskipperData", platTag.buildResult());
         }));
     }
 
@@ -425,7 +430,7 @@ public class EntityMudskipper extends TamableAnimal implements IFollower, ISemiA
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         Bucketable.loadDefaultDataFromBucketTag(this, compound);
         if (compound.contains("MudskipperData")) {
-            this.readAdditionalSaveData(compound.getCompound("MudskipperData"));
+            this.readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, this.registryAccess(), compound.getCompoundOrEmpty("MudskipperData")));
         }
     }
 

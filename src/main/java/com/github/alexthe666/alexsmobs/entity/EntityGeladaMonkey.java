@@ -9,7 +9,6 @@ import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -34,6 +33,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -127,7 +128,7 @@ public class EntityGeladaMonkey extends Animal implements IAnimatedEntity, IHerd
         }));
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Leader", this.isLeader());
         compound.putInt("GrassTime", this.getClearGrassTime());
@@ -135,12 +136,12 @@ public class EntityGeladaMonkey extends Animal implements IAnimatedEntity, IHerd
         compound.putBoolean("MonkeySitting", this.isSitting());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setLeader(compound.getBoolean("Leader"));
-        this.setClearGrassTime(compound.getInt("GrassTime"));
-        this.setSitting(compound.getBoolean("MonkeySitting"));
-        this.leaderFightTime = compound.getInt("FightTime");
+        this.setLeader(compound.getBooleanOr("Leader", false));
+        this.setClearGrassTime(compound.getIntOr("GrassTime", 0));
+        this.setSitting(compound.getBooleanOr("MonkeySitting", false));
+        this.leaderFightTime = compound.getIntOr("FightTime", 0);
     }
 
     public boolean isFood(ItemStack stack) {

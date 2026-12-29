@@ -9,13 +9,11 @@ import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,6 +21,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
@@ -282,30 +282,28 @@ public class EntityVoidPortal extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        this.entityData.set(ATTACHED_FACE, Direction.from3DDataValue(compound.getByte("AttachFace")));
-        this.setLifespan(compound.getInt("Lifespan"));
-        if(compound.contains("Shattered")){
-            this.setShattered(compound.getBoolean("Shattered"));
+    protected void readAdditionalSaveData(ValueInput compound) {
+        this.entityData.set(ATTACHED_FACE, Direction.from3DDataValue(compound.getByteOr("AttachFace", (byte) 0)));
+        this.setLifespan(compound.getIntOr("Lifespan", 0));
+        if(compound.keySet().contains("Shattered")){
+            this.setShattered(compound.getBooleanOr("Shattered", false));
         }
-        if (compound.contains("DX")) {
-            final int i = compound.getInt("DX");
-            final int j = compound.getInt("DY");
-            final int k = compound.getInt("DZ");
+        if (compound.getInt("DX").isPresent()) {
+            final int i = compound.getIntOr("DX", 0);
+            final int j = compound.getIntOr("DY", 0);
+            final int k = compound.getIntOr("DZ", 0);
             this.entityData.set(DESTINATION, Optional.of(new BlockPos(i, j, k)));
         } else {
             this.entityData.set(DESTINATION, Optional.empty());
         }
-        if (compound.hasUUID("SisterUUID")) {
-            this.setSisterId(compound.getUUID("SisterUUID"));
-        }
-        if (compound.contains("ExitDimension")) {
-            this.exitDimension = Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compound.get("ExitDimension")).resultOrPartial(AlexsMobs.LOGGER::error).orElse(Level.OVERWORLD);
+        compound.read("SisterUUID", UUIDUtil.CODEC).ifPresent(this::setSisterId);
+        if (compound.keySet().contains("ExitDimension")) {
+            this.exitDimension = compound.read("ExitDimension", Level.RESOURCE_KEY_CODEC).orElse(Level.OVERWORLD);
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         compound.putByte("AttachFace", (byte) this.entityData.get(ATTACHED_FACE).get3DDataValue());
         compound.putInt("Lifespan", getLifespan());
         compound.putBoolean("Shattered", isShattered());
@@ -316,12 +314,10 @@ public class EntityVoidPortal extends Entity {
             compound.putInt("DZ", blockpos.getZ());
         }
         if (this.getSisterId() != null) {
-            compound.putUUID("SisterUUID", this.getSisterId());
+            compound.store("SisterUUID", UUIDUtil.CODEC, this.getSisterId());
         }
         if(this.exitDimension != null){
-            Identifier.CODEC.encodeStart(NbtOps.INSTANCE, this.exitDimension.identifier()).resultOrPartial(AlexsMobs.LOGGER::error).ifPresent((p_241148_1_) -> {
-                compound.put("ExitDimension", p_241148_1_);
-            });
+            compound.store("ExitDimension", Level.RESOURCE_KEY_CODEC, this.exitDimension);
         }
 
     }

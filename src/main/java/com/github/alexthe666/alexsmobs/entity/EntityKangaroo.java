@@ -13,8 +13,6 @@ import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.google.common.collect.Maps;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -54,6 +52,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -269,7 +269,7 @@ public class EntityKangaroo extends TamableAnimal implements ContainerListener, 
         return type;
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("KangarooSitting", this.isSitting());
         compound.putBoolean("KangarooSittingForced", this.forcedSit());
@@ -279,45 +279,29 @@ public class EntityKangaroo extends TamableAnimal implements ContainerListener, 
         compound.putInt("SwordInvIndex", this.entityData.get(SWORD_INDEX));
         compound.putInt("ChestInvIndex", this.entityData.get(CHEST_INDEX));
         if (kangarooInventory != null) {
-            ListTag nbttaglist = new ListTag();
+            ValueOutput.TypedOutputList<ItemStackWithSlot> nbttaglist = compound.list("Items", ItemStackWithSlot.CODEC);
             for (int i = 0; i < this.kangarooInventory.getContainerSize(); ++i) {
                 ItemStack itemstack = this.kangarooInventory.getItem(i);
                 if (!itemstack.isEmpty()) {
-                    CompoundTag CompoundNBT = new CompoundTag();
-                    CompoundNBT.putByte("Slot", (byte) i);
-                    net.minecraft.nbt.Tag saved = (net.minecraft.nbt.Tag) itemstack.saveOptional(this.level().registryAccess());
-                    nbttaglist.add(saved);
+                    nbttaglist.add(new ItemStackWithSlot(i, itemstack));
                 }
             }
-            compound.put("Items", nbttaglist);
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setOrderedToSit(compound.getBoolean("KangarooSitting"));
-        this.entityData.set(FORCED_SIT, compound.getBoolean("KangarooSittingForced"));
-        this.setStanding(compound.getBoolean("Standing"));
-        this.setCommand(compound.getInt("Command"));
-        this.entityData.set(HELMET_INDEX, compound.getInt("HelmetInvIndex"));
-        this.entityData.set(SWORD_INDEX, compound.getInt("SwordInvIndex"));
-        this.entityData.set(CHEST_INDEX, compound.getInt("ChestInvIndex"));
-        if (kangarooInventory != null) {
-            ListTag nbttaglist = compound.getList("Items", 10);
-            this.initKangarooInventory();
-            for (int i = 0; i < nbttaglist.size(); ++i) {
-                CompoundTag CompoundNBT = nbttaglist.getCompound(i);
-                int j = CompoundNBT.getByte("Slot") & 255;
-                this.kangarooInventory.setItem(j, ItemStack.parseOptional(this.registryAccess(), CompoundNBT));
-            }
-        } else {
-            ListTag nbttaglist = compound.getList("Items", 10);
-            this.initKangarooInventory();
-            for (int i = 0; i < nbttaglist.size(); ++i) {
-                CompoundTag CompoundNBT = nbttaglist.getCompound(i);
-                int j = CompoundNBT.getByte("Slot") & 255;
-                this.initKangarooInventory();
-                this.kangarooInventory.setItem(j, ItemStack.parseOptional(this.registryAccess(), CompoundNBT));
+        this.setOrderedToSit(compound.getBooleanOr("KangarooSitting", false));
+        this.entityData.set(FORCED_SIT, compound.getBooleanOr("KangarooSittingForced", false));
+        this.setStanding(compound.getBooleanOr("Standing", false));
+        this.setCommand(compound.getIntOr("Command", 0));
+        this.entityData.set(HELMET_INDEX, compound.getIntOr("HelmetInvIndex", 0));
+        this.entityData.set(SWORD_INDEX, compound.getIntOr("SwordInvIndex", 0));
+        this.entityData.set(CHEST_INDEX, compound.getIntOr("ChestInvIndex", 0));
+        this.initKangarooInventory();
+        for (ItemStackWithSlot item : compound.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
+            if (item.isValidInContainer(this.kangarooInventory.getContainerSize())) {
+                this.kangarooInventory.setItem(item.slot(), item.stack());
             }
         }
         resetKangarooSlots();

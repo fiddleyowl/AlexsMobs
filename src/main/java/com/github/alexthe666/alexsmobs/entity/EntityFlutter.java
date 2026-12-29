@@ -9,7 +9,6 @@ import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -19,6 +18,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -48,6 +48,9 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -500,7 +503,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
         return super.isAlliedTo(entityIn);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Flying", this.isFlying());
         compound.putBoolean("Potted", this.isPotted());
@@ -512,20 +515,20 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
         compound.putBoolean("FlutterSitting", this.isSitting());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFlying(compound.getBoolean("Flying"));
-        this.setPotted(compound.getBoolean("Potted"));
-        int flowerCount = compound.getInt("FlowersEaten");
+        this.setFlying(compound.getBooleanOr("Flying", false));
+        this.setPotted(compound.getBooleanOr("Potted", false));
+        int flowerCount = compound.getIntOr("FlowersEaten", 0);
         this.flowersEaten = new ArrayList<>();
         for (int i = 0; i < flowerCount; i++) {
-            String s = compound.getString("FlowerEaten" + i);
+            String s = compound.getStringOr("FlowerEaten" + i, "");
             if (s != null) {
                 flowersEaten.add(s);
             }
         }
-        this.setCommand(compound.getInt("FlutterCommand"));
-        this.setOrderedToSit(compound.getBoolean("FlutterSitting"));
+        this.setCommand(compound.getIntOr("FlutterCommand", 0));
+        this.setOrderedToSit(compound.getBooleanOr("FlutterSitting", false));
     }
 
 
@@ -599,10 +602,10 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
 
     protected ItemStack getFishBucket() {
         ItemStack stack = new ItemStack(AMItemRegistry.POTTED_FLUTTER.get());
-        CompoundTag platTag = new CompoundTag();
+        TagValueOutput platTag = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, this.registryAccess());
         this.addAdditionalSaveData(platTag);
         stack.update(DataComponents.CUSTOM_DATA, CustomData.EMPTY, data -> data.update(tag -> {
-            tag.put("FlutterData", platTag);
+            tag.put("FlutterData", platTag.buildResult());
         }));
         if (this.hasCustomName()) {
             stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, this.getCustomName());

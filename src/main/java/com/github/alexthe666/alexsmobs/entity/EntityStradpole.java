@@ -9,6 +9,7 @@ import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -48,6 +49,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -186,10 +189,10 @@ public class EntityStradpole extends WaterAnimal implements Bucketable {
         this.entityData.set(PARENT_UUID, Optional.ofNullable(uniqueId));
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.getParentId() != null) {
-            compound.putUUID("ParentUUID", this.getParentId());
+            compound.store("ParentUUID", UUIDUtil.CODEC, this.getParentId());
         }
         compound.putBoolean("FromBucket", this.fromBucket());
         compound.putBoolean("DespawnSoon", this.isDespawnSoon());
@@ -217,13 +220,11 @@ public class EntityStradpole extends WaterAnimal implements Bucketable {
         return false;
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.hasUUID("ParentUUID")) {
-            this.setParentId(compound.getUUID("ParentUUID"));
-        }
-        this.setFromBucket(compound.getBoolean("FromBucket"));
-        this.setDespawnSoon(compound.getBoolean("DespawnSoon"));
+        compound.read("ParentUUID", UUIDUtil.CODEC).ifPresent(this::setParentId);
+        this.setFromBucket(compound.getBooleanOr("FromBucket", false));
+        this.setDespawnSoon(compound.getBooleanOr("DespawnSoon", false));
     }
 
     protected void registerGoals() {

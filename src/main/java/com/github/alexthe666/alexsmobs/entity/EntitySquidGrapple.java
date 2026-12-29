@@ -2,7 +2,7 @@ package com.github.alexthe666.alexsmobs.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -15,6 +15,8 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -258,17 +260,15 @@ public class EntitySquidGrapple extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         if (this.getOwnerId() != null) {
-            compound.putUUID("OwnerUUID", this.getOwnerId());
+            compound.store("OwnerUUID", UUIDUtil.CODEC, this.getOwnerId());
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-        if (compound.hasUUID("OwnerUUID")) {
-            this.setOwnerId(compound.getUUID("OwnerUUID"));
-        }
+    protected void readAdditionalSaveData(ValueInput compound) {
+        compound.read("OwnerUUID", UUIDUtil.CODEC).ifPresent(this::setOwnerId);
     }
 
 }

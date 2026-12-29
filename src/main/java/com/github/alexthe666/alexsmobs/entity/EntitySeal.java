@@ -6,6 +6,7 @@ import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -40,6 +41,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -352,7 +355,7 @@ public class EntitySeal extends Animal implements ISemiAquatic, IHerdPanic, ITar
         return super.finalizeSpawn(worldIn, difficultyIn, reason, data);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Arctic", this.isArctic());
         compound.putBoolean("Basking", this.isBasking());
@@ -361,21 +364,19 @@ public class EntitySeal extends Animal implements ISemiAquatic, IHerdPanic, ITar
         compound.putInt("FishFeedings", this.fishFeedings);
         compound.putInt("Variant", this.getVariant());
         if(feederUUID != null){
-            compound.putUUID("FeederUUID", feederUUID);
+            compound.store("FeederUUID", UUIDUtil.CODEC, feederUUID);
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setArctic(compound.getBoolean("Arctic"));
-        this.setBasking(compound.getBoolean("Basking"));
-        this.baskingTimer = compound.getInt("BaskingTimer");
-        this.swimTimer = compound.getInt("SwimTimer");
-        this.fishFeedings = compound.getInt("FishFeedings");
-        if(compound.hasUUID("FeederUUID")){
-            this.feederUUID = compound.getUUID("FeederUUID");
-        }
-        this.setVariant(compound.getInt("Variant"));
+        this.setArctic(compound.getBooleanOr("Arctic", false));
+        this.setBasking(compound.getBooleanOr("Basking", false));
+        this.baskingTimer = compound.getIntOr("BaskingTimer", 0);
+        this.swimTimer = compound.getIntOr("SwimTimer", 0);
+        this.fishFeedings = compound.getIntOr("FishFeedings", 0);
+        compound.read("FeederUUID", UUIDUtil.CODEC).ifPresent(uuid -> this.feederUUID = uuid);
+        this.setVariant(compound.getIntOr("Variant", 0));
     }
 
     private boolean isBiomeArctic(LevelAccessor worldIn, BlockPos position) {

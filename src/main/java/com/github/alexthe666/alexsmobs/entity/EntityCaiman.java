@@ -6,10 +6,10 @@ import com.github.alexthe666.alexsmobs.config.AMConfig;
 import com.github.alexthe666.alexsmobs.entity.ai.*;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.alexsmobs.mixin.LivingEntityAccessor;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -46,6 +47,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
@@ -237,10 +242,10 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
             }
             if (this.getTarget() instanceof WaterAnimal && !this.isTame()) {
                 WaterAnimal fish = (WaterAnimal) this.getTarget();
-                CompoundTag fishNbt = new CompoundTag();
-                fish.addAdditionalSaveData(fishNbt);
+                TagValueOutput fishNbt = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, fish.registryAccess());
+                ((LivingEntityAccessor) fish).alexsmobs$addAdditionalSaveData(fishNbt);
                 fishNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.identifier().toString());
-                fish.readAdditionalSaveData(fishNbt);
+                ((LivingEntityAccessor) fish).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, fish.registryAccess(), fishNbt.buildResult()));
             }
         } else {
             if (this.isInWaterOrBubble() && this.isBellowing()) {
@@ -411,7 +416,7 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
         }
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("HasEgg", this.hasEgg());
         compound.putBoolean("Bellowing", this.isBellowing());
@@ -420,13 +425,13 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
         compound.putInt("BellowCooldown", this.bellowCooldown);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setHasEgg(compound.getBoolean("HasEgg"));
-        this.setBellowing(compound.getBoolean("Bellowing"));
-        this.bellowCooldown = compound.getInt("BellowCooldown");
-        this.setCommand(compound.getInt("CaimanCommand"));
-        this.setOrderedToSit(compound.getBoolean("CaimanSitting"));
+        this.setHasEgg(compound.getBooleanOr("HasEgg", false));
+        this.setBellowing(compound.getBooleanOr("Bellowing", false));
+        this.bellowCooldown = compound.getIntOr("BellowCooldown", 0);
+        this.setCommand(compound.getIntOr("CaimanCommand", 0));
+        this.setOrderedToSit(compound.getBooleanOr("CaimanSitting", false));
     }
 
     @Override

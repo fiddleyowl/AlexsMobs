@@ -17,6 +17,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -42,6 +43,10 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -196,7 +201,7 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
         return getBabyAge() < 0;
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("FromBucket", this.fromBucket());
         compound.putBoolean("FedCarrot", this.fedCarrot);
@@ -206,14 +211,14 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
         compound.putInt("BabyAge", this.getBabyAge());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFromBucket(compound.getBoolean("FromBucket"));
-        this.fedCarrot = compound.getBoolean("FedCarrot");
-        this.pregnant = compound.getBoolean("Pregnant");
-        this.breedCooldown = compound.getInt("BreedCooldown");
-        this.setTriopsScale(compound.getFloat("TriopsScale"));
-        this.setBabyAge(compound.getInt("BabyAge"));
+        this.setFromBucket(compound.getBooleanOr("FromBucket", false));
+        this.fedCarrot = compound.getBooleanOr("FedCarrot", false);
+        this.pregnant = compound.getBooleanOr("Pregnant", false);
+        this.breedCooldown = compound.getIntOr("BreedCooldown", 0);
+        this.setTriopsScale(compound.getFloatOr("TriopsScale", 0.0F));
+        this.setBabyAge(compound.getIntOr("BabyAge", 0));
     }
 
     public static AttributeSupplier.Builder bakeAttributes() {
@@ -326,17 +331,17 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
         if (this.hasCustomName()) {
             bucket.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, this.getCustomName());
         }
-        CompoundTag platTag = new CompoundTag();
+        TagValueOutput platTag = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, this.registryAccess());
         this.addAdditionalSaveData(platTag);
         bucket.update(DataComponents.CUSTOM_DATA, CustomData.EMPTY, data -> data.update(tag -> {
-            tag.put("TriopsTag", platTag);
+            tag.put("TriopsTag", platTag.buildResult());
         }));
     }
 
     @Override
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         if (compound.contains("TriopsTag")) {
-            this.readAdditionalSaveData(compound.getCompound("TriopsTag"));
+            this.readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, this.registryAccess(), compound.getCompoundOrEmpty("TriopsTag")));
         }
         this.setAirSupply(2000);
     }

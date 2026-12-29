@@ -45,6 +45,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -275,23 +277,23 @@ public class EntityTusklin extends Animal implements IAnimatedEntity {
         builder.define(SHOE_STACK, ItemStack.EMPTY);
     }
 
-    public void addAdditionalSaveData(CompoundTag p_31808_) {
+    public void addAdditionalSaveData(ValueOutput p_31808_) {
         super.addAdditionalSaveData(p_31808_);
         if (!this.getShoeStack().isEmpty()) {
-            p_31808_.put("ShoeItem", this.getShoeStack().save(this.registryAccess()));
+            p_31808_.store("ShoeItem", ItemStack.CODEC, this.getShoeStack());
         }
         p_31808_.putInt("PassiveTicks", this.getPassiveTicks());
 
         p_31808_.putBoolean("Saddle", this.isSaddled());
     }
 
-    public void readAdditionalSaveData(CompoundTag p_31795_) {
+    public void readAdditionalSaveData(ValueInput p_31795_) {
         super.readAdditionalSaveData(p_31795_);
-        this.setSaddled(p_31795_.getBoolean("Saddle"));
-        this.setPassiveTicks(p_31795_.getInt("PassiveTicks"));
-        CompoundTag compoundtag = p_31795_.getCompound("ShoeItem");
+        this.setSaddled(p_31795_.getBooleanOr("Saddle", false));
+        this.setPassiveTicks(p_31795_.getIntOr("PassiveTicks", 0));
+        CompoundTag compoundtag = p_31795_.read("ShoeItem", CompoundTag.CODEC).orElseGet(CompoundTag::new);
         if (compoundtag != null && !compoundtag.isEmpty()) {
-            ItemStack itemstack = ItemStack.parseOptional(this.registryAccess(), compoundtag);
+            ItemStack itemstack = p_31795_.read("ShoeItem", ItemStack.CODEC).orElse(ItemStack.EMPTY);
             if (itemstack.isEmpty()) {
                 AlexsMobs.LOGGER.warn("Unable to load item from: {}", compoundtag);
             }

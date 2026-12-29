@@ -5,7 +5,6 @@ import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import net.minecraft.util.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -22,6 +21,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -418,21 +419,21 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        this.setDefaultColor(compound.getBoolean("IsDefColor"));
-        if (compound.contains("BoardStack")) {
-            this.setItemStack(ItemStack.parseOptional(this.registryAccess(), compound.getCompound("BoardStack")));
+    protected void readAdditionalSaveData(ValueInput compound) {
+        this.setDefaultColor(compound.getBooleanOr("IsDefColor", false));
+        if (compound.child("BoardStack").isPresent()) {
+            this.setItemStack(compound.read("BoardStack", ItemStack.CODEC).orElse(ItemStack.EMPTY));
         }
-        this.setColor(compound.getInt("Color"));
+        this.setColor(compound.getIntOr("Color", 0));
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         compound.putBoolean("IsDefColor", this.isDefaultColor());
         compound.putInt("Color", this.getColor());
         if (!this.getItemStack().isEmpty()) {
             // ItemStack.save needs RegistryAccess in 1.21
-            compound.put("BoardStack", this.getItemStack().save(this.registryAccess()));
+            compound.store("BoardStack", ItemStack.CODEC, this.getItemStack());
         }
 
     }

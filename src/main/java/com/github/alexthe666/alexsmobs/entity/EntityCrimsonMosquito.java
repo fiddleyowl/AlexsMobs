@@ -16,7 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -53,6 +52,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -171,7 +172,7 @@ public class EntityCrimsonMosquito extends Monster {
     }
 
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("FlightTicks", this.flightTicks);
         compound.putInt("SickTicks", this.sickTicks);
@@ -182,15 +183,15 @@ public class EntityCrimsonMosquito extends Monster {
         compound.putBoolean("Sick", this.isSick());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.flightTicks = compound.getInt("FlightTicks");
-        this.sickTicks = compound.getInt("SickTicks");
-        this.setMosquitoScale(compound.getFloat("MosquitoScale"));
-        this.setFlying(compound.getBoolean("Flying"));
-        this.setShrink(compound.getBoolean("Shrinking"));
-        this.setFromFly(compound.getBoolean("IsFromFly"));
-        this.setSick(compound.getBoolean("Sick"));
+        this.flightTicks = compound.getIntOr("FlightTicks", 0);
+        this.sickTicks = compound.getIntOr("SickTicks", 0);
+        this.setMosquitoScale(compound.getFloatOr("MosquitoScale", 0.0F));
+        this.setFlying(compound.getBooleanOr("Flying", false));
+        this.setShrink(compound.getBooleanOr("Shrinking", false));
+        this.setFromFly(compound.getBooleanOr("IsFromFly", false));
+        this.setSick(compound.getBooleanOr("Sick", false));
     }
 
     private void spit(LivingEntity target) {

@@ -48,6 +48,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -296,7 +298,7 @@ public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal
         return getBabyAge() < 0;
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("FromBucket", this.fromBucket());
         compound.putBoolean("BreedNextChase", this.breedNextChase);
@@ -304,12 +306,12 @@ public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal
         compound.putInt("BabyAge", this.getBabyAge());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFromBucket(compound.getBoolean("FromBucket"));
-        this.breedNextChase = compound.getBoolean("BreedNextChase");
-        this.setPupfishScale(compound.getFloat("PupfishScale"));
-        this.setBabyAge(compound.getInt("BabyAge"));
+        this.setFromBucket(compound.getBooleanOr("FromBucket", false));
+        this.breedNextChase = compound.getBooleanOr("BreedNextChase", false);
+        this.setPupfishScale(compound.getFloatOr("PupfishScale", 0.0F));
+        this.setBabyAge(compound.getIntOr("BabyAge", 0));
     }
 
     @Nullable

@@ -16,7 +16,6 @@ import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -54,6 +53,8 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -194,7 +195,7 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
         return super.hurt(source, amount);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("HawkSitting", this.isSitting());
         compound.putBoolean("Nether", this.isNether());
@@ -205,15 +206,15 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
         compound.putBoolean("BreedFlag", this.bredBuryFlag);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setOrderedToSit(compound.getBoolean("HawkSitting"));
-        this.setNether(compound.getBoolean("Nether"));
-        this.setDigging(compound.getBoolean("Digging"));
-        this.setFlying(compound.getBoolean("Flying"));
-        this.setCommand(compound.getInt("Command"));
-        this.spiderFeedings = compound.getInt("SpiderFeedings");
-        this.bredBuryFlag = compound.getBoolean("BreedFlag");
+        this.setOrderedToSit(compound.getBooleanOr("HawkSitting", false));
+        this.setNether(compound.getBooleanOr("Nether", false));
+        this.setDigging(compound.getBooleanOr("Digging", false));
+        this.setFlying(compound.getBooleanOr("Flying", false));
+        this.setCommand(compound.getIntOr("Command", 0));
+        this.spiderFeedings = compound.getIntOr("SpiderFeedings", 0);
+        this.bredBuryFlag = compound.getBooleanOr("BreedFlag", false);
     }
 
     public boolean isAlliedTo(Entity entityIn) {

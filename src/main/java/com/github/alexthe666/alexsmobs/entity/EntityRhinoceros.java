@@ -15,11 +15,9 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -55,6 +53,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -387,20 +387,19 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
         }
         return super.isAlliedTo(entityIn) || trusts(entityIn.getUUID());
     }
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         List<UUID> list = this.getTrustedUUIDs();
-        ListTag listtag = new ListTag();
+        ValueOutput.TypedOutputList<UUID> listtag = tag.list("Trusted", UUIDUtil.CODEC);
         Iterator var4 = list.iterator();
 
         while(var4.hasNext()) {
             UUID uuid = (UUID)var4.next();
             if (uuid != null) {
-                listtag.add(NbtUtils.createUUID(uuid));
+                listtag.add(uuid);
             }
         }
 
-        tag.put("Trusted", listtag);
         tag.putBoolean("Sleeping", this.isSleeping());
         tag.putString("PotionName", this.getAppliedPotionId());
         tag.putInt("PotionLevel", this.getPotionLevel());
@@ -408,18 +407,16 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
         tag.putInt("InflictedCount", this.getInflictedCount());
     }
 
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        ListTag listtag = tag.getList("Trusted", 11);
-
-        for(int i = 0; i < listtag.size(); ++i) {
-            this.addTrustedUUID(NbtUtils.loadUUID(listtag.get(i)));
+        for (UUID uuid : tag.listOrEmpty("Trusted", UUIDUtil.CODEC)) {
+            this.addTrustedUUID(uuid);
         }
 
-        this.setAppliedPotionId(tag.getString("PotionName"));
-        this.setPotionLevel(tag.getInt("PotionLevel"));
-        this.setPotionDuration(tag.getInt("PotionDuration"));
-        this.setInflictedCount(tag.getInt("InflictedCount"));
+        this.setAppliedPotionId(tag.getStringOr("PotionName", ""));
+        this.setPotionLevel(tag.getIntOr("PotionLevel", 0));
+        this.setPotionDuration(tag.getIntOr("PotionDuration", 0));
+        this.setInflictedCount(tag.getIntOr("InflictedCount", 0));
     }
 
 

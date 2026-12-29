@@ -10,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -40,6 +39,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -289,7 +290,7 @@ public class EntitySkreecher extends Monster {
         return this.level().getEntitiesOfClass(Warden.class, angerBox);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Clinging", this.isClinging());
         compound.putDouble("CeilDist", this.getDistanceToCeiling());
@@ -297,12 +298,12 @@ public class EntitySkreecher extends Monster {
         compound.putInt("ClingCooldown", this.clingCooldown);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setClinging(compound.getBoolean("Clinging"));
-        this.setDistanceToCeiling((float)compound.getDouble("CeilDist"));
-        this.hasAttemptedWardenSpawning = compound.getBoolean("SummonedWarden");
-        this.clingCooldown = compound.getInt("ClingCooldown");
+        this.setClinging(compound.getBooleanOr("Clinging", false));
+        this.setDistanceToCeiling((float)compound.getDoubleOr("CeilDist", 0.0D));
+        this.hasAttemptedWardenSpawning = compound.getBooleanOr("SummonedWarden", false);
+        this.clingCooldown = compound.getIntOr("ClingCooldown", 0);
     }
 
 

@@ -12,7 +12,6 @@ import com.google.common.base.Predicates;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -37,6 +36,8 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -160,7 +161,7 @@ public class EntityHummingbird extends Animal {
         return worldIn.getBlockState(pos).isAir() ? 10.0F : 0.0F;
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("Variant", this.getVariant());
         compound.putInt("CropsPollinated", this.getCropsPollinated());
@@ -174,15 +175,15 @@ public class EntityHummingbird extends Animal {
 
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(compound.getInt("Variant"));
-        this.setCropsPollinated(compound.getInt("CropsPollinated"));
-        this.pollinateCooldown = compound.getInt("PollinateCooldown");
-        if (compound.contains("HLPX")) {
-            int i = compound.getInt("HLPX");
-            int j = compound.getInt("HLPY");
-            int k = compound.getInt("HLPZ");
+        this.setVariant(compound.getIntOr("Variant", 0));
+        this.setCropsPollinated(compound.getIntOr("CropsPollinated", 0));
+        this.pollinateCooldown = compound.getIntOr("PollinateCooldown", 0);
+        if (compound.getInt("HLPX").isPresent()) {
+            int i = compound.getIntOr("HLPX", 0);
+            int j = compound.getIntOr("HLPY", 0);
+            int k = compound.getIntOr("HLPZ", 0);
             this.entityData.set(FEEDER_POS, Optional.of(new BlockPos(i, j, k)));
         } else {
             this.entityData.set(FEEDER_POS, Optional.empty());

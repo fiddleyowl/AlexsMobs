@@ -6,7 +6,6 @@ import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -39,6 +38,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -297,7 +298,7 @@ public class EntityAlligatorSnappingTurtle extends Animal implements ISemiAquati
 
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Waiting", this.isWaiting());
         compound.putInt("MossLevel", this.getMoss());
@@ -307,14 +308,14 @@ public class EntityAlligatorSnappingTurtle extends Animal implements ISemiAquati
         compound.putInt("WaitTime2", this.timeUntilWait);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setWaiting(compound.getBoolean("Waiting"));
-        this.setMoss(compound.getInt("MossLevel"));
-        this.setTurtleScale(compound.getFloat("TurtleScale"));
-        this.mossTime = compound.getInt("MossTime");
-        this.waitTime = compound.getInt("WaitTime");
-        this.timeUntilWait = compound.getInt("WaitTime2");
+        this.setWaiting(compound.getBooleanOr("Waiting", false));
+        this.setMoss(compound.getIntOr("MossLevel", 0));
+        this.setTurtleScale(compound.getFloatOr("TurtleScale", 0.0F));
+        this.mossTime = compound.getIntOr("MossTime", 0);
+        this.waitTime = compound.getIntOr("WaitTime", 0);
+        this.timeUntilWait = compound.getIntOr("WaitTime2", 0);
     }
 
     @Override

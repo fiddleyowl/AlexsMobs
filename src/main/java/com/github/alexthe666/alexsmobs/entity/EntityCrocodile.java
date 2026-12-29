@@ -15,7 +15,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -51,6 +50,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -149,7 +150,7 @@ public class EntityCrocodile extends TamableAnimal implements IAnimatedEntity, I
     }
 
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("CrocodileSitting", this.isSitting());
         compound.putBoolean("Desert", this.isDesert());
@@ -161,16 +162,16 @@ public class EntityCrocodile extends TamableAnimal implements IAnimatedEntity, I
         compound.putBoolean("HasEgg", this.hasEgg());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setOrderedToSit(compound.getBoolean("CrocodileSitting"));
-        this.setDesert(compound.getBoolean("Desert"));
-        this.forcedSit = compound.getBoolean("ForcedToSit");
-        this.baskingType = compound.getInt("BaskingStyle");
-        this.baskingTimer = compound.getInt("BaskingTimer");
-        this.swimTimer = compound.getInt("SwimTimer");
-        this.setHasEgg(compound.getBoolean("HasEgg"));
-        this.setStunTicks(compound.getInt("StunTimer"));
+        this.setOrderedToSit(compound.getBooleanOr("CrocodileSitting", false));
+        this.setDesert(compound.getBooleanOr("Desert", false));
+        this.forcedSit = compound.getBooleanOr("ForcedToSit", false);
+        this.baskingType = compound.getIntOr("BaskingStyle", 0);
+        this.baskingTimer = compound.getIntOr("BaskingTimer", 0);
+        this.swimTimer = compound.getIntOr("SwimTimer", 0);
+        this.setHasEgg(compound.getBooleanOr("HasEgg", false));
+        this.setStunTicks(compound.getIntOr("StunTimer", 0));
     }
 
     private void switchNavigator(boolean onLand) {

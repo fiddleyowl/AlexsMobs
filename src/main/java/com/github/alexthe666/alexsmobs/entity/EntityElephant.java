@@ -17,8 +17,6 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -62,6 +60,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -648,7 +648,7 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
         return baby;
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Tusked", this.isTusked());
         compound.putBoolean("ElephantSitting", this.isSitting());
@@ -661,17 +661,13 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
         compound.putInt("Carpet", this.entityData.get(CARPET_COLOR));
         compound.putInt("DespawnDelay", this.despawnDelay);
         if (elephantInventory != null) {
-            ListTag nbttaglist = new ListTag();
+            ValueOutput.TypedOutputList<ItemStackWithSlot> nbttaglist = compound.list("Items", ItemStackWithSlot.CODEC);
             for (int i = 0; i < this.elephantInventory.getContainerSize(); ++i) {
                 ItemStack itemstack = this.elephantInventory.getItem(i);
                 if (!itemstack.isEmpty()) {
-                    CompoundTag CompoundNBT = new CompoundTag();
-                    CompoundNBT.putByte("Slot", (byte) i);
-                    net.minecraft.nbt.Tag saved = (net.minecraft.nbt.Tag) itemstack.saveOptional(this.level().registryAccess());
-                    nbttaglist.add(saved);
+                    nbttaglist.add(new ItemStackWithSlot(i, itemstack));
                 }
             }
-            compound.put("Items", nbttaglist);
         }
     }
 
@@ -682,37 +678,25 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
         return super.canBeAffected(potioneffectIn);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setTame(compound.getBoolean("Tamed"), false);
-        this.setTusked(compound.getBoolean("Tusked"));
-        this.setStanding(compound.getBoolean("Standing"));
-        this.setOrderedToSit(compound.getBoolean("ElephantSitting"));
-        this.setChested(compound.getBoolean("Chested"));
-        this.setTrader(compound.getBoolean("Trader"));
-        this.forcedSit = compound.getBoolean("ForcedToSit");
-        this.chargeCooldown = compound.getInt("ChargeCooldown");
-        this.entityData.set(CARPET_COLOR, compound.getInt("Carpet"));
-        if (elephantInventory != null) {
-            ListTag nbttaglist = compound.getList("Items", 10);
-            this.initElephantInventory();
-            for (int i = 0; i < nbttaglist.size(); ++i) {
-                CompoundTag CompoundNBT = nbttaglist.getCompound(i);
-                int j = CompoundNBT.getByte("Slot") & 255;
-                this.elephantInventory.setItem(j, ItemStack.parseOptional(this.registryAccess(), CompoundNBT));
-            }
-        } else {
-            ListTag nbttaglist = compound.getList("Items", 10);
-            this.initElephantInventory();
-            for (int i = 0; i < nbttaglist.size(); ++i) {
-                CompoundTag CompoundNBT = nbttaglist.getCompound(i);
-                int j = CompoundNBT.getByte("Slot") & 255;
-                this.initElephantInventory();
-                this.elephantInventory.setItem(j, ItemStack.parseOptional(this.registryAccess(), CompoundNBT));
+        this.setTame(compound.getBooleanOr("Tamed", false), false);
+        this.setTusked(compound.getBooleanOr("Tusked", false));
+        this.setStanding(compound.getBooleanOr("Standing", false));
+        this.setOrderedToSit(compound.getBooleanOr("ElephantSitting", false));
+        this.setChested(compound.getBooleanOr("Chested", false));
+        this.setTrader(compound.getBooleanOr("Trader", false));
+        this.forcedSit = compound.getBooleanOr("ForcedToSit", false);
+        this.chargeCooldown = compound.getIntOr("ChargeCooldown", 0);
+        this.entityData.set(CARPET_COLOR, compound.getIntOr("Carpet", 0));
+        this.initElephantInventory();
+        for (ItemStackWithSlot item : compound.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
+            if (item.isValidInContainer(this.elephantInventory.getContainerSize())) {
+                this.elephantInventory.setItem(item.slot(), item.stack());
             }
         }
-        if (compound.contains("DespawnDelay", 99)) {
-            this.despawnDelay = compound.getInt("DespawnDelay");
+        if (compound.getInt("DespawnDelay").isPresent()) {
+            this.despawnDelay = compound.getIntOr("DespawnDelay", 0);
         }
 
     }

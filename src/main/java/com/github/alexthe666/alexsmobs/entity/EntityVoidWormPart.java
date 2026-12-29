@@ -5,7 +5,7 @@ import com.github.alexthe666.alexsmobs.client.particle.AMParticleRegistry;
 import com.github.alexthe666.alexsmobs.message.MessageHurtMultipart;
 import com.github.alexthe666.alexsmobs.misc.AMAdvancementTriggerRegistry;
 import com.google.common.collect.ImmutableList;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,6 +26,8 @@ import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -121,13 +123,13 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
         return source.is(DamageTypes.FALL) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(DamageTypes.IN_WALL)  || source.is(DamageTypes.LAVA) || source.is(DamageTypeTags.IS_FIRE) || super.isInvulnerableTo(source);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.getParentId() != null) {
-            compound.putUUID("ParentUUID", this.getParentId());
+            compound.store("ParentUUID", UUIDUtil.CODEC, this.getParentId());
         }
         if (this.getChildId() != null) {
-            compound.putUUID("ChildUUID", this.getChildId());
+            compound.store("ChildUUID", UUIDUtil.CODEC, this.getChildId());
         }
         compound.putBoolean("TailPart", isTail());
         compound.putInt("BodyIndex", getBodyIndex());
@@ -138,21 +140,17 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
         compound.putFloat("PartYOffset", offsetY);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.hasUUID("ParentUUID")) {
-            this.setParentId(compound.getUUID("ParentUUID"));
-        }
-        if (compound.hasUUID("ChildUUID")) {
-            this.setChildId(compound.getUUID("ChildUUID"));
-        }
-        this.setTail(compound.getBoolean("TailPart"));
-        this.setBodyIndex(compound.getInt("BodyIndex"));
-        this.setPortalTicks(compound.getInt("PortalTicks"));
-        this.angleYaw = compound.getFloat("PartAngle");
-        this.setWormScale(compound.getFloat("WormScale"));
-        this.radius = compound.getFloat("PartRadius");
-        this.offsetY = compound.getFloat("PartYOffset");
+        compound.read("ParentUUID", UUIDUtil.CODEC).ifPresent(this::setParentId);
+        compound.read("ChildUUID", UUIDUtil.CODEC).ifPresent(this::setChildId);
+        this.setTail(compound.getBooleanOr("TailPart", false));
+        this.setBodyIndex(compound.getIntOr("BodyIndex", 0));
+        this.setPortalTicks(compound.getIntOr("PortalTicks", 0));
+        this.angleYaw = compound.getFloatOr("PartAngle", 0.0F);
+        this.setWormScale(compound.getFloatOr("WormScale", 0.0F));
+        this.radius = compound.getFloatOr("PartRadius", 0.0F);
+        this.offsetY = compound.getFloatOr("PartYOffset", 0.0F);
     }
 
     @Override

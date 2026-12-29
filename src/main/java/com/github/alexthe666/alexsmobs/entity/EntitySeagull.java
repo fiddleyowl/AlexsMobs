@@ -12,11 +12,11 @@ import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.google.common.base.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -53,6 +53,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -112,14 +114,14 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
         return AMSoundRegistry.SEAGULL_HURT.get();
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Flying", this.isFlying());
         compound.putBoolean("Sitting", this.isSitting());
         compound.putInt("StealCooldown", this.stealCooldown);
         compound.putInt("TreasureSitTime", this.treasureSitTime);
         if(feederUUID != null){
-            compound.putUUID("FeederUUID", feederUUID);
+            compound.store("FeederUUID", UUIDUtil.CODEC, feederUUID);
         }
         if(this.getTreasurePos() != null){
             compound.putInt("TresX", this.getTreasurePos().getX());
@@ -128,17 +130,15 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFlying(compound.getBoolean("Flying"));
-        this.setSitting(compound.getBoolean("Sitting"));
-        this.stealCooldown = compound.getInt("StealCooldown");
-        this.treasureSitTime = compound.getInt("TreasureSitTime");
-        if(compound.hasUUID("FeederUUID")){
-            this.feederUUID = compound.getUUID("FeederUUID");
-        }
-        if(compound.contains("TresX") && compound.contains("TresY") && compound.contains("TresZ")){
-            this.setTreasurePos(new BlockPos(compound.getInt("TresX"), compound.getInt("TresY"), compound.getInt("TresZ")));
+        this.setFlying(compound.getBooleanOr("Flying", false));
+        this.setSitting(compound.getBooleanOr("Sitting", false));
+        this.stealCooldown = compound.getIntOr("StealCooldown", 0);
+        this.treasureSitTime = compound.getIntOr("TreasureSitTime", 0);
+        compound.read("FeederUUID", UUIDUtil.CODEC).ifPresent(uuid -> this.feederUUID = uuid);
+        if(compound.getInt("TresX").isPresent() && compound.getInt("TresY").isPresent() && compound.getInt("TresZ").isPresent()){
+            this.setTreasurePos(new BlockPos(compound.getIntOr("TresX", 0), compound.getIntOr("TresY", 0), compound.getIntOr("TresZ", 0)));
         }
     }
 

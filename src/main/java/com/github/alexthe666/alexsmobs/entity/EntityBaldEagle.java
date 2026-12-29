@@ -12,7 +12,6 @@ import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -51,6 +50,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -197,14 +198,14 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
         }
     }
 
-    public boolean save(CompoundTag compound) {
+    public boolean save(ValueOutput compound) {
         String s = this.getEncodeId();
         compound.putString("id", s);
         super.save(compound);
         return true;
     }
 
-    public boolean saveAsPassenger(CompoundTag compound) {
+    public boolean saveAsPassenger(ValueOutput compound) {
         if (!this.isTame()) {
             return super.saveAsPassenger(compound);
         } else {
@@ -215,7 +216,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
         }
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("BirdSitting", this.isSitting());
         compound.putBoolean("Launched", this.isLaunched());
@@ -224,13 +225,13 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
         compound.putInt("LaunchTime", this.launchTime);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setOrderedToSit(compound.getBoolean("BirdSitting"));
-        this.setLaunched(compound.getBoolean("Launched"));
-        this.setCap(compound.getBoolean("HasCap"));
-        this.setCommand(compound.getInt("EagleCommand"));
-        this.launchTime = compound.getInt("LaunchTime");
+        this.setOrderedToSit(compound.getBooleanOr("BirdSitting", false));
+        this.setLaunched(compound.getBooleanOr("Launched", false));
+        this.setCap(compound.getBooleanOr("HasCap", false));
+        this.setCommand(compound.getIntOr("EagleCommand", 0));
+        this.launchTime = compound.getIntOr("LaunchTime", 0);
     }
 
     public void travel(Vec3 vec3d) {

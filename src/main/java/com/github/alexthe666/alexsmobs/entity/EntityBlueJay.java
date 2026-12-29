@@ -9,7 +9,7 @@ import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.google.common.base.Predicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -46,6 +46,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -440,27 +442,23 @@ public class EntityBlueJay extends Animal implements ITargetsDroppedItems{
         this.entityData.set(FLYING, flying);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFlying(compound.getBoolean("Flying"));
-        this.blueTime = compound.getInt("BlueTime");
-        if (compound.hasUUID("FeederUUID")) {
-            this.setLastFeederUUID(compound.getUUID("FeederUUID"));
-        }
-        if (compound.hasUUID("RaccoonUUID")) {
-            this.setRaccoonUUID(compound.getUUID("RaccoonUUID"));
-        }
+        this.setFlying(compound.getBooleanOr("Flying", false));
+        this.blueTime = compound.getIntOr("BlueTime", 0);
+        compound.read("FeederUUID", UUIDUtil.CODEC).ifPresent(this::setLastFeederUUID);
+        compound.read("RaccoonUUID", UUIDUtil.CODEC).ifPresent(this::setRaccoonUUID);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Flying", this.isFlying());
         compound.putInt("BlueTime", this.blueTime);
         if (this.getLastFeederUUID() != null) {
-            compound.putUUID("FeederUUID", this.getLastFeederUUID());
+            compound.store("FeederUUID", UUIDUtil.CODEC, this.getLastFeederUUID());
         }
         if (this.getRaccoonUUID() != null) {
-            compound.putUUID("RaccoonUUID", this.getRaccoonUUID());
+            compound.store("RaccoonUUID", UUIDUtil.CODEC, this.getRaccoonUUID());
         }
     }
 

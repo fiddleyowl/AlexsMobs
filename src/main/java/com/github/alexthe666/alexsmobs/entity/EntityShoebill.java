@@ -10,7 +10,6 @@ import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -42,6 +41,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -221,7 +222,7 @@ public class EntityShoebill extends Animal implements IAnimatedEntity, ITargetsD
     }
 
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Flying", this.isFlying());
         compound.putInt("FishingTimer", this.fishingCooldown);
@@ -230,13 +231,13 @@ public class EntityShoebill extends Animal implements IAnimatedEntity, ITargetsD
         compound.putInt("RevengeCooldownTimer", this.revengeCooldown);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFlying(compound.getBoolean("Flying"));
-        this.fishingCooldown = compound.getInt("FishingTimer");
-        this.luckLevel = compound.getInt("FishingLuck");
-        this.lureLevel = compound.getInt("FishingLure");
-        this.revengeCooldown = compound.getInt("RevengeCooldownTimer");
+        this.setFlying(compound.getBooleanOr("Flying", false));
+        this.fishingCooldown = compound.getIntOr("FishingTimer", 0);
+        this.luckLevel = compound.getIntOr("FishingLuck", 0);
+        this.lureLevel = compound.getIntOr("FishingLure", 0);
+        this.revengeCooldown = compound.getIntOr("RevengeCooldownTimer", 0);
 
     }
 

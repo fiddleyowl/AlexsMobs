@@ -14,6 +14,7 @@ import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -52,6 +53,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -214,16 +217,14 @@ public class EntityVoidWorm extends Monster {
         return new DirectPathNavigator(this, level());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.hasUUID("ChildUUID")) {
-            this.setChildId(compound.getUUID("ChildUUID"));
-        }
-        this.setWormSpeed(compound.getFloat("WormSpeed"));
-        this.setSplitter(compound.getBoolean("Splitter"));
-        this.setPortalTicks(compound.getInt("PortalTicks"));
-        this.makeIdlePortalCooldown = compound.getInt("MakePortalTime");
-        this.makePortalCooldown = compound.getInt("MakePortalCooldown");
+        compound.read("ChildUUID", UUIDUtil.CODEC).ifPresent(this::setChildId);
+        this.setWormSpeed(compound.getFloatOr("WormSpeed", 0.0F));
+        this.setSplitter(compound.getBooleanOr("Splitter", false));
+        this.setPortalTicks(compound.getIntOr("PortalTicks", 0));
+        this.makeIdlePortalCooldown = compound.getIntOr("MakePortalTime", 0);
+        this.makePortalCooldown = compound.getIntOr("MakePortalCooldown", 0);
         if (this.hasCustomName()) {
             this.bossInfo.setName(this.getDisplayName());
         }
@@ -239,10 +240,10 @@ public class EntityVoidWorm extends Monster {
         return true;
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.getChildId() != null) {
-            compound.putUUID("ChildUUID", this.getChildId());
+            compound.store("ChildUUID", UUIDUtil.CODEC, this.getChildId());
         }
         compound.putInt("PortalTicks", getPortalTicks());
         compound.putInt("MakePortalTime", makeIdlePortalCooldown);

@@ -2,7 +2,6 @@ package com.github.alexthe666.alexsmobs.entity;
 
 import com.github.alexthe666.alexsmobs.client.particle.AMParticleRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -11,6 +10,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -148,7 +149,7 @@ public class EntityGust extends Entity {
         builder.define(Z_DIR, 0F);
     }
 
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         compound.putBoolean("VerticalTornado", getVertical());
         compound.putFloat("GustDirX", this.entityData.get(X_DIR));
         compound.putFloat("GustDirY", this.entityData.get(Y_DIR));
@@ -158,11 +159,11 @@ public class EntityGust extends Entity {
     /**
      * (abstract) Protected helper method to read subclass entity data from NBT.
      */
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        this.entityData.set(X_DIR, compound.getFloat("GustDirX"));
-        this.entityData.set(Y_DIR, compound.getFloat("GustDirX"));
-        this.entityData.set(Z_DIR, compound.getFloat("GustDirX"));
-        this.setVertical((compound.getBoolean("VerticalTornado")));
+    protected void readAdditionalSaveData(ValueInput compound) {
+        this.entityData.set(X_DIR, compound.getFloatOr("GustDirX", 0.0F));
+        this.entityData.set(Y_DIR, compound.getFloatOr("GustDirX", 0.0F));
+        this.entityData.set(Z_DIR, compound.getFloatOr("GustDirX", 0.0F));
+        this.setVertical((compound.getBooleanOr("VerticalTornado", false)));
     }
 
     public void setVertical(boolean vertical){

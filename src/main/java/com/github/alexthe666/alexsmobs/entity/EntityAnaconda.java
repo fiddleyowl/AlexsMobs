@@ -7,14 +7,16 @@ import com.github.alexthe666.alexsmobs.entity.util.Maths;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.alexsmobs.mixin.LivingEntityAccessor;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -41,6 +43,10 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -152,22 +158,20 @@ public class EntityAnaconda extends Animal implements ISemiAquatic {
         return super.mobInteract(player, hand);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.hasUUID("ChildUUID")) {
-            this.setChildId(compound.getUUID("ChildUUID"));
-        }
-        feedings = compound.getInt("Feedings");
-        this.setSheddingTime(compound.getInt("ShedTime"));
-        this.setYellow(compound.getBoolean("Yellow"));
-        shedCooldown = compound.getInt("ShedCooldown");
-        passiveFor = compound.getInt("PassiveFor");
+        compound.read("ChildUUID", UUIDUtil.CODEC).ifPresent(this::setChildId);
+        feedings = compound.getIntOr("Feedings", 0);
+        this.setSheddingTime(compound.getIntOr("ShedTime", 0));
+        this.setYellow(compound.getBooleanOr("Yellow", false));
+        shedCooldown = compound.getIntOr("ShedCooldown", 0);
+        passiveFor = compound.getIntOr("PassiveFor", 0);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.getChildId() != null) {
-            compound.putUUID("ChildUUID", this.getChildId());
+            compound.store("ChildUUID", UUIDUtil.CODEC, this.getChildId());
         }
         compound.putInt("Feedings", feedings);
         compound.putInt("ShedTime", getSheddingTime());
@@ -525,10 +529,10 @@ public class EntityAnaconda extends Animal implements ISemiAquatic {
     @Override
     public void awardKillScore(Entity entity, int score, DamageSource src) {
         if(entity instanceof LivingEntity living){
-            final CompoundTag emptyNbt = new CompoundTag();
-            living.addAdditionalSaveData(emptyNbt);
+            final TagValueOutput emptyNbt = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, living.registryAccess());
+            ((LivingEntityAccessor) living).alexsmobs$addAdditionalSaveData(emptyNbt);
             emptyNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.identifier().toString());
-            living.readAdditionalSaveData(emptyNbt);
+            ((LivingEntityAccessor) living).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, living.registryAccess(), emptyNbt.buildResult()));
 
             if (this.getChild() instanceof EntityAnacondaPart)
                 ((EntityAnacondaPart) this.getChild()).setSwell(5);

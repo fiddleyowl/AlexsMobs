@@ -9,7 +9,6 @@ import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -50,6 +49,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -184,7 +185,7 @@ public class EntityCachalotWhale extends Animal {
         return super.mobInteract(player, hand);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Albino", this.isAlbino());
         compound.putBoolean("Beached", this.isBeached());
@@ -193,15 +194,15 @@ public class EntityCachalotWhale extends Animal {
         compound.putInt("DespawnDelay", this.despawnDelay);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setAlbino(compound.getBoolean("Albino"));
-        this.setBeached(compound.getBoolean("Beached"));
-        this.setDespawnBeach(compound.getBoolean("BeachedDespawnFlag"));
-        if (compound.contains("DespawnDelay", 99)) {
-            this.despawnDelay = compound.getInt("DespawnDelay");
+        this.setAlbino(compound.getBooleanOr("Albino", false));
+        this.setBeached(compound.getBooleanOr("Beached", false));
+        this.setDespawnBeach(compound.getBooleanOr("BeachedDespawnFlag", false));
+        if (compound.getInt("DespawnDelay").isPresent()) {
+            this.despawnDelay = compound.getIntOr("DespawnDelay", 0);
         }
-        this.hasRewardedPlayer = compound.getBoolean("GivenReward");
+        this.hasRewardedPlayer = compound.getBooleanOr("GivenReward", false);
 
     }
 

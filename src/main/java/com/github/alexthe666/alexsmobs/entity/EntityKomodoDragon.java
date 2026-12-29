@@ -9,7 +9,6 @@ import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -44,6 +43,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -177,17 +178,17 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
         return AMSoundRegistry.KOMODO_DRAGON_HURT.get();
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("SpitTime")) {
-            this.timeUntilSpit = compound.getInt("SpitTime");
+        if (compound.getInt("SpitTime").isPresent()) {
+            this.timeUntilSpit = compound.getIntOr("SpitTime", 0);
         }
-        this.setCommand(compound.getInt("KomodoCommand"));
-        this.jostleCooldown = compound.getInt("JostlingCooldown");
-        this.setSaddled(compound.getBoolean("Saddle"));
+        this.setCommand(compound.getIntOr("KomodoCommand", 0));
+        this.jostleCooldown = compound.getIntOr("JostlingCooldown", 0);
+        this.setSaddled(compound.getBooleanOr("Saddle", false));
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("SpitTime", this.timeUntilSpit);
         compound.putInt("KomodoCommand", this.getCommand());
