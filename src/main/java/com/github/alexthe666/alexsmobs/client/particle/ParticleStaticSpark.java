@@ -1,16 +1,14 @@
 package com.github.alexthe666.alexsmobs.client.particle;
 
 import com.github.alexthe666.alexsmobs.client.render.AMRenderTypes;
+import com.github.alexthe666.citadel.client.render.CitadelParticle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -25,7 +23,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public class ParticleStaticSpark extends Particle {
+public class ParticleStaticSpark extends CitadelParticle {
     private static final Identifier[] TEXTURES = new Identifier[] {
             Identifier.withDefaultNamespace("textures/particle/generic_0.png"),
             Identifier.withDefaultNamespace("textures/particle/generic_1.png"),
@@ -69,8 +67,9 @@ public class ParticleStaticSpark extends Particle {
         }
     }
 
-    public void render(VertexConsumer vertexConsumer, Camera camera, float partialTick) {
-        Vec3 vec3 = camera.getPosition();
+    @Override
+    public void extract(Frame frame, Camera camera, float partialTick) {
+        Vec3 vec3 = camera.position();
         float f = (float) (Mth.lerp((double) partialTick, this.xo, this.x) - vec3.x());
         float f1 = (float) (Mth.lerp((double) partialTick, this.yo, this.y) - vec3.y());
         float f2 = (float) (Mth.lerp((double) partialTick, this.zo, this.z) - vec3.z());
@@ -82,11 +81,10 @@ public class ParticleStaticSpark extends Particle {
             float f3 = Mth.lerp(partialTick, this.oRoll, this.roll);
             quaternion.mul(Axis.ZP.rotation(f3));
         }
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers()
-                .bufferSource();
+
         // In 1.21, merged vertex consumers with different formats can cause issues
         // Use entityTranslucent directly without the static particle overlay
-        VertexConsumer portalStatic = multibuffersource$buffersource.getBuffer(RenderTypes.entityTranslucent(TEXTURES[textureIndex]));
+        VertexConsumer portalStatic = frame.getBuffer(RenderTypes.entityTranslucent(TEXTURES[textureIndex]));
         PoseStack posestack = new PoseStack();
         PoseStack.Pose posestack$pose = posestack.last();
         // Matrix4f matrix4f = posestack$pose.pose();
@@ -129,12 +127,6 @@ public class ParticleStaticSpark extends Particle {
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(j).setNormal(0.0F, -1.0F, 0.0F);
 
-        multibuffersource$buffersource.endBatch();
-    }
-
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
     }
 
     @OnlyIn(Dist.CLIENT)

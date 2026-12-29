@@ -3,24 +3,21 @@ package com.github.alexthe666.alexsmobs.client.particle;
 import com.github.alexthe666.alexsmobs.client.model.ModelGrizzlyBear;
 import com.github.alexthe666.alexsmobs.client.render.AMRenderTypes;
 import com.github.alexthe666.alexsmobs.client.render.RenderGrizzlyBear;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.github.alexthe666.citadel.client.render.CitadelParticle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-public class ParticleBearFreddy extends Particle {
+public class ParticleBearFreddy extends CitadelParticle {
     private final ModelGrizzlyBear model = new ModelGrizzlyBear();
 
     ParticleBearFreddy(ClientLevel lvl, double x, double y, double z) {
@@ -30,13 +27,8 @@ public class ParticleBearFreddy extends Particle {
         this.lifetime = 15;
     }
 
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
-    }
-
-    public void render(VertexConsumer vertexConsumer, Camera camera, float partialTick) {
-        float fogBefore = RenderSystem.getShaderFogEnd();
-        RenderSystem.setShaderFogEnd(40);
+    @Override
+    public void extract(Frame frame, Camera camera, float partialTick) {
         float f = ((float) this.age + partialTick) / (float) this.lifetime;
         float initalFlip = Math.min(f, 0.1F) / 0.1F;
         float laterFlip = Math.clamp(f - 0.1F, 0F, 0.1F) / 0.1F;
@@ -47,8 +39,8 @@ public class ParticleBearFreddy extends Particle {
         posestack.rotate(Axis.XP.rotationDegrees(10F - laterFlip * 35F));
         posestack.scale(-scale, -scale, scale);
         posestack.translate(0.0D, 0.5F, 2 + (1F - initalFlip));
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-        VertexConsumer vertexconsumer = multibuffersource$buffersource.getBuffer(AMRenderTypes.getFreddy(RenderGrizzlyBear.TEXTURE_FREDDY));
+
+        VertexConsumer vertexconsumer = frame.getBuffer(AMRenderTypes.getFreddy(RenderGrizzlyBear.TEXTURE_FREDDY));
         posestack.rotate(Axis.XP.rotationDegrees(initalFlip * 20F - 5F));
         float swing = laterFlip * (float) Math.sin((age + partialTick) * 0.3F) * 20;
         posestack.rotate(Axis.ZP.rotationDegrees((1F - initalFlip) * 45F + swing));
@@ -58,8 +50,6 @@ public class ParticleBearFreddy extends Particle {
         // renderToBuffer in 1.21 takes color as single int (ARGB), not 4 floats
         this.model.renderToBuffer(posestack, vertexconsumer, 240, OverlayTexture.NO_OVERLAY);
         this.model.young = baby;
-        multibuffersource$buffersource.endBatch();
-        RenderSystem.setShaderFogEnd(fogBefore);
     }
 
     @OnlyIn(Dist.CLIENT)
