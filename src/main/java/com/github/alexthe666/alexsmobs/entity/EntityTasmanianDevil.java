@@ -105,7 +105,7 @@ public class EntityTasmanianDevil extends Animal implements IAnimatedEntity, ITa
     }
 
     public void killed(ServerLevel world, LivingEntity entity) {
-        if(this.getRandom().nextBoolean() && (entity instanceof Animal || entity.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD))){
+        if(this.getRandom().nextBoolean() && (entity instanceof Animal || entity.is(net.minecraft.tags.EntityTypeTags.UNDEAD))){
             entity.spawnAtLocation(new ItemStack(Items.BONE));
         }
     }

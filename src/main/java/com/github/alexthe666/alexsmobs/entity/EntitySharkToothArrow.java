@@ -62,7 +62,7 @@ public class EntitySharkToothArrow extends Arrow {
             this.damageShield((Player) living, (float) this.getBaseDamage());
         }
         Entity entity1 = this.getOwner();
-        if(living.getType().is(net.minecraft.tags.EntityTypeTags.AQUATIC) || living instanceof Drowned || !living.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD) && living.canBreatheUnderwater()){
+        if(living.is(net.minecraft.tags.EntityTypeTags.AQUATIC) || living instanceof Drowned || !living.is(net.minecraft.tags.EntityTypeTags.UNDEAD) && living.canBreatheUnderwater()){
             DamageSource damagesource;
             if (entity1 == null) {
                 damagesource = damageSources().arrow(this, this);

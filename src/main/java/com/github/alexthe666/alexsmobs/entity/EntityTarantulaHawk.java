@@ -188,7 +188,7 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
 
     public boolean hurt(DamageSource source, float amount) {
         // getMobType() removed in 1.21 - use EntityType tags instead
-        if (source.getEntity() instanceof LivingEntity living && living.getType().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD) && living.hasEffect(AMEffectRegistry.DEBILITATING_STING)) {
+        if (source.getEntity() instanceof LivingEntity living && living.is(net.minecraft.tags.EntityTypeTags.ARTHROPOD) && living.hasEffect(AMEffectRegistry.DEBILITATING_STING)) {
             return false;
         }
         return super.hurt(source, amount);
@@ -734,7 +734,7 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
         @Override
         public void tick() {
             LivingEntity target = hawk.getTarget();
-            boolean paralized = target != null && target.getType().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD) && !target.noPhysics && target.hasEffect(AMEffectRegistry.DEBILITATING_STING);
+            boolean paralized = target != null && target.is(net.minecraft.tags.EntityTypeTags.ARTHROPOD) && !target.noPhysics && target.hasEffect(AMEffectRegistry.DEBILITATING_STING);
             boolean paralizedWithChild = paralized && target.getEffect(AMEffectRegistry.DEBILITATING_STING).getAmplifier() > 0;
             if (sandPos == null || !level().getBlockState(sandPos).is(BlockTags.SAND)) {
                 sandPos = hawk.genSandPos(target.blockPosition());
@@ -788,11 +788,11 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
                                     target.heal(5);
                                 }
                             }
-                            target.addEffect(new MobEffectInstance(AMEffectRegistry.DEBILITATING_STING, target.getType().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD) ? EntityTarantulaHawk.STING_DURATION : 600, hawk.bredBuryFlag ? 1 : 0));
-                            if (!hawk.level().isClientSide() && target.getType().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD)) {
+                            target.addEffect(new MobEffectInstance(AMEffectRegistry.DEBILITATING_STING, target.is(net.minecraft.tags.EntityTypeTags.ARTHROPOD) ? EntityTarantulaHawk.STING_DURATION : 600, hawk.bredBuryFlag ? 1 : 0));
+                            if (!hawk.level().isClientSide() && target.is(net.minecraft.tags.EntityTypeTags.ARTHROPOD)) {
                                 AlexsMobs.sendMSGToAll(new MessageTarantulaHawkSting(hawk.getId(), target.getId()));
                             }
-                            orbitCooldown = target.getType().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD) ? 200 + random.nextInt(200) : 10 + random.nextInt(20);
+                            orbitCooldown = target.is(net.minecraft.tags.EntityTypeTags.ARTHROPOD) ? 200 + random.nextInt(200) : 10 + random.nextInt(20);
                         }
                     }
                 }

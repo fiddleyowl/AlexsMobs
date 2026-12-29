@@ -220,7 +220,7 @@ public class ClientEvents {
         if (event.getEntity().hasEffect(AMEffectRegistry.CLINGING)
                 && event.getEntity().getEyeHeight() < event.getEntity().getBbHeight() * 0.45F
                 || event.getEntity().hasEffect(AMEffectRegistry.DEBILITATING_STING)
-                        && event.getEntity().getType().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD)
+                        && event.getEntity().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD)
                         && event.getEntity().getBbWidth() > event.getEntity().getBbHeight()) {
             event.getPoseStack().pushPose();
             event.getPoseStack().translate(0.0D, event.getEntity().getBbHeight() + 0.1F, 0.0D);
@@ -253,7 +253,7 @@ public class ClientEvents {
         if (event.getEntity().hasEffect(AMEffectRegistry.CLINGING)
                 && event.getEntity().getEyeHeight() < event.getEntity().getBbHeight() * 0.45F
                 || event.getEntity().hasEffect(AMEffectRegistry.DEBILITATING_STING)
-                        && event.getEntity().getType().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD)
+                        && event.getEntity().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD)
                         && event.getEntity().getBbWidth() > event.getEntity().getBbHeight()) {
             event.getPoseStack().popPose();
             event.getEntity().yBodyRotO = -event.getEntity().yBodyRotO;
