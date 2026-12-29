@@ -125,7 +125,7 @@ public class EntityKangaroo extends TamableAnimal implements ContainerListener, 
         // tickLeash() removed in 1.21 - Restored manually
         Entity lvt_1_1_ = this.getLeashHolder();
         if (lvt_1_1_ != null && lvt_1_1_.level() == this.level()) {
-            this.restrictTo(lvt_1_1_.blockPosition(), 5);
+            this.setHomeTo(lvt_1_1_.blockPosition(), 5);
             float lvt_2_1_ = this.distanceTo(lvt_1_1_);
             if (this.isSitting()) {
                 if (lvt_2_1_ > 10.0F) {

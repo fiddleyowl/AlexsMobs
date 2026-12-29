@@ -123,7 +123,7 @@ public class BlockTerrapinEgg extends BaseEntityBlock {
                         eggTE.addAttributesToOffspring(turtleentity, random);
                     }
                     turtleentity.setFromBucket(true);
-                    turtleentity.moveTo((double) pos.getX() + 0.3D + (double) j * 0.2D, pos.getY(), (double) pos.getZ() + 0.3D, 0.0F, 0.0F);
+                    turtleentity.snapTo((double) pos.getX() + 0.3D + (double) j * 0.2D, pos.getY(), (double) pos.getZ() + 0.3D, 0.0F, 0.0F);
                     worldIn.addFreshEntity(turtleentity);
                 }
             }

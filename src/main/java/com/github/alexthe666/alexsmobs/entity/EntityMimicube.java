@@ -345,7 +345,7 @@ public class EntityMimicube extends Monster implements RangedAttackMob {
     public void jumpFromGround() {
         Vec3 vector3d = this.getDeltaMovement();
         this.setDeltaMovement(vector3d.x, this.getJumpPower(), vector3d.z);
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     protected int getJumpDelay() {

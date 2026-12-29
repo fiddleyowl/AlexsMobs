@@ -538,7 +538,7 @@ public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal
                             if (!lootList.isEmpty()) {
                                 for (ItemStack stack : lootList) {
                                     ItemEntity e = pupfish.spawnAtLocation(stack.copy());
-                                    e.hasImpulse = true;
+                                    e.needsSync = true;
                                     e.setDeltaMovement(e.getDeltaMovement().multiply(0.2, 0.2, 0.2));
                                 }
                             }

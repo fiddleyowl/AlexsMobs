@@ -175,7 +175,7 @@ public class EntityAnacondaPart extends LivingEntity implements IHurtableMultipa
         this.setXRot(f2);
         this.setYRot(f);
         this.yHeadRot = f;
-        this.moveTo(avg.x, avg.y, avg.z, f, f2);
+        this.snapTo(avg.x, avg.y, avg.z, f, f2);
         headEntityId = headId;
         return avg;
     }

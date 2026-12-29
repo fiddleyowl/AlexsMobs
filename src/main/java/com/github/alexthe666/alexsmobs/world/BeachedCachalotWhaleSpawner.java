@@ -76,12 +76,12 @@ public class BeachedCachalotWhaleSpawner {
             if (blockpos2 != null && this.func_226559_a_(blockpos2) && blockpos2.distSqr(blockpos) > 225) {
                 BlockPos upPos = new BlockPos(blockpos2.getX(), blockpos2.getY() + 2, blockpos2.getZ());
                 EntityCachalotWhale whale = AMEntityRegistry.CACHALOT_WHALE.get().create(world);
-                whale.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
+                whale.snapTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
                 whale.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.SPAWNER, null);
                 whale.setBeached(true);
                 AMWorldData worldinfo = AMWorldData.get(world);
                 worldinfo.setBeachedCachalotID(whale.getUUID());
-                whale.restrictTo(upPos, 16);
+                whale.setHomeTo(upPos, 16);
                 whale.setDespawnBeach(true);
                 world.addFreshEntity(whale);
                 return true;

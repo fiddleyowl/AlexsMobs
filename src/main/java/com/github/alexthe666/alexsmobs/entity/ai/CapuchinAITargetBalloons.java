@@ -136,7 +136,7 @@ public class CapuchinAITargetBalloons extends Goal {
             return false;
         } else if (!targetPredicate.test(this.monkey, potentialTarget)) {
             return false;
-        } else if (!this.monkey.isWithinRestriction(potentialTarget.blockPosition())) {
+        } else if (!this.monkey.isWithinHome(potentialTarget.blockPosition())) {
             return false;
         } else {
             if (this.nearbyOnly) {

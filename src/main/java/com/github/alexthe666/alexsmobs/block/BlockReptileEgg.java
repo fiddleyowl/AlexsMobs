@@ -121,10 +121,10 @@ public class BlockReptileEgg extends Block {
                     Entity fromType = births.get().create(worldIn);
                     if(fromType instanceof Animal animal){
                         animal.setAge(-24000);
-                        animal.restrictTo(pos, 20);
+                        animal.setHomeTo(pos, 20);
                     }
                     Holder<Biome> biome = worldIn.getBiome(pos);
-                    fromType.moveTo((double) pos.getX() + 0.3D + (double) j * 0.2D, pos.getY(), (double) pos.getZ() + 0.3D, 0.0F, 0.0F);
+                    fromType.snapTo((double) pos.getX() + 0.3D + (double) j * 0.2D, pos.getY(), (double) pos.getZ() + 0.3D, 0.0F, 0.0F);
                     if (!worldIn.isClientSide()) {
                         Player closest = worldIn.getNearestPlayer(pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, 20, EntitySelector.NO_SPECTATORS);
                         if (closest != null) {

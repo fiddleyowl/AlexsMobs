@@ -28,7 +28,7 @@ public class BlockTriopsEggs extends FrogspawnBlock {
                     double d0 = (double) blockPos.getX();
                     double d1 = (double) blockPos.getZ();
                     int k = randomSource.nextInt(1, 361);
-                    tadpole.moveTo(d0, (double) blockPos.getY() - 0.5D, d1, (float) k, 0.0F);
+                    tadpole.snapTo(d0, (double) blockPos.getY() - 0.5D, d1, (float) k, 0.0F);
                     tadpole.setPersistenceRequired();
                     tadpole.setBabyAge(-12000);
                     serverLevel.addFreshEntity(tadpole);

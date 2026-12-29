@@ -386,7 +386,7 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
             }
             if (this.distanceTo(target) < 2.1D && charging) {
                 target.knockback(1F, target.getX() - this.getX(), target.getZ() - this.getZ());
-                target.hasImpulse = true;
+                target.needsSync = true;
                 target.setDeltaMovement(target.getDeltaMovement().add(0, 0.7F, 0));
                 target.hurt(this.damageSources().mobAttack(this), 2.4F * (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
                 launch(target, true);

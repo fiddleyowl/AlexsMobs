@@ -306,7 +306,7 @@ public class EntitySugarGlider extends TamableAnimal implements IFollower {
                         for (ItemStack stack : lootList) {
                             ItemEntity e = this.spawnAtLocation(stack.copy());
                             if(e != null){
-                                e.hasImpulse = true;
+                                e.needsSync = true;
                                 e.setDeltaMovement(e.getDeltaMovement().multiply(0.2, 0.2, 0.2));
                             }
                         }
