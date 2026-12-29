@@ -8,6 +8,7 @@ import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
+import com.github.alexthe666.citadel.server.entity.IMultipartEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -60,7 +61,7 @@ import javax.annotation.Nullable;
 import java.util.EnumSet;
 import java.util.List;
 
-public class EntityGiantSquid extends WaterAnimal {
+public class EntityGiantSquid extends WaterAnimal implements IMultipartEntity {
 
     private static final EntityDataAccessor<Float> SQUID_PITCH = SynchedEntityData.defineId(EntityGiantSquid.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DEPRESSURIZATION = SynchedEntityData.defineId(EntityGiantSquid.class, EntityDataSerializers.FLOAT);
@@ -501,7 +502,7 @@ public class EntityGiantSquid extends WaterAnimal {
         this.walkAnimation.update(f2, 0.4F);
     }
 
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return this.isAlive();
     }
 
@@ -555,7 +556,7 @@ public class EntityGiantSquid extends WaterAnimal {
     }
 
     public boolean attackEntityPartFrom(EntityGiantSquidPart part, DamageSource source, float amount) {
-        return this.hurt(source, amount);
+        return this.hurtOrSimulate(source, amount);
     }
 
     public boolean isInvulnerableTo(DamageSource source) {

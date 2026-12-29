@@ -1,11 +1,10 @@
 package com.github.alexthe666.alexsmobs.entity;
 
-import com.github.alexthe666.alexsmobs.AlexsMobs;
-import com.github.alexthe666.alexsmobs.message.MessageHurtMultipart;
-import com.github.alexthe666.alexsmobs.message.MessageInteractMultipart;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerEntity;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -48,7 +47,6 @@ public class EntityGiantSquidPart extends PartEntity<EntityGiantSquid> implement
         return false;
     }
 
-    @Override
     public Vec3 getLeashOffset() {
         return new Vec3(0.0D, (double)this.getEyeHeight() * 0.15F, (double)(this.getBbWidth() * 0.1F));
     }
@@ -57,14 +55,11 @@ public class EntityGiantSquidPart extends PartEntity<EntityGiantSquid> implement
 
     }
 
-    public InteractionResult interact(Player player, InteractionHand hand) {
-        if(this.level().isClientSide() && this.getParent() != null){
-            AlexsMobs.sendMSGToServer(new MessageInteractMultipart(this.getParent().getId(), hand == InteractionHand.OFF_HAND));
-        }
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         return this.getParent() == null ? InteractionResult.PASS : this.getParent().mobInteract(player, hand);
     }
 
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return !collisionOnly;
     }
 
@@ -84,18 +79,15 @@ public class EntityGiantSquidPart extends PartEntity<EntityGiantSquid> implement
         return parent != null ? parent.getPickResult() : ItemStack.EMPTY;
     }
 
-    public boolean hurt(DamageSource source, float amount) {
-        if(this.level().isClientSide() && this.getParent() != null && !this.getParent().isInvulnerableTo(source) && !collisionOnly){
-            AlexsMobs.sendMSGToServer(new MessageHurtMultipart(this.getId(), this.getParent().getId(), amount, source.getMsgId()));
-        }
-        return !collisionOnly && !this.isInvulnerableTo(source) && this.getParent().attackEntityPartFrom(this, source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return !collisionOnly && !this.isInvulnerableToBase(source) && this.getParent().attackEntityPartFrom(this, source, amount);
     }
 
-    public boolean is(Entity entityIn) {
-        return this == entityIn || this.getParent() == entityIn;
+    public Entity getGraphRoot() {
+        return this.getParent().getGraphRoot();
     }
 
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
         throw new UnsupportedOperationException();
     }
 

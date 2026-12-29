@@ -1,13 +1,10 @@
 package com.github.alexthe666.alexsmobs.entity;
 
-import com.github.alexthe666.alexsmobs.AlexsMobs;
-import com.github.alexthe666.alexsmobs.message.MessageHurtMultipart;
-import com.github.alexthe666.alexsmobs.message.MessageInteractMultipart;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerEntity;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -18,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 
 import javax.annotation.Nullable;
@@ -48,10 +46,7 @@ public class EntityCachalotPart extends PartEntity<EntityCachalotWhale> {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
-        if(this.level().isClientSide() && this.getParent() != null){
-            AlexsMobs.sendMSGToServer(new MessageInteractMultipart(this.getParent().getId(), hand == InteractionHand.OFF_HAND));
-        }
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         return this.getParent() == null ? InteractionResult.PASS : this.getParent().mobInteract(player, hand);
     }
 
@@ -70,21 +65,15 @@ public class EntityCachalotPart extends PartEntity<EntityCachalotWhale> {
         return parent != null ? parent.getPickResult() : ItemStack.EMPTY;
     }
 
-    public boolean hurt(DamageSource source, float amount) {
-        if(this.level().isClientSide() && this.getParent() != null && !this.getParent().isInvulnerableTo(source)){
-            Identifier key = this.level().registryAccess().registry(Registries.DAMAGE_TYPE).get().getKey(source.type());
-            if(key != null){
-                AlexsMobs.sendMSGToServer(new MessageHurtMultipart(this.getId(), this.getParent().getId(), amount, key.toString()));
-            }
-        }
-        return !this.isInvulnerableTo(source) && this.getParent().attackEntityPartFrom(this, source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return !this.isInvulnerableToBase(source) && this.getParent().attackEntityPartFrom(this, source, amount);
     }
 
-    public boolean is(Entity entityIn) {
-        return this == entityIn || this.getParent() == entityIn;
+    public Entity getGraphRoot() {
+        return this.getParent().getGraphRoot();
     }
 
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
         throw new UnsupportedOperationException();
     }
 

@@ -129,8 +129,7 @@ public class AlexsMobs {
         registrar.playToServer(MessageSwingArm.TYPE, MessageSwingArm.CODEC, MessageSwingArm::handle);
         registrar.playToServer(MessageUpdateEagleControls.TYPE, MessageUpdateEagleControls.CODEC, MessageUpdateEagleControls::handle);
         // Bidirectional - sent from client (when player attacks multipart) and from server (sendMSGToAll for sync)
-        registrar.playBidirectional(MessageHurtMultipart.TYPE, MessageHurtMultipart.CODEC, MessageHurtMultipart::handle, MessageHurtMultipart::handle);
-        registrar.playBidirectional(MessageInteractMultipart.TYPE, MessageInteractMultipart.CODEC, MessageInteractMultipart::handle, MessageInteractMultipart::handle);
+        registrar.playToClient(MessageHurtMultipart.TYPE, MessageHurtMultipart.CODEC, MessageHurtMultipart::handle);
         registrar.playToServer(MessageTransmuteFromMenu.TYPE, MessageTransmuteFromMenu.CODEC, MessageTransmuteFromMenu::handle);
         
         // Server to Client messages
