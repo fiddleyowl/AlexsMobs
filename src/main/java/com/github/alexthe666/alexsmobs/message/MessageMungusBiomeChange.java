@@ -5,25 +5,18 @@ import com.github.alexthe666.alexsmobs.config.AMConfig;
 import com.github.alexthe666.alexsmobs.entity.EntityMungus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.chunk.PalettedContainer;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-import java.lang.reflect.Field;
 
 public class MessageMungusBiomeChange implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<MessageMungusBiomeChange> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(AlexsMobs.MODID, "mungus_biome_change"));
@@ -62,35 +55,16 @@ public class MessageMungusBiomeChange implements CustomPacketPayload {
             Player player = context.player();
             if (player != null && player.level() != null) {
                 Entity entity = player.level().getEntity(message.mungusID);
-                Registry<Biome> registry = player.level().registryAccess().registryOrThrow(Registries.BIOME);
-                Biome biome = registry.get(Identifier.parse(message.biomeOption));
-                ResourceKey<Biome> resourceKey = registry.getResourceKey(biome).orElse(null);
-                Holder<Biome> holder = resourceKey != null ? registry.getHolder(resourceKey).orElse(null) : null;
+                Registry<Biome> registry = player.level().registryAccess().lookupOrThrow(Registries.BIOME);
+                Holder<Biome> holder = registry.get(Identifier.parse(message.biomeOption)).orElse(null);
                 if (AMConfig.mungusBiomeTransformationType == 2) {
-                    if (entity instanceof EntityMungus && entity.distanceToSqr(message.posX, entity.getY(), message.posZ) < 1000 && biome != null && holder != null) {
+                    if (entity instanceof EntityMungus && entity.distanceToSqr(message.posX, entity.getY(), message.posZ) < 1000 && holder != null) {
                         LevelChunk chunk = player.level().getChunkAt(new BlockPos(message.posX, 0, message.posZ));
-                        int i = QuartPos.fromBlock(chunk.getMinY());
-                        int k = i + QuartPos.fromBlock(chunk.getHeight()) - 1;
-                        int l = Mth.clamp(QuartPos.fromBlock((int)entity.getY()), i, k);
-                        int j = chunk.getSectionIndex(QuartPos.toBlock(l));
+                        int y = Math.clamp((int) entity.getY(), chunk.getMinY(), chunk.getMaxY());
+                        int j = chunk.getSectionIndex(y);
                         LevelChunkSection section = chunk.getSection(j);
                         if (section != null) {
-                            PalettedContainer<Holder<Biome>> container = section.getBiomes().recreate();
-                            for (int biomeX = 0; biomeX < 4; ++biomeX) {
-                                for (int biomeY = 0; biomeY < 4; ++biomeY) {
-                                    for (int biomeZ = 0; biomeZ < 4; ++biomeZ) {
-                                        container.getAndSetUnchecked(biomeX, biomeY, biomeZ, holder);
-                                    }
-                                }
-                            }
-                            try {
-                                Field biomesField = ObfuscationReflectionHelper.findField(LevelChunkSection.class, "biomes");
-                                biomesField.setAccessible(true);
-                                biomesField.set(section, container);
-                            } catch (Exception e) {
-                                // Fallback: log error
-                                e.printStackTrace();
-                            }
+                            section.fillBiome((blockX, blockY, blockZ) -> holder, chunk.getPos().getMinBlockX(), chunk.getSectionYFromSectionIndex(j) << 4, chunk.getPos().getMinBlockZ());
                         }
                         AlexsMobs.PROXY.updateBiomeVisuals(message.posX, message.posZ);
                     }

@@ -61,18 +61,15 @@ public class MessageHurtMultipart implements CustomPacketPayload {
             if (player != null && player.level() != null) {
                 Entity part = player.level().getEntity(message.part);
                 Entity parent = player.level().getEntity(message.parent);
-                Registry<DamageType> registry = player.level().registryAccess().registry(Registries.DAMAGE_TYPE).get();
-                DamageType dmg = registry.get(Identifier.parse(message.damageType));
-                if (dmg != null) {
-                    Holder<DamageType> holder = registry.getHolder(registry.getId(dmg)).orElse(null);
-                    if (holder != null) {
-                        DamageSource source = new DamageSource(registry.getHolder(registry.getId(dmg)).get());
-                        if (part instanceof IHurtableMultipart && parent instanceof LivingEntity) {
-                            ((IHurtableMultipart) part).onAttackedFromServer((LivingEntity) parent, message.damage, source);
-                        }
-                        if (part == null && parent != null && parent.isMultipartEntity()) {
-                            parent.hurt(source, message.damage);
-                        }
+                Registry<DamageType> registry = player.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE);
+                Holder<DamageType> holder = registry.get(Identifier.parse(message.damageType)).orElse(null);
+                if (holder != null) {
+                    DamageSource source = new DamageSource(holder);
+                    if (part instanceof IHurtableMultipart && parent instanceof LivingEntity) {
+                        ((IHurtableMultipart) part).onAttackedFromServer((LivingEntity) parent, message.damage, source);
+                    }
+                    if (part == null && parent != null && parent.isMultipartEntity()) {
+                        parent.hurt(source, message.damage);
                     }
                 }
             }

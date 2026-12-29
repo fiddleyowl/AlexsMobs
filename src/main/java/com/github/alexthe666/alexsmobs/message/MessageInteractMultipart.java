@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class MessageInteractMultipart implements CustomPacketPayload {
@@ -42,8 +43,8 @@ public class MessageInteractMultipart implements CustomPacketPayload {
             Player player = context.player();
             if (player != null && player.level() != null) {
                 Entity parent = player.level().getEntity(message.parent);
-                if (player.distanceTo(parent) < 20 && parent instanceof Mob) {
-                    player.interactOn(parent, message.offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+                if (parent instanceof Mob && player.distanceTo(parent) < 20) {
+                    player.interactOn(parent, message.offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, Vec3.ZERO);
                 }
             }
         });
