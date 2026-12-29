@@ -92,7 +92,7 @@ public class AlexsMobs {
         AMMobSpawnStructureModifier.STRUCTURE_MODIFIER_SERIALIZERS.register(modEventBus);
         
         // Register config
-        modContainer.registerConfig(ModConfig.Type.COMMON, ConfigHolder.COMMON_SPEC, "alexsmobs.toml");
+        modContainer.registerConfig(ModConfig.Type.LOCAL, ConfigHolder.COMMON_SPEC, "alexsmobs.toml");
         
         PROXY.init();
         // ServerEvents is already registered via @EventBusSubscriber annotation
@@ -185,7 +185,7 @@ public class AlexsMobs {
 
     // Safe dist proxy helper - uses Supplier to avoid loading client classes on dedicated server
     private static <T> T unsafeRunForDist(Supplier<Supplier<T>> clientTarget, Supplier<Supplier<T>> serverTarget) {
-        return switch (FMLEnvironment.dist) {
+        return switch (FMLEnvironment.getDist()) {
             case CLIENT -> clientTarget.get().get();
             case DEDICATED_SERVER -> serverTarget.get().get();
         };

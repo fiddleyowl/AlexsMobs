@@ -26,7 +26,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Predicate;
 
-@EventBusSubscriber(modid = AlexsMobs.MODID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = AlexsMobs.MODID)
 public class AMEntityRegistry {
 
     public static final DeferredRegister<EntityType<?>> DEF_REG = DeferredRegister.create(Registries.ENTITY_TYPE, AlexsMobs.MODID);
