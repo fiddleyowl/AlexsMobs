@@ -3,16 +3,18 @@ package com.github.alexthe666.alexsmobs.client.render.tile;
 import com.github.alexthe666.alexsmobs.block.BlockEndPirateFlag;
 import com.github.alexthe666.alexsmobs.client.model.ModelEndPirateFlag;
 import com.github.alexthe666.alexsmobs.tileentity.TileEntityEndPirateFlag;
+import com.github.alexthe666.citadel.client.render.CitadelBlockEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 
-public class RenderEndPirateFlag<T extends TileEntityEndPirateFlag> implements BlockEntityRenderer<T> {
+public class RenderEndPirateFlag<T extends TileEntityEndPirateFlag> implements CitadelBlockEntityRenderer<T> {
 
     private static final Identifier TEXTURE = Identifier
             .parse("alexsmobs:textures/entity/end_pirate/flag.png");
@@ -22,7 +24,7 @@ public class RenderEndPirateFlag<T extends TileEntityEndPirateFlag> implements B
     }
 
     @Override
-    public void render(T tileEntityIn, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+    public void render(T tileEntityIn, float partialTicks, PoseStack matrixStackIn, SubmitNodeCollector bufferIn,
             int combinedLightIn, int combinedOverlayIn) {
         matrixStackIn.pushPose();
         Direction dir = tileEntityIn.getBlockState().getValue(BlockEndPirateFlag.FACING);
@@ -37,9 +39,14 @@ public class RenderEndPirateFlag<T extends TileEntityEndPirateFlag> implements B
         matrixStackIn.rotate(Axis.YN.rotationDegrees(dir.getAxis() == Direction.Axis.Y ? -90.0F : 90.0F));
         matrixStackIn.pushPose();
         FLAG_MODEL.renderFlag(tileEntityIn, partialTicks);
-        FLAG_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE)),
+        FLAG_MODEL.renderToBuffer(matrixStackIn, GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE)),
                 combinedLightIn, combinedOverlayIn, -1);
         matrixStackIn.popPose();
         matrixStackIn.popPose();
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(T blockEntity) {
+        return blockEntity.getRenderBoundingBox();
     }
 }

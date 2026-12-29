@@ -3,15 +3,17 @@ package com.github.alexthe666.alexsmobs.client.render.tile;
 import com.github.alexthe666.alexsmobs.block.BlockEndPirateAnchor;
 import com.github.alexthe666.alexsmobs.client.model.ModelEndPirateAnchor;
 import com.github.alexthe666.alexsmobs.tileentity.TileEntityEndPirateAnchor;
+import com.github.alexthe666.citadel.client.render.CitadelBlockEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 
-public class RenderEndPirateAnchor<T extends TileEntityEndPirateAnchor> implements BlockEntityRenderer<T> {
+public class RenderEndPirateAnchor<T extends TileEntityEndPirateAnchor> implements CitadelBlockEntityRenderer<T> {
 
     protected static final Identifier TEXTURE_ANCHOR = Identifier
             .parse("alexsmobs:textures/entity/end_pirate/anchor.png");
@@ -23,7 +25,7 @@ public class RenderEndPirateAnchor<T extends TileEntityEndPirateAnchor> implemen
     }
 
     @Override
-    public void render(T tileEntityIn, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+    public void render(T tileEntityIn, float partialTicks, PoseStack matrixStackIn, SubmitNodeCollector bufferIn,
             int combinedLightIn, int combinedOverlayIn) {
         matrixStackIn.pushPose();
         boolean east = tileEntityIn.getBlockState().getValue(BlockEndPirateAnchor.EASTORWEST);
@@ -37,20 +39,25 @@ public class RenderEndPirateAnchor<T extends TileEntityEndPirateAnchor> implemen
             matrixStackIn.rotate(Axis.YP.rotationDegrees(90.0F));
         }
         ANCHOR_MODEL.renderAnchor(tileEntityIn, partialTicks, east);
-        ANCHOR_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.entityCutoutCull(TEXTURE_ANCHOR)),
+        ANCHOR_MODEL.renderToBuffer(matrixStackIn, GeometryBuffer.submit(bufferIn, RenderTypes.entityCutoutCull(TEXTURE_ANCHOR)),
                 combinedLightIn, combinedOverlayIn, -1);
-        ANCHOR_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.eyes(TEXTURE_ANCHOR_GLOW)),
+        ANCHOR_MODEL.renderToBuffer(matrixStackIn, GeometryBuffer.submit(bufferIn, RenderTypes.eyes(TEXTURE_ANCHOR_GLOW)),
                 combinedLightIn, combinedOverlayIn, -1);
 
         matrixStackIn.popPose();
         matrixStackIn.popPose();
     }
 
-    public boolean shouldRenderOffScreen(T p_112306_) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 
     public int getViewDistance() {
         return 256;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(T blockEntity) {
+        return blockEntity.getRenderBoundingBox();
     }
 }

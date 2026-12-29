@@ -2,22 +2,22 @@ package com.github.alexthe666.alexsmobs.client.render.tile;
 
 import com.github.alexthe666.alexsmobs.entity.util.Maths;
 import com.github.alexthe666.alexsmobs.tileentity.TileEntityCapsid;
+import com.github.alexthe666.citadel.client.render.CitadelBlockEntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import org.joml.Quaternionf;
 
 import java.util.Random;
 
-public class RenderCapsid<T extends TileEntityCapsid> implements BlockEntityRenderer<T> {
+public class RenderCapsid<T extends TileEntityCapsid> implements CitadelBlockEntityRenderer<T> {
 
     private final Random random = new Random();
     public RenderCapsid(BlockEntityRendererProvider.Context rendererDispatcherIn) {
@@ -39,7 +39,7 @@ public class RenderCapsid<T extends TileEntityCapsid> implements BlockEntityRend
     }
 
     @Override
-    public void render(T entity, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+    public void render(T entity, float partialTicks, PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int combinedLightIn, int combinedOverlayIn) {
         ItemStack stack = entity.getItem(0);
         if (!stack.isEmpty()) {
             int i =  Item.getId(stack.getItem()) + stack.getDamageValue();
@@ -57,8 +57,9 @@ public class RenderCapsid<T extends TileEntityCapsid> implements BlockEntityRend
                 matrixStackIn.translate((entity.getLevel().getRandom().nextFloat() - 0.5F)* vibrate, (entity.getLevel().getRandom().nextFloat() - 0.5F) * vibrate, (entity.getLevel().getRandom().nextFloat() - 0.5F)* vibrate);
             }
             matrixStackIn.scale(1.3F, 1.3F, 1.3F);
-            BakedModel ibakedmodel = Minecraft.getInstance().getItemRenderer().getModel(stack, entity.getLevel(), (LivingEntity)null, 0);
-            boolean flag = ibakedmodel.isGui3d();
+            ItemStackRenderState item = new ItemStackRenderState();
+            Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, stack, ItemDisplayContext.GROUND, entity.getLevel(), null, 0);
+            boolean flag = item.getModelBoundingBox().getZsize() > 0.0625F;
             if (!flag) {
                 float f7 = -0.0F * (float)(j - 1) * 0.5F;
                 float f8 = -0.0F * (float)(j - 1) * 0.5F;
@@ -81,7 +82,7 @@ public class RenderCapsid<T extends TileEntityCapsid> implements BlockEntityRend
                     }
                 }
 
-                Minecraft.getInstance().getItemRenderer().render(stack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, combinedLightIn, OverlayTexture.NO_OVERLAY, ibakedmodel);
+                item.submit(matrixStackIn, bufferIn, combinedLightIn, OverlayTexture.NO_OVERLAY, 0);
                 matrixStackIn.popPose();
                 if (!flag) {
                     matrixStackIn.translate(0.0, 0.0, 0.09375F);
@@ -93,5 +94,10 @@ public class RenderCapsid<T extends TileEntityCapsid> implements BlockEntityRend
             matrixStackIn.popPose();
         }
 
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(T blockEntity) {
+        return blockEntity.getRenderBoundingBox();
     }
 }

@@ -5,11 +5,12 @@ import com.github.alexthe666.alexsmobs.client.model.ModelTransmutationTable;
 import com.github.alexthe666.alexsmobs.client.render.AMColorUtil;
 import com.github.alexthe666.alexsmobs.client.render.AMRenderTypes;
 import com.github.alexthe666.alexsmobs.tileentity.TileEntityTransmutationTable;
+import com.github.alexthe666.citadel.client.render.CitadelBlockEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -18,7 +19,7 @@ import net.minecraft.resources.Identifier;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-public class RenderTransmutationTable<T extends TileEntityTransmutationTable> implements BlockEntityRenderer<T> {
+public class RenderTransmutationTable<T extends TileEntityTransmutationTable> implements CitadelBlockEntityRenderer<T> {
 
         private static final Identifier TEXTURE = Identifier
                         .parse("alexsmobs:textures/entity/farseer/transmutation_table.png");
@@ -33,7 +34,7 @@ public class RenderTransmutationTable<T extends TileEntityTransmutationTable> im
         }
 
         @Override
-        public void render(T tileEntityIn, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+        public void render(T tileEntityIn, float partialTicks, PoseStack matrixStackIn, SubmitNodeCollector bufferIn,
                         int combinedLightIn, int combinedOverlayIn) {
                 matrixStackIn.pushPose();
                 Direction dir = tileEntityIn.getBlockState().getValue(BlockTransmutationTable.FACING);
@@ -49,16 +50,16 @@ public class RenderTransmutationTable<T extends TileEntityTransmutationTable> im
                 matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F));
                 matrixStackIn.pushPose();
                 MODEL.animate(tileEntityIn, partialTicks);
-                MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.entityTranslucent(TEXTURE)),
+                MODEL.renderToBuffer(matrixStackIn, GeometryBuffer.submit(bufferIn, RenderTypes.entityTranslucent(TEXTURE)),
                                 combinedLightIn,
                                 combinedOverlayIn, -1);
-                MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(AMRenderTypes.getEyesAlphaEnabled(GLOW_TEXTURE)),
+                MODEL.renderToBuffer(matrixStackIn, GeometryBuffer.submit(bufferIn, AMRenderTypes.getEyesAlphaEnabled(GLOW_TEXTURE)),
                                 240,
                                 combinedOverlayIn, AMColorUtil.packColor(1.0F, 1.0F, 1.0F,
                                                 0.5F + (float) Math.sin(ageInTicks * 0.05F) * 0.25F));
                 // In 1.21, merged vertex consumers with different formats can cause issues
                 // Render using just the overlay texture without the static effect
-                VertexConsumer staticyOverlay = bufferIn.getBuffer(RenderTypes.entityCutout(OVERLAY));
+                VertexConsumer staticyOverlay = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(OVERLAY));
                 OVERLAY_MODEL.animate(tileEntityIn, partialTicks);
                 OVERLAY_MODEL.renderToBuffer(matrixStackIn, staticyOverlay, combinedLightIn, OverlayTexture.NO_OVERLAY,
                                 -1);

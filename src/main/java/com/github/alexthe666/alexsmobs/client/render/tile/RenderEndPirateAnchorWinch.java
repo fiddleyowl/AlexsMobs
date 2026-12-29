@@ -4,15 +4,17 @@ import com.github.alexthe666.alexsmobs.block.BlockEndPirateAnchorWinch;
 import com.github.alexthe666.alexsmobs.client.model.ModelEndPirateAnchorChain;
 import com.github.alexthe666.alexsmobs.client.model.ModelEndPirateAnchorWinch;
 import com.github.alexthe666.alexsmobs.tileentity.TileEntityEndPirateAnchorWinch;
+import com.github.alexthe666.citadel.client.render.CitadelBlockEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 
-public class RenderEndPirateAnchorWinch<T extends TileEntityEndPirateAnchorWinch> implements BlockEntityRenderer<T> {
+public class RenderEndPirateAnchorWinch<T extends TileEntityEndPirateAnchorWinch> implements CitadelBlockEntityRenderer<T> {
 
     private static final Identifier TEXTURE = Identifier
             .parse("alexsmobs:textures/entity/end_pirate/anchor_winch.png");
@@ -25,7 +27,7 @@ public class RenderEndPirateAnchorWinch<T extends TileEntityEndPirateAnchorWinch
     }
 
     @Override
-    public void render(T tileEntityIn, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+    public void render(T tileEntityIn, float partialTicks, PoseStack matrixStackIn, SubmitNodeCollector bufferIn,
             int combinedLightIn, int combinedOverlayIn) {
         matrixStackIn.pushPose();
         boolean east = tileEntityIn.getBlockState().getValue(BlockEndPirateAnchorWinch.EASTORWEST);
@@ -56,18 +58,18 @@ public class RenderEndPirateAnchorWinch<T extends TileEntityEndPirateAnchorWinch
                 matrixStackIn.translate(0, (1F - moveDown) * 0.5F, 0);
                 matrixStackIn.scale(modulatedScale, modulatedScale, modulatedScale);
             }
-            CHAIN_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.entityCutoutCull(TEXTURE_CHAIN)),
+            CHAIN_MODEL.renderToBuffer(matrixStackIn, GeometryBuffer.submit(bufferIn, RenderTypes.entityCutoutCull(TEXTURE_CHAIN)),
                     combinedLightIn, combinedOverlayIn, -1);
-            CHAIN_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.eyes(TEXTURE_CHAIN)),
+            CHAIN_MODEL.renderToBuffer(matrixStackIn, GeometryBuffer.submit(bufferIn, RenderTypes.eyes(TEXTURE_CHAIN)),
                     combinedLightIn, combinedOverlayIn, -1);
             matrixStackIn.popPose();
             flag = !flag;
         }
         matrixStackIn.popPose();
         WINCH_MODEL.renderAnchor(tileEntityIn, partialTicks, east);
-        WINCH_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.entityCutoutCull(TEXTURE)), combinedLightIn,
+        WINCH_MODEL.renderToBuffer(matrixStackIn, GeometryBuffer.submit(bufferIn, RenderTypes.entityCutoutCull(TEXTURE)), combinedLightIn,
                 combinedOverlayIn, -1);
-        WINCH_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.eyes(TEXTURE)), combinedLightIn,
+        WINCH_MODEL.renderToBuffer(matrixStackIn, GeometryBuffer.submit(bufferIn, RenderTypes.eyes(TEXTURE)), combinedLightIn,
                 combinedOverlayIn, -1);
         matrixStackIn.popPose();
         matrixStackIn.popPose();
@@ -82,10 +84,10 @@ public class RenderEndPirateAnchorWinch<T extends TileEntityEndPirateAnchorWinch
             }
             RenderEndPirateAnchor.ANCHOR_MODEL.resetToDefaultPose();
             RenderEndPirateAnchor.ANCHOR_MODEL.renderToBuffer(matrixStackIn,
-                    bufferIn.getBuffer(RenderTypes.entityCutoutCull(RenderEndPirateAnchor.TEXTURE_ANCHOR)), combinedLightIn,
+                    GeometryBuffer.submit(bufferIn, RenderTypes.entityCutoutCull(RenderEndPirateAnchor.TEXTURE_ANCHOR)), combinedLightIn,
                     combinedOverlayIn, -1);
             RenderEndPirateAnchor.ANCHOR_MODEL.renderToBuffer(matrixStackIn,
-                    bufferIn.getBuffer(RenderTypes.eyes(RenderEndPirateAnchor.TEXTURE_ANCHOR_GLOW)), combinedLightIn,
+                    GeometryBuffer.submit(bufferIn, RenderTypes.eyes(RenderEndPirateAnchor.TEXTURE_ANCHOR_GLOW)), combinedLightIn,
                     combinedOverlayIn, -1);
 
             matrixStackIn.popPose();
@@ -93,11 +95,16 @@ public class RenderEndPirateAnchorWinch<T extends TileEntityEndPirateAnchorWinch
         }
     }
 
-    public boolean shouldRenderOffScreen(T entity) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 
     public int getViewDistance() {
         return 256;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(T blockEntity) {
+        return blockEntity.getRenderBoundingBox();
     }
 }
