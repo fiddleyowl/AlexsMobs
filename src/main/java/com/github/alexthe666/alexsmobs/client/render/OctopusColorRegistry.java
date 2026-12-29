@@ -4,7 +4,11 @@ import com.github.alexthe666.alexsmobs.AlexsMobs;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
@@ -26,7 +30,10 @@ public class OctopusColorRegistry {
         } else {
             int colorizer = -1;
             try{
-                colorizer = Minecraft.getInstance().getBlockColors().getColor(stack, null, null, 0);
+                BlockTintSource tint = Minecraft.getInstance().getBlockColors().getTintSource(stack, 0);
+                if (tint != null) {
+                    colorizer = tint.color(stack);
+                }
             }catch (Exception e){
                 AlexsMobs.LOGGER.warn("Another mod did not use block colorizers correctly.");
             }
@@ -56,13 +63,14 @@ public class OctopusColorRegistry {
         int vMax = image.contents().height();
         for (float i = 0; i < uMax; i++)
             for (float j = 0; j < vMax; j++) {
-                int alpha = image.getPixelRGBA(0, (int) i, (int) j) >> 24 & 0xFF;
+                int pixel = image.getPixelARGB(0, (int) i, (int) j);
+                int alpha = ARGB.alpha(pixel);
                 if (alpha == 0) {
                     continue;
                 }
-                red += image.getPixelRGBA(0, (int) i, (int) j) >> 0 & 0xFF;
-                green += image.getPixelRGBA(0, (int) i, (int) j) >> 8 & 0xFF;
-                blue += image.getPixelRGBA(0, (int) i, (int) j) >> 16 & 0xFF;
+                red += ARGB.red(pixel);
+                green += ARGB.green(pixel);
+                blue += ARGB.blue(pixel);
                 count++;
             }
         //Average color
@@ -70,6 +78,6 @@ public class OctopusColorRegistry {
     }
 
     private static TextureAtlasSprite getTextureAtlas(BlockState state) {
-        return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(state).getParticleIcon();
+        return Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(state, BlockAndTintGetter.EMPTY, BlockPos.ZERO).sprite();
     }
 }

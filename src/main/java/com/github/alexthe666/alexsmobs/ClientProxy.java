@@ -25,18 +25,27 @@ import com.github.alexthe666.alexsmobs.entity.util.RainbowUtil;
 import com.github.alexthe666.alexsmobs.inventory.AMMenuRegistry;
 import com.github.alexthe666.alexsmobs.item.*;
 import com.github.alexthe666.alexsmobs.tileentity.AMTileEntityRegistry;
+import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.Locale;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
@@ -53,6 +62,7 @@ import net.minecraft.world.level.material.Fluids;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientProxy extends CommonProxy {
@@ -69,24 +79,58 @@ public class ClientProxy extends CommonProxy {
     private int singingBlueJayId = -1;
     private final ItemStack[] transmuteStacks = new ItemStack[3];
 
-    @OnlyIn(Dist.CLIENT)
-    public static void onItemColors(RegisterColorHandlersEvent.Item event) {
+    private static void registerItemProperties(RegisterEvent event) {
+        for (ModelProperty property : ModelProperty.values()) {
+            event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, AlexsMobs.prefix(property.name().toLowerCase(Locale.ROOT)), property::type);
+        }
+    }
 
-        AlexsMobs.LOGGER.info("loaded in item colorizer");
-        if (AMItemRegistry.STRADDLEBOARD.isBound()) {
-            event.register((stack, colorIn) -> colorIn < 1 ? -1 : ((ItemStraddleboard) stack.getItem()).getColor(stack),
-                    AMItemRegistry.STRADDLEBOARD.get());
-        } else {
-            AlexsMobs.LOGGER.warn("Could not add straddleboard item to colorizer...");
+    private enum ModelProperty implements RangeSelectItemModelProperty {
+        EMPTY, BROKEN, SILLY, ACTIVE, IN_CHUNK;
+
+        private final MapCodec<ModelProperty> codec = MapCodec.unit(this);
+
+        @Override
+        public MapCodec<ModelProperty> type() {
+            return codec;
+        }
+
+        @Override
+        public float get(ItemStack stack, ClientLevel level, ItemOwner owner, int seed) {
+            LivingEntity entity = owner == null ? null : owner.asLivingEntity();
+            return switch (this) {
+                case EMPTY -> {
+                    boolean usable = stack.is(AMItemRegistry.BLOOD_SPRAYER.get()) ? ItemBloodSprayer.isUsable(stack) : ItemHemolymphBlaster.isUsable(stack);
+                    yield !usable || entity instanceof Player player && player.getCooldowns().isOnCooldown(stack) ? 1.0F : 0.0F;
+                }
+                case BROKEN -> ItemTarantulaHawkElytra.isUsable(stack) ? 0.0F : 1.0F;
+                case SILLY -> AlexsMobs.isAprilFools() ? 1.0F : 0.0F;
+                case ACTIVE -> ItemTendonWhip.isActive(stack, entity) ? 1.0F : 0.0F;
+                case IN_CHUNK -> {
+                    ClientProxy proxy = (ClientProxy) AlexsMobs.PROXY;
+                    int x = proxy.pupfishChunkX * 16;
+                    int z = proxy.pupfishChunkZ * 16;
+                    yield entity != null && entity.getX() >= x && entity.getX() <= x + 16 && entity.getZ() >= z
+                            && entity.getZ() <= z + 16 ? 1.0F : 0.0F;
+                }
+            };
         }
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static void onBlockColors(RegisterColorHandlersEvent.Block event) {
+    public static void onBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
         AlexsMobs.LOGGER.info("loaded in block colorizer");
-        event.register((state, tintGetter, pos, tint) -> {
-            return tintGetter != null && pos != null ? RainbowUtil.calculateGlassColor(pos) : -1;
-        }, AMBlockRegistry.RAINBOW_GLASS.get());
+        event.register(List.of(new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return -1;
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return RainbowUtil.calculateGlassColor(pos);
+            }
+        }), AMBlockRegistry.RAINBOW_GLASS.get());
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -235,7 +279,7 @@ public class ClientProxy extends CommonProxy {
     public void init() {
         IEventBus bus = net.neoforged.fml.ModLoadingContext.get().getActiveContainer().getEventBus();
         bus.addListener(AMItemRenderProperties::registerModels);
-        bus.addListener(ClientProxy::onItemColors);
+        bus.addListener(ClientProxy::registerItemProperties);
         bus.addListener(ClientProxy::onBlockColors);
         bus.addListener(ClientLayerRegistry::onAddLayers);
         setupParticles(bus);
@@ -249,56 +293,6 @@ public class ClientProxy extends CommonProxy {
         ItemBlockRenderTypes.setRenderLayer(Fluids.LAVA, RenderType.translucent());
         ItemBlockRenderTypes.setRenderLayer(Fluids.FLOWING_LAVA, RenderType.translucent());
         initializedRainbowBuffers = true;
-        try {
-            ItemProperties.register(AMItemRegistry.BLOOD_SPRAYER.get(), Identifier.withDefaultNamespace("empty"),
-                    (stack, p_239428_1_, p_239428_2_, j) -> {
-                        return !ItemBloodSprayer.isUsable(stack)
-                                || p_239428_2_ instanceof Player && ((Player) p_239428_2_).getCooldowns()
-                                .isOnCooldown(AMItemRegistry.BLOOD_SPRAYER.get()) ? 1.0F : 0.0F;
-                    });
-            ItemProperties.register(AMItemRegistry.HEMOLYMPH_BLASTER.get(),
-                    Identifier.withDefaultNamespace("empty"), (stack, p_239428_1_, p_239428_2_, j) -> {
-                        return !ItemHemolymphBlaster.isUsable(stack)
-                                || p_239428_2_ instanceof Player && ((Player) p_239428_2_).getCooldowns()
-                                .isOnCooldown(AMItemRegistry.HEMOLYMPH_BLASTER.get()) ? 1.0F : 0.0F;
-                    });
-            ItemProperties.register(AMItemRegistry.TARANTULA_HAWK_ELYTRA.get(),
-                    Identifier.withDefaultNamespace("broken"), (stack, p_239428_1_, p_239428_2_, j) -> {
-                        return ItemTarantulaHawkElytra.isUsable(stack) ? 0.0F : 1.0F;
-                    });
-            ItemProperties.register(AMItemRegistry.SHIELD_OF_THE_DEEP.get(),
-                    Identifier.withDefaultNamespace("blocking"), (stack, p_239421_1_, p_239421_2_, j) -> {
-                        return p_239421_2_ != null && p_239421_2_.isUsingItem() && p_239421_2_.getUseItem() == stack
-                                ? 1.0F
-                                : 0.0F;
-                    });
-            ItemProperties.register(AMItemRegistry.SOMBRERO.get(), Identifier.withDefaultNamespace("silly"),
-                    (stack, p_239421_1_, p_239421_2_, j) -> {
-                        return AlexsMobs.isAprilFools() ? 1.0F : 0.0F;
-                    });
-            ItemProperties.register(AMItemRegistry.TENDON_WHIP.get(), Identifier.withDefaultNamespace("active"),
-                    (stack, p_239421_1_, holder, j) -> {
-                        return ItemTendonWhip.isActive(stack, holder) ? 1.0F : 0.0F;
-                    });
-            ItemProperties.register(AMItemRegistry.PUPFISH_LOCATOR.get(),
-                    Identifier.withDefaultNamespace("in_chunk"), (stack, world, entity, j) -> {
-                        int x = pupfishChunkX * 16;
-                        int z = pupfishChunkZ * 16;
-                        if (entity != null && entity.getX() >= x && entity.getX() <= x + 16 && entity.getZ() >= z
-                                && entity.getZ() <= z + 16) {
-                            return 1.0F;
-                        }
-                        return 0.0F;
-                    });
-            ItemProperties.register(AMItemRegistry.SKELEWAG_SWORD.get(),
-                    Identifier.withDefaultNamespace("blocking"), (stack, p_239421_1_, p_239421_2_, j) -> {
-                        return p_239421_2_ != null && p_239421_2_.isUsingItem() && p_239421_2_.getUseItem() == stack
-                                ? 1.0F
-                                : 0.0F;
-                    });
-        } catch (Exception e) {
-            AlexsMobs.LOGGER.warn("Could not load item models for weapons");
-        }
     }
 
     public void openBookGUI(ItemStack itemStackIn) {
