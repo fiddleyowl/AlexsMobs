@@ -3,10 +3,9 @@ package com.github.alexthe666.alexsmobs.misc;
 import com.github.alexthe666.alexsmobs.config.AMConfig;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import javax.annotation.Nullable;
 import java.util.Random;
@@ -67,37 +66,25 @@ public class TransmutationData {
         return result;
     }
 
-    public CompoundTag saveAsNBT(HolderLookup.Provider registries){
-        CompoundTag compound = new CompoundTag();
-        ListTag listTag = new ListTag();
+    public void saveAsNBT(ValueOutput compound){
+        ValueOutput.ValueOutputList listTag = compound.childrenList("TransmutationData");
         for(Object2DoubleMap.Entry<ItemStack> entry : itemstackData.object2DoubleEntrySet()) {
             ItemStack stack = entry.getKey();
             if (stack.isEmpty()) {
                 continue; // Cannot encode empty ItemStack in 1.21+
             }
-            CompoundTag tag = new CompoundTag();
-            tag.put("Item", stack.save(registries));
+            ValueOutput tag = listTag.addChild();
+            tag.store("Item", ItemStack.CODEC, stack);
             tag.putDouble("Weight", entry.getDoubleValue());
-            listTag.add(tag);
         }
-        compound.put("TransmutationData", listTag);
-        return compound;
     }
 
-    public static TransmutationData fromNBT(CompoundTag compound, HolderLookup.Provider registries){
+    public static TransmutationData fromNBT(ValueInput compound){
         TransmutationData data = new TransmutationData();
-        if (compound.contains("TransmutationData")) {
-            ListTag listtag = compound.getList("TransmutationData", 10);
-            for (int i = 0; i < listtag.size(); ++i) {
-                CompoundTag innerTag = listtag.getCompound(i);
-                try{
-                    ItemStack from = ItemStack.parseOptional(registries, innerTag.getCompound("Item"));
-                    if(!from.isEmpty()){
-                        data.putWeight(from, innerTag.getDouble("Weight"));
-                    }
-                }catch (Exception e){
-                    e.printStackTrace();
-                }
+        for (ValueInput innerTag : compound.childrenListOrEmpty("TransmutationData")) {
+            ItemStack from = innerTag.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+            if(!from.isEmpty()){
+                data.putWeight(from, innerTag.getDoubleOr("Weight", 0.0D));
             }
         }
         return data;

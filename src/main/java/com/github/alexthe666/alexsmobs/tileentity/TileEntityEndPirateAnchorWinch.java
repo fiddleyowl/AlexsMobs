@@ -4,6 +4,7 @@ import com.github.alexthe666.alexsmobs.block.AMBlockRegistry;
 import com.github.alexthe666.alexsmobs.block.BlockEndPirateAnchor;
 import com.github.alexthe666.alexsmobs.block.BlockEndPirateAnchorWinch;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -12,6 +13,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -254,18 +257,18 @@ public class TileEntityEndPirateAnchorWinch extends BlockEntity {
 
 
     @Override
-    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        super.loadAdditional(compound, registries);
-        this.pullingUp = compound.getBoolean("PullingUp");
-        this.draggingAnchor = compound.getBoolean("DraggingAnchor");
-        this.anchorEW = compound.getBoolean("EWAnchor");
-        this.prevChainLength = this.chainLength = compound.getFloat("ChainLength");
-        this.targetChainLength = compound.getInt("TargetChainLength");
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
+        this.pullingUp = compound.getBooleanOr("PullingUp", false);
+        this.draggingAnchor = compound.getBooleanOr("DraggingAnchor", false);
+        this.anchorEW = compound.getBooleanOr("EWAnchor", false);
+        this.prevChainLength = this.chainLength = compound.getFloatOr("ChainLength", 0.0F);
+        this.targetChainLength = compound.getIntOr("TargetChainLength", 0);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        super.saveAdditional(compound, registries);
+    protected void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
         compound.putBoolean("PullingUp", pullingUp);
         compound.putBoolean("DraggingAnchor", draggingAnchor);
         compound.putBoolean("EWAnchor", anchorEW);
@@ -274,7 +277,7 @@ public class TileEntityEndPirateAnchorWinch extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

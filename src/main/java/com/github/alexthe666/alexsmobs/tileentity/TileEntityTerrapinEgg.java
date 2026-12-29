@@ -7,6 +7,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class TileEntityTerrapinEgg extends BlockEntity {
     public ParentData parent1;
@@ -43,28 +45,28 @@ public class TileEntityTerrapinEgg extends BlockEntity {
 
 
     @Override
-    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        super.loadAdditional(compound, registries);
-        if(compound.contains("Parent1Data")){
-            this.parent1 = new ParentData(compound.getCompound("Parent1Data"));
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
+        if(compound.child("Parent1Data").isPresent()){
+            this.parent1 = new ParentData(compound.read("Parent1Data", CompoundTag.CODEC).orElseGet(CompoundTag::new));
         }
-        if(compound.contains("Parent2Data")){
-            this.parent2 = new ParentData(compound.getCompound("Parent2Data"));
+        if(compound.child("Parent2Data").isPresent()){
+            this.parent2 = new ParentData(compound.read("Parent2Data", CompoundTag.CODEC).orElseGet(CompoundTag::new));
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        super.saveAdditional(compound, registries);
+    protected void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
         if(this.parent1 != null){
             CompoundTag tag = new CompoundTag();
             parent1.writeToNBT(tag);
-            compound.put("Parent1Data", tag);
+            compound.store("Parent1Data", CompoundTag.CODEC, tag);
         }
         if(this.parent2 != null){
             CompoundTag tag = new CompoundTag();
             parent2.writeToNBT(tag);
-            compound.put("Parent2Data", tag);
+            compound.store("Parent2Data", CompoundTag.CODEC, tag);
         }
     }
 
@@ -87,11 +89,11 @@ public class TileEntityTerrapinEgg extends BlockEntity {
 
         public ParentData(CompoundTag tag){
             this(TerrapinTypes.values()[Math.clamp(tag.getIntOr("TerrapinType", 0), 0, TerrapinTypes.values().length - 1)],
-                    tag.getInt("ShellType"),
-                    tag.getInt("SkinType"),
-                    tag.getInt("TurtleColor"),
-                    tag.getInt("ShellColor"),
-                    tag.getInt("SkinColor")
+                    tag.getIntOr("ShellType", 0),
+                    tag.getIntOr("SkinType", 0),
+                    tag.getIntOr("TurtleColor", 0),
+                    tag.getIntOr("ShellColor", 0),
+                    tag.getIntOr("SkinColor", 0)
                     );
         }
 

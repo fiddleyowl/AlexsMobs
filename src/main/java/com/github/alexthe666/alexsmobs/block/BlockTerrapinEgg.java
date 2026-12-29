@@ -19,8 +19,8 @@ import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.BlockGetter;
@@ -209,7 +209,7 @@ public class BlockTerrapinEgg extends BaseEntityBlock {
             if(flag){
                 tag.put("Parent1Data", parent1);
                 tag.put("Parent2Data", parent2);
-                stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
+                stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(egg.getType(), tag));
             }
             return List.of(stack);
         }

@@ -8,12 +8,12 @@ import com.github.alexthe666.alexsmobs.entity.EntityLeafcutterAnt;
 import com.google.common.collect.Lists;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,6 +23,10 @@ import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -47,13 +51,13 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
     @Nullable
     public static Entity loadEntityAndExecute(CompoundTag compound, Level worldIn, Function<Entity, Entity> p_220335_2_) {
         return loadEntity(compound, worldIn).map(p_220335_2_).map((p_220346_3_) -> {
-            if (compound.contains("Passengers", 9)) {
-                ListTag listnbt = compound.getList("Passengers", 10);
+            if (compound.getList("Passengers").isPresent()) {
+                ListTag listnbt = compound.getListOrEmpty("Passengers");
 
                 for (int i = 0; i < listnbt.size(); ++i) {
-                    Entity entity = loadEntityAndExecute(listnbt.getCompound(i), worldIn, p_220335_2_);
+                    Entity entity = loadEntityAndExecute(listnbt.getCompoundOrEmpty(i), worldIn, p_220335_2_);
                     if (entity != null) {
-                        entity.startRiding(p_220346_3_, true);
+                        entity.startRiding(p_220346_3_, true, false);
                     }
                 }
             }
@@ -72,7 +76,10 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
 
     public static Optional<Entity> loadEntityUnchecked(CompoundTag compound, Level worldIn) {
         EntityLeafcutterAnt leafcutterAnt = AMEntityRegistry.LEAFCUTTER_ANT.get().create(worldIn, EntitySpawnReason.LOAD);
-        leafcutterAnt.load(compound);
+        if (leafcutterAnt == null) {
+            return Optional.empty();
+        }
+        leafcutterAnt.load(TagValueInput.create(ProblemReporter.DISCARDING, worldIn.registryAccess(), compound));
         return Optional.of(leafcutterAnt);
     }
 
@@ -188,8 +195,9 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
         if (this.ants.size() < AMConfig.leafcutterAntColonySize) {
             p_226962_1_.stopRiding();
             p_226962_1_.ejectPassengers();
-            CompoundTag compoundnbt = new CompoundTag();
-            p_226962_1_.save(compoundnbt);
+            TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            p_226962_1_.save(output);
+            CompoundTag compoundnbt = output.buildResult();
             if (p_226962_2_) {
                 if (!level.isClientSide() && p_226962_1_.getRandom().nextFloat() < AMConfig.leafcutterAntFungusGrowChance) {
                     growFungus();
@@ -363,7 +371,7 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
         for (BlockState blockstate = this.getBlockState(); iterator.hasNext(); ant.ticksInHive++) {
             ant = iterator.next();
             if (ant.ticksInHive > ant.minOccupationTicks && !ant.queen) {
-                BeehiveBlockEntity.BeeReleaseStatus beehivetileentity$state = ant.entityData.getBoolean("HasNectar") ? BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED : BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED;
+                BeehiveBlockEntity.BeeReleaseStatus beehivetileentity$state = ant.entityData.getBooleanOr("HasNectar", false) ? BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED : BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED;
                 if (this.addAntToWorld(blockstate, ant, null, beehivetileentity$state)) {
                     iterator.remove();
                 }
@@ -373,15 +381,12 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider) {
-        super.loadAdditional(nbt, provider);
+    public void loadAdditional(ValueInput nbt) {
+        super.loadAdditional(nbt);
         this.ants.clear();
-        this.leafFeedings = nbt.getInt("LeafFeedings");
-        ListTag listnbt = nbt.getList("Ants", 10);
-
-        for (int i = 0; i < listnbt.size(); ++i) {
-            CompoundTag compoundnbt = listnbt.getCompound(i);
-            Ant beehiveTileEntity$ant = new Ant(compoundnbt.getCompound("EntityData"), compoundnbt.getInt("TicksInHive"), compoundnbt.getInt("MinOccupationTicks"), compoundnbt.getBoolean("Queen"));
+        this.leafFeedings = nbt.getIntOr("LeafFeedings", 0);
+        for (ValueInput compoundnbt : nbt.childrenListOrEmpty("Ants")) {
+            Ant beehiveTileEntity$ant = new Ant(compoundnbt.read("EntityData", CompoundTag.CODEC).orElseGet(CompoundTag::new), compoundnbt.getIntOr("TicksInHive", 0), compoundnbt.getIntOr("MinOccupationTicks", 0), compoundnbt.getBooleanOr("Queen", false));
             this.ants.add(beehiveTileEntity$ant);
         }
     }
@@ -394,7 +399,7 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
             CompoundTag compoundnbt = new CompoundTag();
             // Copy the entity id to the root level for NeoForge 1.21.1 serialization compatibility
             if (beehiveTileEntity$ant.entityData.contains("id")) {
-                compoundnbt.putString("id", beehiveTileEntity$ant.entityData.getString("id"));
+                compoundnbt.putString("id", beehiveTileEntity$ant.entityData.getStringOr("id", ""));
             } else {
                 compoundnbt.putString("id", AMEntityRegistry.LEAFCUTTER_ANT.getId().toString());
             }
@@ -408,9 +413,9 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound, HolderLookup.Provider provider) {
-        super.saveAdditional(compound, provider);
-        compound.put("Ants", this.getAnts());
+    public void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
+        compound.store("Ants", CompoundTag.CODEC.listOf(), this.getAnts().compoundStream().toList());
         compound.putInt("LeafFeedings", leafFeedings);
     }
 

@@ -7,10 +7,8 @@ import com.github.alexthe666.alexsmobs.misc.AMAdvancementTriggerRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.TransmutationData;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -21,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -63,42 +63,35 @@ public class TileEntityTransmutationTable  extends BlockEntity {
 
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        totalTransmuteCount = tag.getInt("TotalCount");
-        ListTag list = tag.getList("PlayerTransmutationData", 10);
-        if(!list.isEmpty()){
-            for(int i = 0; i < list.size(); ++i) {
-                CompoundTag compoundtag = list.getCompound(i);
-                UUID uuid = compoundtag.getUUID("UUID");
-                if(uuid != null){
-                    playerToData.put(uuid, TransmutationData.fromNBT(compoundtag.getCompound("TransmutationData"), registries));
-                }
+    public void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        totalTransmuteCount = tag.getIntOr("TotalCount", 0);
+        for(ValueInput compoundtag : tag.childrenListOrEmpty("PlayerTransmutationData")) {
+            UUID uuid = compoundtag.read("UUID", UUIDUtil.CODEC).orElse(null);
+            if(uuid != null){
+                playerToData.put(uuid, TransmutationData.fromNBT(compoundtag.childOrEmpty("TransmutationData")));
             }
         }
         for(int i = 0; i < 3; i++){
-            if(tag.contains("Possibility" + i)){
-                possiblities[i] = ItemStack.parseOptional(registries, tag.getCompound("Possibility" + i));
+            if(tag.child("Possibility" + i).isPresent()){
+                possiblities[i] = tag.read("Possibility" + i, ItemStack.CODEC).orElse(ItemStack.EMPTY);
             }
         }
-
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("TotalCount", totalTransmuteCount);
-        ListTag list = new ListTag();
+        ValueOutput.ValueOutputList list = tag.childrenList("PlayerTransmutationData");
         for(Map.Entry<UUID, TransmutationData> entry : playerToData.entrySet()){
-            CompoundTag innerTag = new CompoundTag();
-            innerTag.putUUID("UUID", entry.getKey());
-            innerTag.put("TransmutationData", entry.getValue().saveAsNBT(registries));
-            list.add(innerTag);
+            ValueOutput innerTag = list.addChild();
+            innerTag.store("UUID", UUIDUtil.CODEC, entry.getKey());
+            entry.getValue().saveAsNBT(innerTag.child("TransmutationData"));
         }
-        tag.put("PlayerTransmutationData", list);
         for(int i = 0; i < 3; i++){
             if(possiblities[i] != null && !possiblities[i].isEmpty()){
-                tag.put("Possibility" + i, possiblities[i].save(registries));
+                tag.store("Possibility" + i, ItemStack.CODEC, possiblities[i]);
             }
         }
     }

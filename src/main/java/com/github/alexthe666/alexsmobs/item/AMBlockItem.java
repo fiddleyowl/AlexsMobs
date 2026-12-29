@@ -1,9 +1,6 @@
 package com.github.alexthe666.alexsmobs.item;
 
 import com.github.alexthe666.alexsmobs.block.AMBlockRegistry;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -11,7 +8,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -40,14 +36,7 @@ public class AMBlockItem extends BlockItem implements CustomTabBehavior {
 
     public void onDestroyed(ItemEntity p_150700_) {
         if (this.blockSupplier.get() instanceof ShulkerBoxBlock) {
-            ItemStack itemstack = p_150700_.getItem();
-            CustomData customData = itemstack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY);
-            CompoundTag compoundtag = customData.copyTag();
-            if (compoundtag != null && compoundtag.contains("Items", 9)) {
-                ListTag listtag = compoundtag.getList("Items", 10);
-                ItemUtils.onContainerDestroyed(p_150700_, listtag.stream().map(CompoundTag.class::cast)
-                        .map(tag -> ItemStack.parse(p_150700_.registryAccess(), tag).orElse(ItemStack.EMPTY)).toList());
-            }
+            super.onDestroyed(p_150700_);
         }
     }
 
