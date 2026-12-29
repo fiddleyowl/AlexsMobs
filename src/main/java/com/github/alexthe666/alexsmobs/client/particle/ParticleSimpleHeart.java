@@ -2,14 +2,16 @@ package com.github.alexthe666.alexsmobs.client.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-public class ParticleSimpleHeart extends TextureSheetParticle {
+public class ParticleSimpleHeart extends SingleQuadParticle {
 
-    protected ParticleSimpleHeart(ClientLevel world, double x, double y, double z) {
-        super(world, x, y, z);
+    protected ParticleSimpleHeart(ClientLevel world, double x, double y, double z, TextureAtlasSprite sprite) {
+        super(world, x, y, z, sprite);
         this.xd *= (double)0.01F;
         this.yd *= (double)0.01F;
         this.zd *= (double)0.01F;
@@ -48,8 +50,8 @@ public class ParticleSimpleHeart extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -60,9 +62,9 @@ public class ParticleSimpleHeart extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            ParticleSimpleHeart heartparticle = new ParticleSimpleHeart(worldIn, x, y, z);
-            heartparticle.pickSprite(this.spriteSet);
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+            ParticleSimpleHeart heartparticle = new ParticleSimpleHeart(worldIn, x, y, z, this.spriteSet.first());
+            heartparticle.setSprite(this.spriteSet.get(heartparticle.random));
             return heartparticle;
         }
     }

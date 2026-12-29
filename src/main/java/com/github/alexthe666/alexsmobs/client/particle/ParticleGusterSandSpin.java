@@ -2,13 +2,14 @@ package com.github.alexthe666.alexsmobs.client.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-public class ParticleGusterSandSpin extends TextureSheetParticle {
+public class ParticleGusterSandSpin extends SingleQuadParticle {
 
     private float targetX;
     private float targetY;
@@ -19,8 +20,8 @@ public class ParticleGusterSandSpin extends TextureSheetParticle {
     private static final int[] POSSIBLE_COLORS_RED = {0XD57136, 0XC66127, 0XBC5A21, 0XB2541B, 0XA74B11};
     private static final int[] POSSIBLE_COLORS_SOUL = {0X534238, 0X4E3D33, 0X3D2E25, 0X49372C, 0X2B201B};
 
-    private ParticleGusterSandSpin(ClientLevel world, double x, double y, double z, double motionX, double motionY, double motionZ, int variant) {
-        super(world, x, y, z);
+    private ParticleGusterSandSpin(ClientLevel world, double x, double y, double z, double motionX, double motionY, double motionZ, int variant, TextureAtlasSprite sprite) {
+        super(world, x, y, z, sprite);
         int color = selectColor(variant, this.random);
         float lvt_18_1_ = (float)(color >> 16 & 255) / 255.0F;
         float lvt_19_1_ = (float)(color >> 8 & 255) / 255.0F;
@@ -68,8 +69,8 @@ public class ParticleGusterSandSpin extends TextureSheetParticle {
         this.setLocationFromBoundingbox();
     }
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -80,9 +81,9 @@ public class ParticleGusterSandSpin extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            ParticleGusterSandSpin p = new ParticleGusterSandSpin(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, 0);
-            p.pickSprite(spriteSet);
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+            ParticleGusterSandSpin p = new ParticleGusterSandSpin(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, 0, spriteSet.first());
+            p.setSprite(spriteSet.get(p.random));
             return p;
         }
     }
@@ -95,9 +96,9 @@ public class ParticleGusterSandSpin extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            ParticleGusterSandSpin p = new ParticleGusterSandSpin(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, 1);
-            p.pickSprite(spriteSet);
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+            ParticleGusterSandSpin p = new ParticleGusterSandSpin(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, 1, spriteSet.first());
+            p.setSprite(spriteSet.get(p.random));
             return p;
         }
     }
@@ -110,9 +111,9 @@ public class ParticleGusterSandSpin extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            ParticleGusterSandSpin p = new ParticleGusterSandSpin(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, 2);
-            p.pickSprite(spriteSet);
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+            ParticleGusterSandSpin p = new ParticleGusterSandSpin(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, 2, spriteSet.first());
+            p.setSprite(spriteSet.get(p.random));
             return p;
         }
     }

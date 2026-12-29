@@ -3,6 +3,7 @@ package com.github.alexthe666.alexsmobs.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -19,8 +20,8 @@ public class ParticleWormPortal extends SimpleAnimatedParticle {
         this.setSpriteFromAge(sprites);
     }
 
-    public int getLightColor(float p_189214_1_) {
-        int lvt_2_1_ = super.getLightColor(p_189214_1_);
+    public int getLightCoords(float p_189214_1_) {
+        int lvt_2_1_ = super.getLightCoords(p_189214_1_);
         int lvt_4_1_ = lvt_2_1_ >> 16 & 255;
         return 240 | lvt_4_1_ << 16;
     }
@@ -40,8 +41,8 @@ public class ParticleWormPortal extends SimpleAnimatedParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -52,7 +53,7 @@ public class ParticleWormPortal extends SimpleAnimatedParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             ParticleWormPortal p = new ParticleWormPortal(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, spriteSet);
             return p;
         }

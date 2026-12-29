@@ -49,8 +49,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -106,7 +106,7 @@ public class ClientProxy extends CommonProxy {
         bus.addListener(ClientProxy::onItemColors);
         bus.addListener(ClientProxy::onBlockColors);
         bus.addListener(ClientLayerRegistry::onAddLayers);
-        bus.addListener(ClientProxy::setupParticles);
+        setupParticles(bus);
         bus.addListener(ClientProxy::onRegisterMenuScreens);
         bus.addListener(ClientProxy::onRegisterRenderBuffers);
     }
@@ -417,35 +417,37 @@ public class ClientProxy extends CommonProxy {
         Minecraft.getInstance().levelRenderer.setBlocksDirty(x - 32, 0, x - 32, z + 32, 255, z + 32);
     }
 
-    public static void setupParticles(RegisterParticleProvidersEvent registry) {
+    public static void setupParticles(IEventBus modEventBus) {
+        DependentDeferredRegister.ParticleProviders registry = DependentDeferredRegister.createParticleProviders(AlexsMobs.MODID);
         AlexsMobs.LOGGER.debug("Registered particle factories");
-        registry.registerSpriteSet(AMParticleRegistry.GUSTER_SAND_SPIN.get(), ParticleGusterSandSpin.Factory::new);
-        registry.registerSpriteSet(AMParticleRegistry.GUSTER_SAND_SHOT.get(), ParticleGusterSandShot.Factory::new);
-        registry.registerSpriteSet(AMParticleRegistry.GUSTER_SAND_SPIN_RED.get(),
+        registry.registerSpriteRegistration(AMParticleRegistry.GUSTER_SAND_SPIN, ParticleGusterSandSpin.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.GUSTER_SAND_SHOT, ParticleGusterSandShot.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.GUSTER_SAND_SPIN_RED,
                 ParticleGusterSandSpin.FactoryRed::new);
-        registry.registerSpriteSet(AMParticleRegistry.GUSTER_SAND_SHOT_RED.get(),
+        registry.registerSpriteRegistration(AMParticleRegistry.GUSTER_SAND_SHOT_RED,
                 ParticleGusterSandShot.FactoryRed::new);
-        registry.registerSpriteSet(AMParticleRegistry.GUSTER_SAND_SPIN_SOUL.get(),
+        registry.registerSpriteRegistration(AMParticleRegistry.GUSTER_SAND_SPIN_SOUL,
                 ParticleGusterSandSpin.FactorySoul::new);
-        registry.registerSpriteSet(AMParticleRegistry.GUSTER_SAND_SHOT_SOUL.get(),
+        registry.registerSpriteRegistration(AMParticleRegistry.GUSTER_SAND_SHOT_SOUL,
                 ParticleGusterSandShot.FactorySoul::new);
-        registry.registerSpriteSet(AMParticleRegistry.HEMOLYMPH.get(), ParticleHemolymph.Factory::new);
-        registry.registerSpriteSet(AMParticleRegistry.PLATYPUS_SENSE.get(), ParticlePlatypus.Factory::new);
-        registry.registerSpriteSet(AMParticleRegistry.WHALE_SPLASH.get(), ParticleWhaleSplash.Factory::new);
-        registry.registerSpriteSet(AMParticleRegistry.DNA.get(), ParticleDna.Factory::new);
-        registry.registerSpriteSet(AMParticleRegistry.SHOCKED.get(), ParticleSimpleHeart.Factory::new);
-        registry.registerSpriteSet(AMParticleRegistry.WORM_PORTAL.get(), ParticleWormPortal.Factory::new);
-        registry.registerSpriteSet(AMParticleRegistry.INVERT_DIG.get(), ParticleInvertDig.Factory::new);
-        registry.registerSpriteSet(AMParticleRegistry.TEETH_GLINT.get(), ParticleTeethGlint.Factory::new);
-        registry.registerSpriteSet(AMParticleRegistry.SMELLY.get(), ParticleSmelly.Factory::new);
-        registry.registerSpriteSet(AMParticleRegistry.BUNFUNGUS_TRANSFORMATION.get(),
+        registry.registerSpriteRegistration(AMParticleRegistry.HEMOLYMPH, ParticleHemolymph.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.PLATYPUS_SENSE, ParticlePlatypus.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.WHALE_SPLASH, ParticleWhaleSplash.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.DNA, ParticleDna.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.SHOCKED, ParticleSimpleHeart.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.WORM_PORTAL, ParticleWormPortal.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.INVERT_DIG, ParticleInvertDig.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.TEETH_GLINT, ParticleTeethGlint.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.SMELLY, ParticleSmelly.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.BUNFUNGUS_TRANSFORMATION,
                 ParticleBunfungusTransformation.Factory::new);
-        registry.registerSpriteSet(AMParticleRegistry.FUNGUS_BUBBLE.get(), ParticleFungusBubble.Factory::new);
-        registry.registerSpecial(AMParticleRegistry.BEAR_FREDDY.get(), new ParticleBearFreddy.Factory());
-        registry.registerSpriteSet(AMParticleRegistry.SUNBIRD_FEATHER.get(), ParticleSunbirdFeather.Factory::new);
-        registry.registerSpecial(AMParticleRegistry.STATIC_SPARK.get(), new ParticleStaticSpark.Factory());
-        registry.registerSpecial(AMParticleRegistry.SKULK_BOOM.get(), new ParticleSkulkBoom.Factory());
-        registry.registerSpriteSet(AMParticleRegistry.BIRD_SONG.get(), ParticleBirdSong.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.FUNGUS_BUBBLE, ParticleFungusBubble.Factory::new);
+        registry.registerProvider(AMParticleRegistry.BEAR_FREDDY, ParticleBearFreddy.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.SUNBIRD_FEATHER, ParticleSunbirdFeather.Factory::new);
+        registry.registerProvider(AMParticleRegistry.STATIC_SPARK, ParticleStaticSpark.Factory::new);
+        registry.registerProvider(AMParticleRegistry.SKULK_BOOM, ParticleSkulkBoom.Factory::new);
+        registry.registerSpriteRegistration(AMParticleRegistry.BIRD_SONG, ParticleBirdSong.Factory::new);
+        registry.register(modEventBus);
     }
 
     public void setRenderViewEntity(Entity entity) {

@@ -3,11 +3,12 @@ package com.github.alexthe666.alexsmobs.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
-public class ParticleBirdSong extends TextureSheetParticle {
+public class ParticleBirdSong extends SingleQuadParticle {
 
     private ParticleBirdSong(ClientLevel world, double x, double y, double z, double xd, double yd, double zd, SpriteSet sprites) {
-        super(world, x, y, z);
+        super(world, x, y, z, sprites.first());
         this.friction = 0.7F;
         this.gravity = 0.0F;
         this.speedUpWhenYMotionIsBlocked = true;
@@ -16,7 +17,7 @@ public class ParticleBirdSong extends TextureSheetParticle {
         this.zd = zd;
         this.quadSize = 0.15F + this.random.nextFloat() * 0.2F;
         this.lifetime = 20 + this.random.nextInt(20);
-        this.pickSprite(sprites);
+        this.setSprite(sprites.get(this.random));
         rCol = 0.294F;
         gCol = 0.584F;
         bCol = 1.0F;
@@ -45,15 +46,15 @@ public class ParticleBirdSong extends TextureSheetParticle {
 
     }
 
-    public int getLightColor(float p_189214_1_) {
-        int lvt_2_1_ = super.getLightColor(p_189214_1_);
+    public int getLightCoords(float p_189214_1_) {
+        int lvt_2_1_ = super.getLightCoords(p_189214_1_);
         int lvt_4_1_ = lvt_2_1_ >> 16 & 255;
         return 240 | lvt_4_1_ << 16;
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     public static class Factory implements ParticleProvider<SimpleParticleType> {
@@ -63,7 +64,7 @@ public class ParticleBirdSong extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new ParticleBirdSong(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, spriteSet);
         }
     }
