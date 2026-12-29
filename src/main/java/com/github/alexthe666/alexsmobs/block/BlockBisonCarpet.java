@@ -5,7 +5,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -15,8 +14,8 @@ public class BlockBisonCarpet extends CarpetBlock {
 
     protected static final VoxelShape SELECTION_SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 2.0D, 16.0D);
 
-    public BlockBisonCarpet() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(0.6F, 1.0F).sound(BlockSoundSets.WOOL));
+    public BlockBisonCarpet(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_BROWN).strength(0.6F, 1.0F).sound(BlockSoundSets.WOOL));
     }
 
     public VoxelShape getVisualShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {

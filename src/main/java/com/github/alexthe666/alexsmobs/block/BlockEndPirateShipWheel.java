@@ -2,7 +2,6 @@ package com.github.alexthe666.alexsmobs.block;
 
 import com.github.alexthe666.alexsmobs.tileentity.AMTileEntityRegistry;
 import com.github.alexthe666.alexsmobs.tileentity.TileEntityEndPirateShipWheel;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -30,12 +29,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 public class BlockEndPirateShipWheel extends BaseEntityBlock implements AMSpecialRenderBlock{
-    public static final MapCodec<BlockEndPirateShipWheel> CODEC = simpleCodec(p -> new BlockEndPirateShipWheel());
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
 
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     private static final VoxelShape SOUTH_AABB = Block.box(-2, -2, 0, 18, 18, 3);
@@ -45,8 +38,8 @@ public class BlockEndPirateShipWheel extends BaseEntityBlock implements AMSpecia
     private static final VoxelShape UP_AABB = Block.box(-2, 0, -2, 18, 3, 18);
     private static final VoxelShape DOWN_AABB = Block.box(-2, 13, -2, 16, 16, 18);
 
-    public BlockEndPirateShipWheel() {
-        super(Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).noOcclusion().sound(BlockSoundSets.ANCIENT_DEBRIS).strength(1F).lightLevel((i) -> 3).noCollision().requiresCorrectToolForDrops());
+    public BlockEndPirateShipWheel(Properties properties) {
+        super(properties.mapColor(MapColor.TERRACOTTA_WHITE).noOcclusion().sound(BlockSoundSets.ANCIENT_DEBRIS).strength(1F).lightLevel((i) -> 3).noCollision().requiresCorrectToolForDrops());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 

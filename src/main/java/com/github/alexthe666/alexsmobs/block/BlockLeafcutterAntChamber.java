@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -36,8 +35,8 @@ import java.util.stream.Stream;
 public class BlockLeafcutterAntChamber extends Block {
     public static final IntegerProperty FUNGUS = IntegerProperty.create("fungus", 0, 5);
 
-    public BlockLeafcutterAntChamber() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).sound(BlockSoundSets.GRAVEL).strength(1.3F).randomTicks());
+    public BlockLeafcutterAntChamber(Properties properties) {
+        super(properties.mapColor(MapColor.DIRT).sound(BlockSoundSets.GRAVEL).strength(1.3F).randomTicks());
         this.registerDefaultState(this.stateDefinition.any().setValue(FUNGUS, 0));
     }
 

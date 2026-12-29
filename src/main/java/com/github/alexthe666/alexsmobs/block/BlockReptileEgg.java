@@ -24,7 +24,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -46,8 +45,8 @@ public class BlockReptileEgg extends Block {
     private static final VoxelShape MULTI_EGG_SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 7.0D, 15.0D);
     private final DeferredHolder<EntityType<?>, ? extends EntityType<?>> births;
 
-    public BlockReptileEgg(DeferredHolder<EntityType<?>, ? extends EntityType<?>> births) {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5F).sound(BlockSoundSets.METAL).randomTicks().noOcclusion());
+    public BlockReptileEgg(Properties properties, DeferredHolder<EntityType<?>, ? extends EntityType<?>> births) {
+        super(properties.mapColor(MapColor.SAND).strength(0.5F).sound(BlockSoundSets.METAL).randomTicks().noOcclusion());
         this.registerDefaultState(this.stateDefinition.any().setValue(HATCH, Integer.valueOf(0)).setValue(EGGS, Integer.valueOf(1)));
         this.births = births;
     }

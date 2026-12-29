@@ -27,8 +27,8 @@ public class BlockCrystalizedMucus extends TransparentBlock {
     public static final BooleanProperty PERSISTENT = BlockStateProperties.PERSISTENT;
     private static final int TICK_DELAY = 1;
 
-    protected BlockCrystalizedMucus() {
-        super(Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.1F).sound(BlockSoundSets.GLASS).noOcclusion().isSuffocating((s, s1, s2) -> false).isViewBlocking((s, s1, s2, box) -> false));
+    protected BlockCrystalizedMucus(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_YELLOW).strength(0.1F).sound(BlockSoundSets.GLASS).noOcclusion().isSuffocating((s, s1, s2) -> false).isViewBlocking((s, s1, s2, box) -> false));
         this.registerDefaultState(this.stateDefinition.any().setValue(DISTANCE, Integer.valueOf(7)).setValue(PERSISTENT, Boolean.valueOf(false)));
     }
 

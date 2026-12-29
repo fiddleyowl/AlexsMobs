@@ -2,7 +2,6 @@ package com.github.alexthe666.alexsmobs.block;
 
 import com.github.alexthe666.alexsmobs.tileentity.AMTileEntityRegistry;
 import com.github.alexthe666.alexsmobs.tileentity.TileEntityVoidWormBeak;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -28,20 +27,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 public class BlockVoidWormBeak extends BaseEntityBlock {
-    public static final MapCodec<BlockVoidWormBeak> CODEC = simpleCodec(p -> new BlockVoidWormBeak());
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
 
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private static final VoxelShape AABB = Block.box(0, 4, 0, 16, 12, 16);
     private static final VoxelShape AABB_VERTICAL = Block.box(0, 0, 4, 16, 16, 12);
 
-    public BlockVoidWormBeak() {
-        super(Properties.of().mapColor(MapColor.COLOR_PURPLE).noOcclusion().sound(BlockSoundSets.ANCIENT_DEBRIS).strength(1F).noCollision().requiresCorrectToolForDrops());
+    public BlockVoidWormBeak(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_PURPLE).noOcclusion().sound(BlockSoundSets.ANCIENT_DEBRIS).strength(1F).noCollision().requiresCorrectToolForDrops());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false));
     }
 

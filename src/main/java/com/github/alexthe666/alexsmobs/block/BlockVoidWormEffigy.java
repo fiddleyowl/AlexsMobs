@@ -31,8 +31,8 @@ public class BlockVoidWormEffigy extends Block {
     private static final VoxelShape WEST_SHAPE = Shapes.or(Block.box(9.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D),
             Block.box(0.0D, 4.0D, 4.0D, 10.0D, 12.0D, 12.0D));
 
-    public BlockVoidWormEffigy() {
-        super(Properties.of().mapColor(MapColor.COLOR_PINK).requiresCorrectToolForDrops().strength(1.5F));
+    public BlockVoidWormEffigy(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_PINK).requiresCorrectToolForDrops().strength(1.5F));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 

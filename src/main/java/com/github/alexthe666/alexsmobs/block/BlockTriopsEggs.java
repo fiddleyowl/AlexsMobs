@@ -8,13 +8,12 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.FrogspawnBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 
 public class BlockTriopsEggs extends FrogspawnBlock {
-    public BlockTriopsEggs() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noOcclusion().noCollision().sound(BlockSoundSets.FROGSPAWN).offsetType(OffsetType.XZ));
+    public BlockTriopsEggs(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_ORANGE).instabreak().noOcclusion().noCollision().sound(BlockSoundSets.FROGSPAWN).offsetType(OffsetType.XZ));
     }
 
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {

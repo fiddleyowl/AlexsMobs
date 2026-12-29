@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -26,8 +25,8 @@ public class BlockEnderResidue extends TransparentBlock {
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
     public static final BooleanProperty SLOW_DECAY = BooleanProperty.create("slow_decay");
 
-    public BlockEnderResidue() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).noOcclusion().postProcess((i, j, k) -> k).emissiveRendering(i -> true).lightLevel((i) -> 3).strength(0.2F).sound(BlockSoundSets.AMETHYST_BLOCK).randomTicks().noOcclusion());
+    public BlockEnderResidue(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_LIGHT_BLUE).noOcclusion().postProcess((i, j, k) -> k).emissiveRendering(i -> true).lightLevel((i) -> 3).strength(0.2F).sound(BlockSoundSets.AMETHYST_BLOCK).randomTicks().noOcclusion());
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, Integer.valueOf(0)).setValue(SLOW_DECAY, false));
     }
 

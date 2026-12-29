@@ -6,7 +6,6 @@ import com.github.alexthe666.alexsmobs.inventory.MenuTransmutationTable;
 import com.github.alexthe666.alexsmobs.message.MessageUpdateTransmutablesToDisplay;
 import com.github.alexthe666.alexsmobs.tileentity.AMTileEntityRegistry;
 import com.github.alexthe666.alexsmobs.tileentity.TileEntityTransmutationTable;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -40,12 +39,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 public class BlockTransmutationTable extends BaseEntityBlock implements AMSpecialRenderBlock {
-    public static final MapCodec<BlockTransmutationTable> CODEC = simpleCodec(p -> new BlockTransmutationTable());
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
 
     private static final Component CONTAINER_TITLE = Component.translatable("alexsmobs.container.transmutation_table");
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
@@ -55,8 +48,8 @@ public class BlockTransmutationTable extends BaseEntityBlock implements AMSpecia
     private static final VoxelShape NS_AABB = Shapes.or(BASE_AABB, ARMS_NS);
     private static final VoxelShape EW_AABB = Shapes.or(BASE_AABB, ARMS_EW);
 
-    public BlockTransmutationTable() {
-        super(Properties.of().pushReaction(PushReaction.IMMOVEABLE).mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.BLACK)).noOcclusion().lightLevel((block) -> 2).emissiveRendering(block -> true).sound(BlockSoundSets.STONE).strength(1F).requiresCorrectToolForDrops());
+    public BlockTransmutationTable(Properties properties) {
+        super(properties.pushReaction(PushReaction.IMMOVEABLE).mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.BLACK)).noOcclusion().lightLevel((block) -> 2).emissiveRendering(block -> true).sound(BlockSoundSets.STONE).strength(1F).requiresCorrectToolForDrops());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
