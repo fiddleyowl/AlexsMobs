@@ -11,7 +11,9 @@
     "MixinBrewingStandBlockEntity",
     "NoiseBasedChunkGeneratorAccessor"
   ],
-  "client": [],
+  "client": [
+    "client.FluidStateModelSetMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

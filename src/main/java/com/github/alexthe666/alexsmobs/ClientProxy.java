@@ -25,6 +25,7 @@ import com.github.alexthe666.alexsmobs.entity.util.RainbowUtil;
 import com.github.alexthe666.alexsmobs.inventory.AMMenuRegistry;
 import com.github.alexthe666.alexsmobs.item.*;
 import com.github.alexthe666.alexsmobs.tileentity.AMTileEntityRegistry;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -34,13 +35,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -53,11 +59,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.common.NeoForge;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.world.level.material.Fluids;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,6 +88,28 @@ public class ClientProxy extends CommonProxy {
         for (ModelProperty property : ModelProperty.values()) {
             event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, AlexsMobs.prefix(property.name().toLowerCase(Locale.ROOT)), property::type);
         }
+    }
+
+    private static void registerCarverTransform(RegisterClientExtensionsEvent event) {
+        event.registerItem(new IClientItemExtensions() {
+            @Override
+            public boolean applyCustomHandTransform(PoseStack matrixStackIn, PlayerRenderState playerState, HumanoidArm arm, ItemStack itemInHand, float partialTick, float equipProcess, float swingProcess) {
+                LocalPlayer player = Minecraft.getInstance().player;
+                if (player != null && player.getUseItem().getItem() instanceof ItemDimensionalCarver) {
+                    InteractionHand hand = player.getCurrentSwing() == null ? InteractionHand.MAIN_HAND : player.getCurrentSwing().hand();
+                    float f = player.getSwingAnimation(partialTick);
+                    // float f1 = Mth.lerp(event.getPartialTick(),
+                    // Minecraft.getInstance().player.xRotO,
+                    // Minecraft.getInstance().player.getXRot());
+                    float f5 = -0.4F * Mth.sin(Mth.sqrt(f) * Mth.PI);
+                    float f6 = 0.2F * Mth.sin(Mth.sqrt(f) * Mth.TWO_PI);
+                    float f10 = -0.2F * Mth.sin(f * Mth.PI);
+                    int l = hand.asArm(player.getMainArm()) == HumanoidArm.RIGHT ? 1 : -1;
+                    matrixStackIn.translate((float) l * f5, f6, f10);
+                }
+                return false;
+            }
+        }, AMItemRegistry.DIMENSIONAL_CARVER, AMItemRegistry.SHATTERED_DIMENSIONAL_CARVER);
     }
 
     private enum ModelProperty implements RangeSelectItemModelProperty {
@@ -280,6 +307,7 @@ public class ClientProxy extends CommonProxy {
         IEventBus bus = net.neoforged.fml.ModLoadingContext.get().getActiveContainer().getEventBus();
         bus.addListener(AMItemRenderProperties::registerModels);
         bus.addListener(ClientProxy::registerItemProperties);
+        bus.addListener(ClientProxy::registerCarverTransform);
         bus.addListener(ClientProxy::onBlockColors);
         bus.addListener(ClientLayerRegistry::onAddLayers);
         setupParticles(bus);
@@ -289,9 +317,6 @@ public class ClientProxy extends CommonProxy {
 
     public void clientInit() {
         NeoForge.EVENT_BUS.register(new ClientEvents());
-        // Set lava to translucent render layer for lava vision effect
-        ItemBlockRenderTypes.setRenderLayer(Fluids.LAVA, RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(Fluids.FLOWING_LAVA, RenderType.translucent());
         initializedRainbowBuffers = true;
     }
 
@@ -385,7 +410,7 @@ public class ClientProxy extends CommonProxy {
     }
 
     public void updateBiomeVisuals(int x, int z) {
-        Minecraft.getInstance().levelRenderer.setBlocksDirty(x - 32, 0, x - 32, z + 32, 255, z + 32);
+        Minecraft.getInstance().levelExtractor.setBlocksDirty(x - 32, 0, x - 32, z + 32, 255, z + 32);
     }
 
     public static void setupParticles(IEventBus modEventBus) {
@@ -437,7 +462,7 @@ public class ClientProxy extends CommonProxy {
 
     public boolean isFarFromCamera(double x, double y, double z) {
         Minecraft lvt_1_1_ = Minecraft.getInstance();
-        return lvt_1_1_.gameRenderer.getMainCamera().getPosition().distanceToSqr(x, y, z) >= 256.0D;
+        return lvt_1_1_.gameRenderer.mainCamera().position().distanceToSqr(x, y, z) >= 256.0D;
     }
 
     public void resetVoidPortalCreation(Player player) {
