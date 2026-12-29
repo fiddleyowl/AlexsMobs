@@ -147,8 +147,8 @@ public class EntityVoidWorm extends Monster {
     }
 
     @Override
-    public ItemEntity spawnAtLocation(ItemStack stack) {
-        ItemEntity itementity = this.spawnAtLocation(stack, 0.0F);
+    public ItemEntity spawnAtLocation(ServerLevel level, ItemStack stack) {
+        ItemEntity itementity = this.spawnAtLocation(level, stack, 0.0F);
         if (itementity != null) {
             itementity.setNoGravity(true);
             itementity.setGlowingTag(true);
@@ -157,8 +157,8 @@ public class EntityVoidWorm extends Monster {
         return itementity;
     }
 
-    // dropAllDeathLoot has different signature in 1.21 - takes ServerLevel and DamageSource
-    protected void dropAllDeathLoot(DamageSource source) {
+    @Override
+    protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
 
     }
 
@@ -399,31 +399,27 @@ public class EntityVoidWorm extends Monster {
 
     protected void tickDeath() {
         ++this.deathTime;
-        if (this.deathTime == (this.isSplitter() ? 20 : 80) && !this.level().isClientSide()) {
+        if (this.deathTime == (this.isSplitter() ? 20 : 80) && this.level() instanceof ServerLevel serverLevel) {
             DamageSource source = this.getLastDamageSource() == null ? damageSources().generic() : this.getLastDamageSource();
             Entity entity = source.getEntity();
 
             // In 1.21, getLootingLevel is removed from CommonHooks, use EnchantmentHelper directly if needed
             this.captureDrops(new java.util.ArrayList<>());
 
-            final boolean flag = this.lastHurtByPlayerTime > 0;
-            if (this.shouldDropLoot() && this.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
-                this.dropFromLootTable(source, flag);
-                // dropCustomDeathLoot takes ServerLevel in 1.21
-                if (this.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-                    this.dropCustomDeathLoot(serverLevel, source, flag);
-                }
+            final boolean flag = this.lastHurtByPlayerMemoryTime > 0;
+            if (this.shouldDropLoot(serverLevel)) {
+                this.dropFromLootTable(serverLevel, source, flag);
+                this.dropCustomDeathLoot(serverLevel, source, flag);
             }
-            this.dropEquipment();
-            // dropExperience takes an Entity parameter in 1.21
+            this.dropEquipment(serverLevel);
             if (entity != null) {
-                this.dropExperience(entity);
+                this.dropExperience(serverLevel, entity);
             }
 
             Collection<ItemEntity> drops = captureDrops(null);
 
             // In 1.21, onLivingDrops takes 4 params: (entity, source, drops, recentlyHit)
-            if (!net.neoforged.neoforge.common.CommonHooks.onLivingDrops(this, source, drops, lastHurtByPlayerTime > 0)){
+            if (!net.neoforged.neoforge.common.CommonHooks.onLivingDrops(this, source, drops, lastHurtByPlayerMemoryTime > 0)){
                 if(!drops.isEmpty()){
                     this.placeDropsSafely(drops);
                 }
@@ -659,7 +655,7 @@ public class EntityVoidWorm extends Monster {
             return;
         }
         boolean flag = false;
-        if (!this.level().isClientSide() && this.blockBreakCounter == 0 && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this)) {
+        if (!this.level().isClientSide() && this.blockBreakCounter == 0 && (level() instanceof ServerLevel griefLevel && net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, this))) {
             for (int a = (int) Math.round(this.getBoundingBox().minX); a <= (int) Math.round(this.getBoundingBox().maxX); a++) {
                 for (int b = (int) Math.round(this.getBoundingBox().minY) - 1; (b <= (int) Math.round(this.getBoundingBox().maxY) + 1) && (b <= 127); b++) {
                     for (int c = (int) Math.round(this.getBoundingBox().minZ); c <= (int) Math.round(this.getBoundingBox().maxZ); c++) {

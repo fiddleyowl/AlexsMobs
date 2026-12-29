@@ -274,7 +274,7 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
             return;
         }
         boolean flag = false;
-        if (!this.level().isClientSide() && this.blockBreakCounter == 0 && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this)) {
+        if (!this.level().isClientSide() && this.blockBreakCounter == 0 && (level() instanceof ServerLevel griefLevel && net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, this))) {
             final TagKey<Block> breakables = this.isCharging() && this.getTarget() != null && AMConfig.cachalotDestruction ? AMTagRegistry.CACHALOT_WHALE_BREAKABLES : AMTagRegistry.ORCA_BREAKABLES;
             for (int a = (int) Math.round(this.getBoundingBox().minX); a <= (int) Math.round(this.getBoundingBox().maxX); a++) {
                 for (int b = (int) Math.round(this.getBoundingBox().minY) - 1; (b <= (int) Math.round(this.getBoundingBox().maxY) + 1) && (b <= 127); b++) {
@@ -581,7 +581,7 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
                 this.whaleParts[l].zOld = avector3d[l].z;
             }
         }
-        if (!this.level().isClientSide()) {
+        if (this.level() instanceof ServerLevel dropLevel) {
             LivingEntity target = this.getTarget();
             if (target == null || !target.isAlive()) {
                 this.setGrabbing(false);
@@ -692,10 +692,10 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
                                     this.setCharging(false);
                                     if (target.getVehicle() instanceof final Boat boat) {
                                         for (int i = 0; i < 3; ++i) {
-                                            this.spawnAtLocation(boat.getVariant().getPlanks());
+                                            this.spawnAtLocation(dropLevel, boat.getVariant().getPlanks());
                                         }
                                         for (int j = 0; j < 2; ++j) {
-                                            this.spawnAtLocation(Items.STICK);
+                                            this.spawnAtLocation(dropLevel, Items.STICK);
                                         }
                                         target.removeVehicle();
                                         boat.hurt(this.damageSources().mobAttack(this), 1000);

@@ -527,7 +527,7 @@ public class EntityAnaconda extends Animal implements ISemiAquatic {
     }
 
     @Override
-    public void awardKillScore(Entity entity, int score, DamageSource src) {
+    public void awardKillScore(Entity entity, DamageSource src) {
         if(entity instanceof LivingEntity living){
             final TagValueOutput emptyNbt = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, living.registryAccess());
             ((LivingEntityAccessor) living).alexsmobs$addAdditionalSaveData(emptyNbt);
@@ -538,7 +538,7 @@ public class EntityAnaconda extends Animal implements ISemiAquatic {
                 ((EntityAnacondaPart) this.getChild()).setSwell(5);
 
         }
-        super.awardKillScore(entity, score, src);
+        super.awardKillScore(entity, src);
     }
 
     @Override

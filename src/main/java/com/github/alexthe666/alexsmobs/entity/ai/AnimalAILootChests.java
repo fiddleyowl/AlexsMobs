@@ -4,6 +4,7 @@ import com.github.alexthe666.alexsmobs.AlexsMobs;
 import com.github.alexthe666.alexsmobs.config.AMConfig;
 import com.github.alexthe666.alexsmobs.entity.EntityRaccoon;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -68,7 +69,7 @@ public class AnimalAILootChests extends MoveToBlockGoal {
             return false;
         }
         if (this.nextStartTick <= 0) {
-            if (!net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.entity.level(), this.entity)) {
+            if (!(this.entity.level() instanceof ServerLevel griefLevel && net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, this.entity))) {
                 return false;
             }
         }
@@ -128,7 +129,9 @@ public class AnimalAILootChests extends MoveToBlockGoal {
                             ItemStack duplicate = stack.copy();
                             duplicate.setCount(1);
                             if (!this.entity.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.entity.level().isClientSide()) {
-                                this.entity.spawnAtLocation(this.entity.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+                                if (this.entity.level() instanceof ServerLevel dropLevel) {
+                                    this.entity.spawnAtLocation(dropLevel, this.entity.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+                                }
                             }
                             this.entity.setItemInHand(InteractionHand.MAIN_HAND, duplicate);
                             if (entity instanceof EntityRaccoon) {

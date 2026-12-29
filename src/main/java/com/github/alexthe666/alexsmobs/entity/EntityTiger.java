@@ -212,9 +212,9 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
 
     //killEntity
     @Override
-    public void awardKillScore(Entity entity, int score, DamageSource src) {
+    public void awardKillScore(Entity entity, DamageSource src) {
         this.heal(5);
-        super.awardKillScore(entity, score, src);
+        super.awardKillScore(entity, src);
     }
 
     public void travel(Vec3 vec3d) {

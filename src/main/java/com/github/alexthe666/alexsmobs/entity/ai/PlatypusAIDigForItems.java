@@ -85,7 +85,7 @@ public class PlatypusAIDigForItems extends Goal {
                 List<ItemStack> lootList = getItemStacks(platypus);
                 if (lootList.size() > 0) {
                     for (ItemStack stack : lootList) {
-                        ItemEntity e = this.platypus.spawnAtLocation(stack.copy());
+                        ItemEntity e = this.platypus.level() instanceof ServerLevel dropLevel ? this.platypus.spawnAtLocation(dropLevel, stack.copy()) : null;
                         e.needsSync = true;
                         e.setDeltaMovement(e.getDeltaMovement().multiply(0.2, 0.2, 0.2));
                     }

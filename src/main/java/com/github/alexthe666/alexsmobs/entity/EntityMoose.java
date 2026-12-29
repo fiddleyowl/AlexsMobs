@@ -209,7 +209,9 @@ public class EntityMoose extends Animal implements IAnimatedEntity {
         if (timeUntilAntlerDrop == 0) {
             if (this.isAntlered()) {
                 this.setAntlered(false);
-                this.spawnAtLocation(new ItemStack(AMItemRegistry.MOOSE_ANTLER.get()));
+                if (this.level() instanceof ServerLevel dropLevel) {
+                    this.spawnAtLocation(dropLevel, new ItemStack(AMItemRegistry.MOOSE_ANTLER.get()));
+                }
                 timeUntilAntlerDrop = 2 * DAY + this.random.nextInt(3) * DAY;
             } else {
                 this.setAntlered(true);

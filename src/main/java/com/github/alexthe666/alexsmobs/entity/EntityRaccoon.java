@@ -173,11 +173,11 @@ public class EntityRaccoon extends TamableAnimal implements IAnimatedEntity, IFo
         return true;
     }
 
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
         if (this.getColor() != null) {
             if (!this.level().isClientSide()) {
-                this.spawnAtLocation(this.getCarpetItemBeingWorn());
+                this.spawnAtLocation(level, this.getCarpetItemBeingWorn());
             }
             this.setColor(null);
         }
@@ -214,8 +214,8 @@ public class EntityRaccoon extends TamableAnimal implements IAnimatedEntity, IFo
             this.level().broadcastEntityEvent(this, (byte) 93);
             return InteractionResult.SUCCESS;
         } else if (this.isTame() && !this.getMainHandItem().isEmpty()) {
-            if (!this.level().isClientSide()) {
-                this.spawnAtLocation(this.getMainHandItem().copy());
+            if (this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, this.getMainHandItem().copy());
             }
             this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             pickupItemCooldown = 60;
@@ -224,7 +224,9 @@ public class EntityRaccoon extends TamableAnimal implements IAnimatedEntity, IFo
             DyeColor color = EntityElephant.getCarpetColor(itemstack);
             if (color != this.getColor()) {
                 if (this.getColor() != null) {
-                    this.spawnAtLocation(this.getCarpetItemBeingWorn());
+                    if (this.level() instanceof ServerLevel dropLevel) {
+                        this.spawnAtLocation(dropLevel, this.getCarpetItemBeingWorn());
+                    }
                 }
                 this.gameEvent(GameEvent.ENTITY_INTERACT);
                 this.playSound(SoundEvents.LLAMA_SWAG.value(), 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
@@ -237,7 +239,9 @@ public class EntityRaccoon extends TamableAnimal implements IAnimatedEntity, IFo
             this.gameEvent(GameEvent.ENTITY_INTERACT);
             this.playSound(SoundEvents.SHEEP_SHEAR, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             if (this.getColor() != null) {
-                this.spawnAtLocation(this.getCarpetItemBeingWorn());
+                if (this.level() instanceof ServerLevel dropLevel) {
+                    this.spawnAtLocation(dropLevel, this.getCarpetItemBeingWorn());
+                }
             }
             this.setColor(null);
             return InteractionResult.SUCCESS;
@@ -247,8 +251,8 @@ public class EntityRaccoon extends TamableAnimal implements IAnimatedEntity, IFo
                 copy.setCount(1);
                 this.setItemInHand(InteractionHand.MAIN_HAND, copy);
                 this.onEatItem();
-                if (itemstack.hasCraftingRemainingItem()) {
-                    this.spawnAtLocation(itemstack.getCraftingRemainingItem());
+                if (itemstack.getCraftingRemainder() != null && this.level() instanceof ServerLevel dropLevel) {
+                    this.spawnAtLocation(dropLevel, itemstack.getCraftingRemainder().create());
                 }
                 if (!player.isCreative()) {
                     itemstack.shrink(1);
@@ -414,8 +418,8 @@ public class EntityRaccoon extends TamableAnimal implements IAnimatedEntity, IFo
                 lookForWaterBeforeEatingTimer--;
             } else if (!isWashing() && canTargetItem(this.getMainHandItem())) {
                 onEatItem();
-                if (this.getMainHandItem().hasCraftingRemainingItem()) {
-                    this.spawnAtLocation(this.getMainHandItem().getCraftingRemainingItem());
+                if (this.getMainHandItem().getCraftingRemainder() != null && this.level() instanceof ServerLevel dropLevel) {
+                    this.spawnAtLocation(dropLevel, this.getMainHandItem().getCraftingRemainder().create());
                 }
                 this.getMainHandItem().shrink(1);
             }
@@ -606,7 +610,9 @@ public class EntityRaccoon extends TamableAnimal implements IAnimatedEntity, IFo
         ItemStack duplicate = e.getItem().copy();
         duplicate.setCount(1);
         if (!this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.level().isClientSide()) {
-            this.spawnAtLocation(this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+            if (this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+            }
         }
         Entity thrower = e.getOwner();
         if (e.getItem().is(AMTagRegistry.RACCOON_TEAMING_FOODS) && thrower != null && bondWithBlueJays(thrower.getUUID())) {

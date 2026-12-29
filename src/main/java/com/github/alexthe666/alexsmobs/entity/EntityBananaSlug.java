@@ -249,7 +249,9 @@ public class EntityBananaSlug extends Animal {
             }
         }
         if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.timeUntilSlime <= 0) {
-            this.spawnAtLocation(AMItemRegistry.BANANA_SLUG_SLIME.get());
+            if (this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, AMItemRegistry.BANANA_SLUG_SLIME.get());
+            }
             this.timeUntilSlime = this.random.nextInt(12000) + 24000;
         }
     }

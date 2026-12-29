@@ -124,17 +124,19 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
     }
 
     //killEntity
-    public void awardKillScore(Entity entity, int score, DamageSource src) {
+    public void awardKillScore(Entity entity, DamageSource src) {
         if(entity instanceof LivingEntity living){
             if(living.getType() == EntityTypes.SHULKER){
                 TagValueOutput fishNbt = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, living.registryAccess());
                 ((LivingEntityAccessor) living).alexsmobs$addAdditionalSaveData(fishNbt);
                 fishNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.identifier().toString());
                 ((LivingEntityAccessor) living).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, living.registryAccess(), fishNbt.buildResult()));
-                living.spawnAtLocation(Items.SHULKER_SHELL);
+                if (living.level() instanceof ServerLevel dropLevel) {
+                    living.spawnAtLocation(dropLevel, Items.SHULKER_SHELL);
+                }
             }
         }
-        super.awardKillScore(entity, score, src);
+        super.awardKillScore(entity, src);
     }
 
     public static boolean canMantisShrimpSpawn(EntityType type, LevelAccessor worldIn, EntitySpawnReason reason, BlockPos pos, RandomSource randomIn) {
@@ -360,7 +362,9 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
                     itemstack.shrink(1);
                     return InteractionResult.SUCCESS;
                 } else {
-                    this.spawnAtLocation(this.getMainHandItem().copy());
+                    if (this.level() instanceof ServerLevel dropLevel) {
+                        this.spawnAtLocation(dropLevel, this.getMainHandItem().copy());
+                    }
                     this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     return InteractionResult.SUCCESS;
                 }

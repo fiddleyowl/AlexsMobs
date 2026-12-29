@@ -275,8 +275,8 @@ public class EntityToucan extends Animal implements ITargetsDroppedItems {
                 this.heal(4);
                 this.gameEvent(GameEvent.EAT);
                 this.playSound(SoundEvents.GENERIC_EAT, this.getSoundVolume(), this.getVoicePitch());
-                if (this.getMainHandItem().hasCraftingRemainingItem()) {
-                    this.spawnAtLocation(this.getMainHandItem().getCraftingRemainingItem());
+                if (this.getMainHandItem().getCraftingRemainder() != null && this.level() instanceof ServerLevel dropLevel) {
+                    this.spawnAtLocation(dropLevel, this.getMainHandItem().getCraftingRemainder().create());
                 }
                 final var mainHandItem = this.getMainHandItem();
                 if (mainHandItem.is(AMTagRegistry.TOUCAN_GOLDEN_FOODS)) {
@@ -554,7 +554,9 @@ public class EntityToucan extends Animal implements ITargetsDroppedItems {
         ItemStack duplicate = e.getItem().copy();
         duplicate.setCount(1);
         if (!this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.level().isClientSide()) {
-            this.spawnAtLocation(this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+            if (this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+            }
         }
         peck();
         this.setFlying(true);

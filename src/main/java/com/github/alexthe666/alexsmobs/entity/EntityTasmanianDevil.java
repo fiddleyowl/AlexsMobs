@@ -107,7 +107,7 @@ public class EntityTasmanianDevil extends Animal implements IAnimatedEntity, ITa
 
     public void killed(ServerLevel world, LivingEntity entity) {
         if(this.getRandom().nextBoolean() && (entity instanceof Animal || entity.is(net.minecraft.tags.EntityTypeTags.UNDEAD))){
-            entity.spawnAtLocation(new ItemStack(Items.BONE));
+            entity.spawnAtLocation(world, new ItemStack(Items.BONE));
         }
     }
 
@@ -241,7 +241,9 @@ public class EntityTasmanianDevil extends Animal implements IAnimatedEntity, ITa
         if (itemstack.is(AMTagRegistry.TASMANIAN_DEVIL_HOWLING_FOODS) && this.getAnimation() != ANIMATION_HOWL) {
             this.gameEvent(GameEvent.EAT);
             this.playSound(SoundEvents.FOX_EAT, this.getSoundVolume(), this.getVoicePitch());
-            this.spawnAtLocation(item.getCraftingRemainingItem(itemstack));
+            if (this.level() instanceof ServerLevel dropLevel && itemstack.getCraftingRemainder() != null) {
+                this.spawnAtLocation(dropLevel, itemstack.getCraftingRemainder().create());
+            }
             if (!player.isCreative()) {
                 itemstack.shrink(1);
             }
@@ -315,7 +317,9 @@ public class EntityTasmanianDevil extends Animal implements IAnimatedEntity, ITa
     public void dropBonemeal(){
         ItemStack stack = new ItemStack(Items.BONE_MEAL);
         for(int i = 0; i < 3 + random.nextInt(1); i++){
-            this.spawnAtLocation(stack);
+            if (this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, stack);
+            }
         }
     }
 }

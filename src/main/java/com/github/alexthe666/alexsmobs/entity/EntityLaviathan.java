@@ -361,16 +361,16 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic,
         return (double) this.getBbHeight() - 0.4F;
     }
 
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
         if (this.hasBodyGear()) {
             if (!this.level().isClientSide()) {
-                this.spawnAtLocation(AMItemRegistry.STRADDLE_SADDLE.get());
+                this.spawnAtLocation(level, AMItemRegistry.STRADDLE_SADDLE.get());
             }
         }
         if (this.hasHeadGear()) {
             if (!this.level().isClientSide()) {
-                this.spawnAtLocation(AMItemRegistry.STRADDLE_HELMET.get());
+                this.spawnAtLocation(level, AMItemRegistry.STRADDLE_HELMET.get());
             }
         }
         this.setBodyGear(false);
@@ -743,7 +743,7 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic,
             return;
         }
         boolean flag = false;
-        if (!this.level().isClientSide() && this.isVehicle() && this.blockBreakCounter == 0 && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this)) {
+        if (!this.level().isClientSide() && this.isVehicle() && this.blockBreakCounter == 0 && (level() instanceof ServerLevel griefLevel && net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, this))) {
             for (int a = (int) Math.round(this.getBoundingBox().minX); a <= (int) Math.round(this.getBoundingBox().maxX); a++) {
                 for (int b = (int) Math.round(this.getBoundingBox().minY) - 1; (b <= (int) Math.round(this.getBoundingBox().maxY) + 1) && (b <= 127); b++) {
                     for (int c = (int) Math.round(this.getBoundingBox().minZ); c <= (int) Math.round(this.getBoundingBox().maxZ); c++) {

@@ -403,8 +403,8 @@ public class EntityGorilla extends TamableAnimal implements IAnimatedEntity, ITa
                             this.level().broadcastEntityEvent(this, (byte) 6);
                         }
                     }
-                    if (stack.hasCraftingRemainingItem()) {
-                        this.spawnAtLocation(stack.getCraftingRemainingItem());
+                    if (stack.getCraftingRemainder() != null && this.level() instanceof ServerLevel dropLevel) {
+                        this.spawnAtLocation(dropLevel, stack.getCraftingRemainder().create());
                     }
                     stack.shrink(1);
                 }
@@ -522,7 +522,9 @@ public class EntityGorilla extends TamableAnimal implements IAnimatedEntity, ITa
         ItemStack duplicate = targetEntity.getItem().copy();
         duplicate.setCount(1);
         if (!this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.level().isClientSide()) {
-            this.spawnAtLocation(this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+            if (this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+            }
         }
         this.setItemInHand(InteractionHand.MAIN_HAND, duplicate);
         Entity thrower = targetEntity.getOwner();

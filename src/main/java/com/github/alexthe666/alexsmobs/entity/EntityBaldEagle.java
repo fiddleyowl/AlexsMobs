@@ -352,8 +352,8 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
             this.level().broadcastEntityEvent(this, (byte) 7);
             return InteractionResult.CONSUME;
         } else if (itemstack.is(AMTagRegistry.BALD_EAGLE_TAMEABLES)) {
-            if (itemstack.hasCraftingRemainingItem() && !player.getAbilities().instabuild) {
-                this.spawnAtLocation(itemstack.getCraftingRemainingItem());
+            if (itemstack.getCraftingRemainder() != null && !player.getAbilities().instabuild && this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, itemstack.getCraftingRemainder().create());
             }
             if (!player.isCreative()) {
                 itemstack.shrink(1);
@@ -385,7 +385,9 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                         itemstack.shrink(1);
                     }
                 }
-                this.spawnAtLocation(AMItemRegistry.FALCONRY_HOOD.get());
+                if (this.level() instanceof ServerLevel dropLevel) {
+                    this.spawnAtLocation(dropLevel, AMItemRegistry.FALCONRY_HOOD.get());
+                }
                 this.setCap(false);
                 return InteractionResult.SUCCESS;
             } else if (!this.isBaby() && getRidingFalcons(player) <= 0 && (player.getItemInHand(InteractionHand.MAIN_HAND).getItem() == AMItemRegistry.FALCONRY_GLOVE.get() || player.getItemInHand(InteractionHand.OFF_HAND).getItem() == AMItemRegistry.FALCONRY_GLOVE.get())) {
@@ -835,8 +837,8 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
     // Note: For tamed eagles, awardKillScore is called on the PLAYER (owner), not the eagle.
     // The bald eagle challenge advancement is triggered via LivingDeathEvent in ServerEvents instead.
     @Override
-    public void awardKillScore(Entity entity, int score, DamageSource src) {
-        super.awardKillScore(entity, score, src);
+    public void awardKillScore(Entity entity, DamageSource src) {
+        super.awardKillScore(entity, src);
     }
 
 

@@ -60,6 +60,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -419,7 +420,9 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
                     itemstack.shrink(1);
                     return InteractionResult.SUCCESS;
                 } else {
-                    this.spawnAtLocation(this.getMainHandItem().copy());
+                    if (this.level() instanceof ServerLevel dropLevel) {
+                        this.spawnAtLocation(dropLevel, this.getMainHandItem().copy());
+                    }
                     this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     return InteractionResult.SUCCESS;
                 }
@@ -885,7 +888,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
     }
 
     private void creeperExplode() {
-        boolean flag = this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+        boolean flag = (this.level() instanceof ServerLevel ruleLevel && ruleLevel.getGameRules().get(GameRules.MOB_GRIEFING));
         Level.ExplosionInteraction interaction = flag ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE;
         level().explode(this, this.getX(), this.getY(), this.getZ(), 1 + random.nextFloat(), false, interaction);
     }

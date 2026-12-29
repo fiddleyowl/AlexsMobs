@@ -398,11 +398,11 @@ public class EntityAlligatorSnappingTurtle extends Animal implements ISemiAquati
     public void shear(SoundSource category) {
         this.level().playSound(null, this, SoundEvents.SHEEP_SHEAR, category, 1.0F, 1.0F);
         this.gameEvent(GameEvent.ENTITY_INTERACT);
-        if (!this.level().isClientSide()) {
+        if (this.level() instanceof ServerLevel dropLevel) {
             if (random.nextFloat() < this.getMoss() * 0.05F) {
-                this.spawnAtLocation(AMItemRegistry.SPIKED_SCUTE.get());
+                this.spawnAtLocation(dropLevel, AMItemRegistry.SPIKED_SCUTE.get());
             } else {
-                this.spawnAtLocation(Items.SEAGRASS);
+                this.spawnAtLocation(dropLevel, Items.SEAGRASS);
             }
             this.setMoss(0);
         }

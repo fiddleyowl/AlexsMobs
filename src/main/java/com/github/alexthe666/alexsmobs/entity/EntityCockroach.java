@@ -200,7 +200,9 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
         } else if (lvt_3_1_.getItem() != AMItemRegistry.MARACA.get() && this.isAlive() && this.hasMaracas()) {
             this.setMaracas(false);
             this.setDancing(false);
-            this.spawnAtLocation(new ItemStack(AMItemRegistry.MARACA.get()));
+            if (this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, new ItemStack(AMItemRegistry.MARACA.get()));
+            }
             return InteractionResult.SUCCESS;
         } else {
             return super.mobInteract(p_230254_1_, p_230254_2_);
@@ -310,7 +312,7 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
             laCucarachaTimer = 0;
         }
         if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.timeUntilNextEgg <= 0) {
-           ItemEntity dropped = this.spawnAtLocation(AMItemRegistry.COCKROACH_OOTHECA.get());
+           ItemEntity dropped = this.level() instanceof ServerLevel dropLevel ? this.spawnAtLocation(dropLevel, AMItemRegistry.COCKROACH_OOTHECA.get()) : null;
            if(dropped != null){
                dropped.setDefaultPickUpDelay();
            }
@@ -423,8 +425,8 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
         if (e.getItem().getItem() == AMItemRegistry.MARACA.get()) {
             this.setMaracas(true);
         } else {
-            if (e.getItem().hasCraftingRemainingItem()) {
-                this.spawnAtLocation(e.getItem().getCraftingRemainingItem().copy());
+            if (e.getItem().getCraftingRemainder() != null && this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, e.getItem().getCraftingRemainder().create());
             }
             this.heal(5);
             if (e.getItem().is(AMTagRegistry.COCKROACH_FOODSTUFFS)) {

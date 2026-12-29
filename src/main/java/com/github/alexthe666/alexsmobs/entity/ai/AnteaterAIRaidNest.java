@@ -55,7 +55,7 @@ public class AnteaterAIRaidNest extends MoveToBlockGoal {
         List<ItemStack> lootList = getItemStacks(anteater);
         if (lootList.size() > 0) {
             for (ItemStack stack : lootList) {
-                ItemEntity e = this.anteater.spawnAtLocation(stack.copy());
+                ItemEntity e = this.anteater.level() instanceof ServerLevel dropLevel ? this.anteater.spawnAtLocation(dropLevel, stack.copy()) : null;
                 e.needsSync = true;
                 e.setDeltaMovement(e.getDeltaMovement().multiply(0.2, 0.2, 0.2));
             }
@@ -134,7 +134,7 @@ public class AnteaterAIRaidNest extends MoveToBlockGoal {
     }
 
     private void breakHiveEffect(){
-        if (net.neoforged.neoforge.event.EventHooks.canEntityGrief(anteater.level(), anteater)) {
+        if ((anteater.level() instanceof ServerLevel griefLevel && net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, anteater))) {
             BlockState blockstate = anteater.level().getBlockState(this.blockPos);
             if (blockstate.is(AMBlockRegistry.LEAFCUTTER_ANTHILL.get())) {
                 if (anteater.level().getBlockEntity(this.blockPos) instanceof TileEntityLeafcutterAnthill) {
@@ -154,7 +154,7 @@ public class AnteaterAIRaidNest extends MoveToBlockGoal {
     }
 
     private void eatHive() {
-        if (net.neoforged.neoforge.event.EventHooks.canEntityGrief(anteater.level(), anteater)) {
+        if ((anteater.level() instanceof ServerLevel griefLevel && net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, anteater))) {
             BlockState blockstate = anteater.level().getBlockState(this.blockPos);
             if (blockstate.is(AMBlockRegistry.LEAFCUTTER_ANTHILL.get())) {
                 if (anteater.level().getBlockEntity(this.blockPos) instanceof TileEntityLeafcutterAnthill) {

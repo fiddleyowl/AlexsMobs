@@ -379,7 +379,9 @@ public class ServerEvents {
                         player.awardStat(Stats.ITEM_USED.get(Items.GLASS_BOTTLE));
                         player.igniteForSeconds(6);
                         if (!player.addItem(new ItemStack(AMItemRegistry.LAVA_BOTTLE.get()))) {
-                            player.spawnAtLocation(new ItemStack(AMItemRegistry.LAVA_BOTTLE.get()));
+                            if (player.level() instanceof ServerLevel dropLevel) {
+                                player.spawnAtLocation(dropLevel, new ItemStack(AMItemRegistry.LAVA_BOTTLE.get()));
+                            }
                         }
                         player.swing(event.getHand());
                         if (!player.isCreative()) {
@@ -396,7 +398,9 @@ public class ServerEvents {
         if (event.getTarget() instanceof LivingEntity living) {
             if (!event.getEntity().isShiftKeyDown() && VineLassoUtil.hasLassoData(living)) {
                 if (!event.getEntity().level().isClientSide()) {
-                    event.getTarget().spawnAtLocation(new ItemStack(AMItemRegistry.VINE_LASSO.get()));
+                    if (event.getTarget().level() instanceof ServerLevel dropLevel) {
+                        event.getTarget().spawnAtLocation(dropLevel, new ItemStack(AMItemRegistry.VINE_LASSO.get()));
+                    }
                 }
                 VineLassoUtil.lassoTo(null, living);
                 event.setCanceled(true);

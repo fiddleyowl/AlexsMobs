@@ -321,16 +321,16 @@ public class EntityTusklin extends Animal implements IAnimatedEntity {
         this.entityData.set(SADDLED, Boolean.valueOf(saddled));
     }
 
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
         if (this.isSaddled()) {
             if (!this.level().isClientSide()) {
-                this.spawnAtLocation(Items.SADDLE);
+                this.spawnAtLocation(level, Items.SADDLE);
             }
         }
         if (!this.getShoeStack().isEmpty()) {
             if (!this.level().isClientSide()) {
-                this.spawnAtLocation(this.getShoeStack().copy());
+                this.spawnAtLocation(level, this.getShoeStack().copy());
             }
         }
         this.setSaddled(false);
@@ -349,11 +349,11 @@ public class EntityTusklin extends Animal implements IAnimatedEntity {
         super.tick();
         if(isInNether()) {
             conversionTime++;
-            if (conversionTime > 300 && !this.level().isClientSide()) {
+            if (conversionTime > 300 && this.level() instanceof ServerLevel serverLevel) {
                 Hoglin hoglin = this.convertTo(EntityTypes.HOGLIN, false);
                 if(hoglin != null){
                     hoglin.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0));
-                    this.dropEquipment();
+                    this.dropEquipment(serverLevel);
                     level().addFreshEntity(hoglin);
                     this.remove(RemovalReason.DISCARDED);
                 }

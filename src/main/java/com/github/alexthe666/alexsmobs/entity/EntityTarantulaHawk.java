@@ -53,6 +53,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.HitResult;
@@ -464,7 +465,9 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
                     itemstack.shrink(1);
                     return InteractionResult.SUCCESS;
                 } else {
-                    this.spawnAtLocation(this.getMainHandItem().copy());
+                    if (this.level() instanceof ServerLevel dropLevel) {
+                        this.spawnAtLocation(dropLevel, this.getMainHandItem().copy());
+                    }
                     this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     return InteractionResult.SUCCESS;
                 }
@@ -530,7 +533,7 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
         animalEntity.resetLove();
         world.broadcastEntityEvent(this, (byte) 7);
         world.broadcastEntityEvent(this, (byte) 18);
-        if (world.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+        if (world.getGameRules().get(GameRules.MOB_DROPS)) {
             world.addFreshEntity(new ExperienceOrb(world, this.getX(), this.getY(), this.getZ(), this.getRandom().nextInt(7) + 1));
         }
 

@@ -206,10 +206,10 @@ public class EntityKangaroo extends TamableAnimal implements ContainerListener, 
     }
 
 
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
         for (int i = 0; i < kangarooInventory.getContainerSize(); i++) {
-            this.spawnAtLocation(kangarooInventory.getItem(i));
+            this.spawnAtLocation(level, kangarooInventory.getItem(i));
         }
         kangarooInventory.clearContent();
     }

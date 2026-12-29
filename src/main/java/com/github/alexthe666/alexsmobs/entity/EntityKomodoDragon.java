@@ -211,7 +211,9 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
             slaughterCooldown--;
         }
         if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.timeUntilSpit <= 0) {
-            this.spawnAtLocation(AMItemRegistry.KOMODO_SPIT.get());
+            if (this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, AMItemRegistry.KOMODO_SPIT.get());
+            }
             this.timeUntilSpit = this.random.nextInt(12000) + 24000;
         }
         if(riderAttackCooldown > 0){
@@ -377,7 +379,9 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
                 return InteractionResult.SUCCESS;
             }else if(itemstack.is(net.minecraft.world.item.Items.SHEARS) && this.isSaddled()){
                 this.setSaddled(false);
-                this.spawnAtLocation(Items.SADDLE);
+                if (this.level() instanceof ServerLevel dropLevel) {
+                    this.spawnAtLocation(dropLevel, Items.SADDLE);
+                }
                 return InteractionResult.SUCCESS;
             }else{
                 if(!player.isShiftKeyDown() && !this.isBaby() && this.isSaddled()){
@@ -508,11 +512,11 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
     public void playJostleSound() {
     }
 
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
         if (this.isSaddled()) {
             if (!this.level().isClientSide()) {
-                this.spawnAtLocation(Items.SADDLE);
+                this.spawnAtLocation(level, Items.SADDLE);
             }
         }
         this.setSaddled(false);

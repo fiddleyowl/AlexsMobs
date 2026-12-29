@@ -427,7 +427,9 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
                 return InteractionResult.SUCCESS;
             } else if (itemstack.is(net.minecraft.world.item.Items.SHEARS) && this.isPotted()) {
                 this.setPotted(false);
-                this.spawnAtLocation(Items.FLOWER_POT);
+                if (this.level() instanceof ServerLevel dropLevel) {
+                    this.spawnAtLocation(dropLevel, Items.FLOWER_POT);
+                }
                 return InteractionResult.SUCCESS;
             } else if(this.isPotted() && player.isShiftKeyDown()){
                 ItemStack fish = getFishBucket();
@@ -479,11 +481,11 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
         return this.getCommand() == 1;
     }
 
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
         if (this.isPotted()) {
             if (!this.level().isClientSide()) {
-                this.spawnAtLocation(Items.FLOWER_POT);
+                this.spawnAtLocation(level, Items.FLOWER_POT);
             }
         }
     }

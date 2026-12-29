@@ -440,8 +440,8 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
                            this.level().broadcastEntityEvent(this, (byte)6);
                        }
                     }
-                    if(stack.hasCraftingRemainingItem()){
-                        this.spawnAtLocation(stack.getCraftingRemainingItem());
+                    if (stack.getCraftingRemainder() != null && this.level() instanceof ServerLevel dropLevel) {
+                        this.spawnAtLocation(dropLevel, stack.getCraftingRemainder().create());
                     }
                     stack.shrink(1);
                 }
@@ -532,7 +532,9 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
             this.setOrderedToSit(false);
         }
         if (!this.level().isClientSide() && this.isAlive() && isTame() && !this.isBaby() && --this.timeUntilNextFur <= 0) {
-            this.spawnAtLocation(AMItemRegistry.BEAR_FUR.get());
+            if (this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, AMItemRegistry.BEAR_FUR.get());
+            }
             this.timeUntilNextFur = this.random.nextInt(24000) + 24000;
         }
         if(snowTimer > 0){
@@ -725,7 +727,9 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
         ItemStack duplicate = targetEntity.getItem().copy();
         duplicate.setCount(1);
         if (!this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.level().isClientSide()) {
-            this.spawnAtLocation(this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+            if (this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+            }
         }
         this.setItemInHand(InteractionHand.MAIN_HAND, duplicate);
         Entity thrower = targetEntity.getOwner();

@@ -105,7 +105,9 @@ public class EntityVineLasso extends Entity {
         ItemStack item = new ItemStack(AMItemRegistry.VINE_LASSO.get());
         if(!this.isRemoved()){
             if (!(entity instanceof Player) || !((Player) entity).addItem(item)) {
-                this.spawnAtLocation(item);
+                if (this.level() instanceof ServerLevel dropLevel) {
+                    this.spawnAtLocation(dropLevel, item);
+                }
             }
         }
         this.remove(RemovalReason.DISCARDED);

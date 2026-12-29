@@ -159,7 +159,9 @@ public class EntityHammerheadShark extends WaterAnimal {
                             shark.doHurtTarget(attackLevel, prey);
                         }
                         if(shark.random.nextFloat() < 0.3F){
-                            shark.spawnAtLocation(new ItemStack(AMItemRegistry.SHARK_TOOTH.get()));
+                            if (shark.level() instanceof ServerLevel dropLevel) {
+                                shark.spawnAtLocation(dropLevel, new ItemStack(AMItemRegistry.SHARK_TOOTH.get()));
+                            }
                         }
                         stop();
                     }

@@ -283,10 +283,10 @@ public class EntityCapuchinMonkey extends TamableAnimal implements IAnimatedEnti
         super.travel(vec3d);
     }
 
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
         if (hasDart()) {
-            this.spawnAtLocation(AMItemRegistry.ANCIENT_DART.get());
+            this.spawnAtLocation(level, AMItemRegistry.ANCIENT_DART.get());
         }
     }
 
@@ -518,7 +518,9 @@ public class EntityCapuchinMonkey extends TamableAnimal implements IAnimatedEnti
         this.playSound(SoundEvents.CAT_EAT, this.getSoundVolume(), this.getVoicePitch());
         if (e.getItem().is(AMTagRegistry.BANANAS)) {
             if (getRandom().nextInt(4) == 0) {
-                this.spawnAtLocation(new ItemStack(AMBlockRegistry.BANANA_PEEL.get()));
+                if (this.level() instanceof ServerLevel dropLevel) {
+                    this.spawnAtLocation(dropLevel, new ItemStack(AMBlockRegistry.BANANA_PEEL.get()));
+                }
             }
         }
 

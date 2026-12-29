@@ -65,7 +65,7 @@ public class SealAIDiveForItems extends Goal {
             if (seal.distanceTo(thrower) < 2D) {
                 ItemStack stack = seal.getMainHandItem().copy();
                 seal.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                ItemEntity item = seal.spawnAtLocation(stack);
+                ItemEntity item = seal.level() instanceof ServerLevel dropLevel ? seal.spawnAtLocation(dropLevel, stack) : null;
                 if (item != null) {
                     double d0 = thrower.getX() - this.seal.getX();
                     double d1 = thrower.getEyeY() - this.seal.getEyeY();
@@ -105,7 +105,9 @@ public class SealAIDiveForItems extends Goal {
                         copy = copy.copy();
                         this.seal.setItemInHand(InteractionHand.MAIN_HAND, copy);
                         for (ItemStack stack : lootList) {
-                            this.seal.spawnAtLocation(stack.copy());
+                            if (this.seal.level() instanceof ServerLevel dropLevel) {
+                                this.seal.spawnAtLocation(dropLevel, stack.copy());
+                            }
                         }
                         this.returnToPlayer = true;
                     }
@@ -130,7 +132,9 @@ public class SealAIDiveForItems extends Goal {
         returnToPlayer = false;
         seal.fishFeedings = 0;
         if(!seal.getMainHandItem().isEmpty()){
-            seal.spawnAtLocation(seal.getMainHandItem().copy());
+            if (seal.level() instanceof ServerLevel dropLevel) {
+                seal.spawnAtLocation(dropLevel, seal.getMainHandItem().copy());
+            }
             seal.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
     }

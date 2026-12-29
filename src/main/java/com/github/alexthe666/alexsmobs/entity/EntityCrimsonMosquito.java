@@ -601,7 +601,9 @@ public class EntityCrimsonMosquito extends Monster {
         Item item = itemstack.getItem();
         InteractionResult type = super.mobInteract(player, hand);
         if (item == AMItemRegistry.WARPED_MIXTURE.get() && !this.isSick()) {
-            this.spawnAtLocation(item.getCraftingRemainingItem(itemstack));
+            if (this.level() instanceof ServerLevel dropLevel && itemstack.getCraftingRemainder() != null) {
+                this.spawnAtLocation(dropLevel, itemstack.getCraftingRemainder().create());
+            }
             if (!player.isCreative()) {
                 itemstack.shrink(1);
             }

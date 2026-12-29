@@ -211,7 +211,9 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
                     drop = true;
                 }
                 if(drop){
-                    spawnAtLocation(this.getItemStack().copy());
+                    if (level() instanceof ServerLevel dropLevel) {
+                        spawnAtLocation(dropLevel, this.getItemStack().copy());
+                    }
                 }
                 this.discard();
             }

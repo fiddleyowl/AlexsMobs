@@ -141,11 +141,11 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
         }
     }
 
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
         if (this.catfishInventory != null) {
             for (int i = 0; i < catfishInventory.getContainerSize(); i++) {
-                this.spawnAtLocation(catfishInventory.getItem(i));
+                this.spawnAtLocation(level, catfishInventory.getItem(i));
             }
             catfishInventory.clearContent();
         }

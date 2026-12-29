@@ -625,7 +625,9 @@ public class EntityGiantSquid extends WaterAnimal implements IMultipartEntity {
             if (random.nextFloat() <= 0.3F) {
                 this.setCaptured(false);
                 if(random.nextFloat() < 0.2F){
-                    this.spawnAtLocation(AMItemRegistry.LOST_TENTACLE.get());
+                    if (this.level() instanceof ServerLevel dropLevel) {
+                        this.spawnAtLocation(dropLevel, AMItemRegistry.LOST_TENTACLE.get());
+                    }
                 }
                 return true;
             }

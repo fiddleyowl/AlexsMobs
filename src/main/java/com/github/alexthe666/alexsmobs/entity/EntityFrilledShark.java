@@ -271,7 +271,9 @@ public class EntityFrilledShark extends WaterAnimal implements IAnimatedEntity, 
             if (this.getTarget().hurtOrSimulate(this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue())){
                 this.getTarget().addEffect(new MobEffectInstance(AMEffectRegistry.EXSANGUINATION, 60, 2));
                 if(random.nextInt(15) == 0 && this.getTarget() instanceof Squid){
-                    this.spawnAtLocation(AMItemRegistry.SERRATED_SHARK_TOOTH.get());
+                    if (this.level() instanceof ServerLevel dropLevel) {
+                        this.spawnAtLocation(dropLevel, AMItemRegistry.SERRATED_SHARK_TOOTH.get());
+                    }
                 }
             }
 

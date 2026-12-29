@@ -34,7 +34,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -226,7 +226,7 @@ public class EntityRainFrog extends Animal implements ITargetsDroppedItems,IDanc
         if (this.getDanceTime() > 0) {
             this.setBurrowed(false);
             this.setDanceTime(this.getDanceTime() - 1);
-            if(this.getDanceTime() == 1 && weatherCooldown <= 0 && level().getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE)){
+            if(this.getDanceTime() == 1 && weatherCooldown <= 0 && (level() instanceof ServerLevel ruleLevel && ruleLevel.getGameRules().get(GameRules.ADVANCE_WEATHER))){
                 changeWeather();
             }
         }

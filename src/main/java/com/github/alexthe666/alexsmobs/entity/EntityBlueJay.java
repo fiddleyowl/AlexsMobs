@@ -566,7 +566,9 @@ public class EntityBlueJay extends Animal implements ITargetsDroppedItems{
     @Override
     public void onGetItem(ItemEntity e) {
         if (!this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.level().isClientSide()) {
-            this.spawnAtLocation(this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+            if (this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+            }
         }
         this.heal(3);
         Entity itemThrower = e.getOwner();

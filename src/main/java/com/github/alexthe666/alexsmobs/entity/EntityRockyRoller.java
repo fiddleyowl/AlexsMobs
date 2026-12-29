@@ -38,6 +38,7 @@ import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
@@ -172,7 +173,7 @@ public class EntityRockyRoller extends Monster implements ICustomCollisions {
                 flag = true;
             }
         }
-        if (!this.level().canSeeSky(this.blockPosition()) && this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+        if (!this.level().canSeeSky(this.blockPosition()) && (this.level() instanceof ServerLevel ruleLevel && ruleLevel.getGameRules().get(GameRules.MOB_GRIEFING))) {
             BlockPos ceil = this.blockPosition().offset(0, 2, 0);
             while ((!level().getBlockState(ceil).isSolid() || level().getBlockState(ceil).getBlock() == Blocks.POINTED_DRIPSTONE) && ceil.getY() <= level().getMaxY()) {
                 ceil = ceil.above();
