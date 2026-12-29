@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.UUID;
@@ -21,7 +22,7 @@ public class TendonWhipUtil {
         if (!enchanted.level().isClientSide()) {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(enchanted, new PropertiesMessage("CitadelTagUpdate", tag, enchanted.getId()));
         } else {
-            PacketDistributor.sendToServer(new PropertiesMessage("CitadelTagUpdate", tag, enchanted.getId()));
+            ClientPacketDistributor.sendToServer(new PropertiesMessage("CitadelTagUpdate", tag, enchanted.getId()));
         }
     }
 

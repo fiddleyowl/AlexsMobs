@@ -11,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class RockyChestplateUtil {
@@ -32,7 +33,7 @@ public class RockyChestplateUtil {
         if (!roller.level().isClientSide()) {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(roller, new PropertiesMessage("CitadelPatreonConfig", lassoedTag, roller.getId()));
         } else {
-            PacketDistributor.sendToServer(new PropertiesMessage("CitadelPatreonConfig", lassoedTag, roller.getId()));
+            ClientPacketDistributor.sendToServer(new PropertiesMessage("CitadelPatreonConfig", lassoedTag, roller.getId()));
         }
     }
 
