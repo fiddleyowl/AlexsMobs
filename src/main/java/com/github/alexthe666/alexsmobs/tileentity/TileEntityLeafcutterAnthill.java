@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.FireBlock;
@@ -70,7 +71,7 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
     }
 
     public static Optional<Entity> loadEntityUnchecked(CompoundTag compound, Level worldIn) {
-        EntityLeafcutterAnt leafcutterAnt = AMEntityRegistry.LEAFCUTTER_ANT.get().create(worldIn);
+        EntityLeafcutterAnt leafcutterAnt = AMEntityRegistry.LEAFCUTTER_ANT.get().create(worldIn, EntitySpawnReason.LOAD);
         leafcutterAnt.load(compound);
         return Optional.of(leafcutterAnt);
     }

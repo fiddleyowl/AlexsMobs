@@ -548,7 +548,7 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageableEntity) {
-        return AMEntityRegistry.SEAGULL.get().create(serverWorld);
+        return AMEntityRegistry.SEAGULL.get().create(serverWorld, EntitySpawnReason.BREEDING);
     }
 
     public void peck() {

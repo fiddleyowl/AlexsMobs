@@ -474,7 +474,7 @@ public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal
     }
 
     private void spawnBabiesWith(EntityDevilsHolePupfish chasePartner) {
-        EntityDevilsHolePupfish baby = AMEntityRegistry.DEVILS_HOLE_PUPFISH.get().create(level());
+        EntityDevilsHolePupfish baby = AMEntityRegistry.DEVILS_HOLE_PUPFISH.get().create(level(), EntitySpawnReason.BREEDING);
         baby.copyPosition(this);
         baby.setPupfishScale(0.65F + random.nextFloat() * 0.35F);
         baby.setBabyAge(-24000);

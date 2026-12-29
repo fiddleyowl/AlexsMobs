@@ -485,7 +485,7 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
 
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return AMEntityRegistry.TERRAPIN.get().create(p_146743_);
+        return AMEntityRegistry.TERRAPIN.get().create(p_146743_, EntitySpawnReason.BREEDING);
     }
 
     @Override

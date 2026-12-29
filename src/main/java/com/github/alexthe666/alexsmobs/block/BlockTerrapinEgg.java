@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -117,7 +118,7 @@ public class BlockTerrapinEgg extends BaseEntityBlock {
                 worldIn.removeBlock(pos, false);
                 for (int j = 0; j < state.getValue(EGGS); ++j) {
                     worldIn.levelEvent(2001, pos, Block.getId(state));
-                    EntityTerrapin turtleentity = AMEntityRegistry.TERRAPIN.get().create(worldIn);
+                    EntityTerrapin turtleentity = AMEntityRegistry.TERRAPIN.get().create(worldIn, EntitySpawnReason.BREEDING);
                     turtleentity.setAge(-24000);
                     if(worldIn.getBlockEntity(pos) instanceof TileEntityTerrapinEgg eggTE){
                         eggTE.addAttributesToOffspring(turtleentity, random);

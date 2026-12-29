@@ -660,7 +660,7 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return AMEntityRegistry.FROSTSTALKER.get().create(p_146743_);
+        return AMEntityRegistry.FROSTSTALKER.get().create(p_146743_, EntitySpawnReason.BREEDING);
     }
 
     @Override

@@ -386,7 +386,7 @@ public class EntityPotoo extends Animal implements IFalconry {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return AMEntityRegistry.POTOO.get().create(serverLevel);
+        return AMEntityRegistry.POTOO.get().create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     public float getEyeScale(int bufferOffset, float partialTicks) {

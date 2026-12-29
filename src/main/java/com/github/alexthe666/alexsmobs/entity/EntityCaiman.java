@@ -402,7 +402,7 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return AMEntityRegistry.CAIMAN.get().create(serverLevel);
+        return AMEntityRegistry.CAIMAN.get().create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     public Vec3 getShakePreyPos() {

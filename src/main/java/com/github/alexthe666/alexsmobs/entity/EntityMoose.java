@@ -408,7 +408,7 @@ public class EntityMoose extends Animal implements IAnimatedEntity {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageableEntity) {
-        return AMEntityRegistry.MOOSE.get().create(serverWorld);
+        return AMEntityRegistry.MOOSE.get().create(serverWorld, EntitySpawnReason.BREEDING);
     }
 
     public boolean canJostleWith(EntityMoose moose) {

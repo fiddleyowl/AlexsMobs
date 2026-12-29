@@ -752,7 +752,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageableEntity) {
-        return AMEntityRegistry.MIMIC_OCTOPUS.get().create(serverWorld);
+        return AMEntityRegistry.MIMIC_OCTOPUS.get().create(serverWorld, EntitySpawnReason.BREEDING);
     }
 
     @Override

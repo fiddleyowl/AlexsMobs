@@ -643,7 +643,7 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageableEntity) {
-        EntityElephant baby = AMEntityRegistry.ELEPHANT.get().create(serverWorld);
+        EntityElephant baby = AMEntityRegistry.ELEPHANT.get().create(serverWorld, EntitySpawnReason.BREEDING);
         baby.setTusked(this.getNearestTusked(level(), 15) == null || random.nextInt(2) == 0);
         return baby;
     }

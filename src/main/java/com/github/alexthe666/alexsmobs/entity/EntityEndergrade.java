@@ -303,7 +303,7 @@ public class EntityEndergrade extends Animal implements FlyingAnimal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_241840_1_, AgeableMob p_241840_2_) {
-        return AMEntityRegistry.ENDERGRADE.get().create(p_241840_1_);
+        return AMEntityRegistry.ENDERGRADE.get().create(p_241840_1_, EntitySpawnReason.BREEDING);
     }
 
     protected void dropEquipment() {

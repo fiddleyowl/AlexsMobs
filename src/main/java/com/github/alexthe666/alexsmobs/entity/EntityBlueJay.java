@@ -550,7 +550,7 @@ public class EntityBlueJay extends Animal implements ITargetsDroppedItems{
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        return AMEntityRegistry.BLUE_JAY.get().create(level());
+        return AMEntityRegistry.BLUE_JAY.get().create(level(), EntitySpawnReason.BREEDING);
     }
 
 

@@ -542,7 +542,7 @@ public class EntityCrimsonMosquito extends Monster {
                 this.setShrink(false);
                 this.setMosquitoScale(this.getMosquitoScale() + 0.015F);
                 if (sickTicks > 160) {
-                    EntityWarpedMosco mosco = AMEntityRegistry.WARPED_MOSCO.get().create(level());
+                    EntityWarpedMosco mosco = AMEntityRegistry.WARPED_MOSCO.get().create(level(), EntitySpawnReason.CONVERSION);
                     mosco.copyPosition(this);
                     if (!this.level().isClientSide()) {
                         mosco.finalizeSpawn((ServerLevelAccessor) level(), level().getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.CONVERSION, null);

@@ -510,7 +510,7 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
             if (this.hasSwallowedEntity()) {
                 EntityType type = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(this.getSwallowedEntityType()));
                 if (type != null) {
-                    Entity entity = type.create(level());
+                    Entity entity = type.create(level(), EntitySpawnReason.LOAD);
                     if (entity instanceof final LivingEntity alive) {
                         ((LivingEntityAccessor) alive).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, alive.registryAccess(), this.getSwallowedData()));
                         alive.setHealth(Math.max(2, alive.getMaxHealth() * 0.25F));

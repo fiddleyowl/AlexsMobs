@@ -150,7 +150,7 @@ public class EntitySnowLeopard extends Animal implements IAnimatedEntity, ITarge
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageableEntity) {
-        return AMEntityRegistry.SNOW_LEOPARD.get().create(serverWorld);
+        return AMEntityRegistry.SNOW_LEOPARD.get().create(serverWorld, EntitySpawnReason.BREEDING);
     }
 
     public void tick(){

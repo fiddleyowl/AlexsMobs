@@ -367,7 +367,7 @@ public class EntityAnteater extends Animal implements NeutralMob, IAnimatedEntit
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob parent) {
-        return AMEntityRegistry.ANTEATER.get().create(level());
+        return AMEntityRegistry.ANTEATER.get().create(level(), EntitySpawnReason.BREEDING);
     }
 
     @Override

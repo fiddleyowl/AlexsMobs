@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.block.FrogspawnBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,7 +24,7 @@ public class BlockTriopsEggs extends FrogspawnBlock {
             serverLevel.destroyBlock(blockPos, false);
             int i = 2 + randomSource.nextInt(2);
             for (int j = 1; j <= i; ++j) {
-                EntityTriops tadpole = AMEntityRegistry.TRIOPS.get().create(serverLevel);
+                EntityTriops tadpole = AMEntityRegistry.TRIOPS.get().create(serverLevel, EntitySpawnReason.BREEDING);
                 if (tadpole != null) {
                     double d0 = (double) blockPos.getX();
                     double d1 = (double) blockPos.getZ();

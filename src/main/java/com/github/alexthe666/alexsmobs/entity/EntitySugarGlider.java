@@ -550,7 +550,7 @@ public class EntitySugarGlider extends TamableAnimal implements IFollower {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return AMEntityRegistry.SUGAR_GLIDER.get().create(serverLevel);
+        return AMEntityRegistry.SUGAR_GLIDER.get().create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     private boolean shouldStopGliding() {

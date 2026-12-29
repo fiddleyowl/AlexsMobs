@@ -310,7 +310,7 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
             worm.setSegmentCount(segments);
             if (this.getChild() instanceof EntityVoidWormPart) {
                 EntityVoidWormPart segment = (EntityVoidWormPart) this.getChild();
-                EntityVoidWorm worm2 = AMEntityRegistry.VOID_WORM.get().create(level());
+                EntityVoidWorm worm2 = AMEntityRegistry.VOID_WORM.get().create(level(), EntitySpawnReason.TRIGGERED);
                 worm2.setNoAi(worm.isNoAi());
                 worm2.setInvulnerable(worm.isInvulnerable());
                 worm2.copyPosition(this);

@@ -313,7 +313,7 @@ public class EntityBananaSlug extends Animal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        EntityBananaSlug slug = AMEntityRegistry.BANANA_SLUG.get().create(level());
+        EntityBananaSlug slug = AMEntityRegistry.BANANA_SLUG.get().create(level(), EntitySpawnReason.BREEDING);
         slug.setVariant(this.getVariant());
         return slug;
     }

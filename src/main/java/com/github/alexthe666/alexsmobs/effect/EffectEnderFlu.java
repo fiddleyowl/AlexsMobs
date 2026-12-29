@@ -4,6 +4,7 @@ import com.github.alexthe666.alexsmobs.entity.AMEntityRegistry;
 import com.github.alexthe666.alexsmobs.entity.EntityEnderiophage;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 
 public class EffectEnderFlu extends MobEffect {
@@ -20,7 +21,7 @@ public class EffectEnderFlu extends MobEffect {
             int phages = amplifier + 1;
             entity.hurt(entity.damageSources().magic(), phages * 10);
             for (int i = 0; i < phages; i++) {
-                EntityEnderiophage phage = AMEntityRegistry.ENDERIOPHAGE.get().create(entity.level());
+                EntityEnderiophage phage = AMEntityRegistry.ENDERIOPHAGE.get().create(entity.level(), EntitySpawnReason.TRIGGERED);
                 phage.copyPosition(entity);
                 phage.onSpawnFromEffect();
                 phage.setSkinForDimension();

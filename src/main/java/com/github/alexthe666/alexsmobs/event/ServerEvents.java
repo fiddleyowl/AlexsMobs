@@ -246,7 +246,7 @@ public class ServerEvents {
         if (event.getEntity().getType() == EntityTypes.SQUID && !event.getEntity().level().isClientSide()) {
             ServerLevel level = (ServerLevel) event.getEntity().level();
             event.setCanceled(true);
-            EntityGiantSquid squid = AMEntityRegistry.GIANT_SQUID.get().create(level);
+            EntityGiantSquid squid = AMEntityRegistry.GIANT_SQUID.get().create(level, EntitySpawnReason.CONVERSION);
             squid.snapTo(event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(),
                     event.getEntity().getYRot(), event.getEntity().getXRot());
             squid.finalizeSpawn(level, level.getCurrentDifficultyAt(squid.blockPosition()), EntitySpawnReason.CONVERSION,
@@ -539,7 +539,7 @@ public class ServerEvents {
                     && (!AMConfig.limitElephantTraderBiomes || biome.getBaseTemperature() >= 1.0F)) {
                 ChunkPos chunkPos = ChunkPos.containing(trader.blockPosition());
                 if (event.getLevel().getChunkSource().getChunkNow(chunkPos.x(), chunkPos.z()) != null) {
-                    EntityElephant elephant = AMEntityRegistry.ELEPHANT.get().create(trader.level());
+                    EntityElephant elephant = AMEntityRegistry.ELEPHANT.get().create(trader.level(), EntitySpawnReason.EVENT);
                     elephant.copyPosition(trader);
                     if (elephant.canSpawnWithTraderHere()) {
                         elephant.setTrader(true);
@@ -762,7 +762,7 @@ public class ServerEvents {
                 final var nearbySeabears = entity.level().getEntitiesOfClass(EntitySeaBear.class,
                         entity.getBoundingBox().inflate(dist, dist, dist));
                 if (nearbySeabears.isEmpty()) {
-                    final EntitySeaBear bear = AMEntityRegistry.SEA_BEAR.get().create(entity.level());
+                    final EntitySeaBear bear = AMEntityRegistry.SEA_BEAR.get().create(entity.level(), EntitySpawnReason.EVENT);
                     final BlockPos at = entity.blockPosition();
                     BlockPos farOff = null;
                     for (int i = 0; i < 15; i++) {

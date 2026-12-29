@@ -337,7 +337,7 @@ public class EntityShoebill extends Animal implements IAnimatedEntity, ITargetsD
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageableEntity) {
-        return AMEntityRegistry.SHOEBILL.get().create(serverWorld);
+        return AMEntityRegistry.SHOEBILL.get().create(serverWorld, EntitySpawnReason.BREEDING);
     }
 
     @Override

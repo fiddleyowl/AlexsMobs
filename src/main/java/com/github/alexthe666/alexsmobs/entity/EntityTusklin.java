@@ -498,6 +498,6 @@ public class EntityTusklin extends Animal implements IAnimatedEntity {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        return AMEntityRegistry.TUSKLIN.get().create(level());
+        return AMEntityRegistry.TUSKLIN.get().create(level(), EntitySpawnReason.BREEDING);
     }
 }

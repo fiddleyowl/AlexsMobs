@@ -3,6 +3,7 @@ package com.github.alexthe666.alexsmobs.entity;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
@@ -44,7 +45,7 @@ public class EntityEmuEgg extends ThrowableItemProjectile {
                     lvt_2_1_ = 4;
                 }
                 for (int lvt_3_1_ = 0; lvt_3_1_ < lvt_2_1_; ++lvt_3_1_) {
-                    EntityEmu lvt_4_1_ = AMEntityRegistry.EMU.get().create(this.level());
+                    EntityEmu lvt_4_1_ = AMEntityRegistry.EMU.get().create(this.level(), EntitySpawnReason.TRIGGERED);
                     if(this.random.nextInt(50) == 0){
                         lvt_4_1_.setVariant(2);
                     }else if(random.nextInt(3) == 0){

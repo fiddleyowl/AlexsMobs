@@ -18,6 +18,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -172,7 +173,7 @@ public class EntityVoidPortal extends Entity {
         } else {
             entity.unRide();
             // entity.setLevel is protected in 1.21 - need to use changeDimension or respawn entity
-            Entity teleportedEntity = entity.getType().create(endpointWorld);
+            Entity teleportedEntity = entity.getType().create(endpointWorld, EntitySpawnReason.DIMENSION_TRAVEL);
             if (teleportedEntity != null) {
                 teleportedEntity.restoreFrom(entity);
                 teleportedEntity.snapTo(endpoint.getX() + 0.5D, endpoint.getY() + 0.5D, endpoint.getZ() + 0.5D, entity.getYRot(), entity.getXRot());
@@ -246,7 +247,7 @@ public class EntityVoidPortal extends Entity {
     }
 
     public void createAndSetSister(Level world, Direction dir){
-        EntityVoidPortal portal = AMEntityRegistry.VOID_PORTAL.get().create(world);
+        EntityVoidPortal portal = AMEntityRegistry.VOID_PORTAL.get().create(world, EntitySpawnReason.TRIGGERED);
         portal.setAttachmentFacing(dir != null ? dir : this.getAttachmentFacing().getOpposite());
         BlockPos safeDestination = this.getDestination();
         // teleportToWithTicket removed in 1.21, use teleportTo

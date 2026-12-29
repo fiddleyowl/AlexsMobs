@@ -366,7 +366,7 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageableEntity) {
-        final EntityCockroach roach = AMEntityRegistry.COCKROACH.get().create(serverWorld);
+        final EntityCockroach roach = AMEntityRegistry.COCKROACH.get().create(serverWorld, EntitySpawnReason.BREEDING);
         roach.setBreaded(true);
         return roach;
     }

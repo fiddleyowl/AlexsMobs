@@ -1049,7 +1049,7 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic 
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageableEntity) {
-        return AMEntityRegistry.LAVIATHAN.get().create(serverWorld);
+        return AMEntityRegistry.LAVIATHAN.get().create(serverWorld, EntitySpawnReason.BREEDING);
     }
 
     static class MoveController extends MoveControl {

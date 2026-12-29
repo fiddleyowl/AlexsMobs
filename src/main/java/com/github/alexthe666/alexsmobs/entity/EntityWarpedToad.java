@@ -488,7 +488,7 @@ public class EntityWarpedToad extends TamableAnimal implements ITargetsDroppedIt
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageableEntity) {
-        return AMEntityRegistry.WARPED_TOAD.get().create(serverWorld);
+        return AMEntityRegistry.WARPED_TOAD.get().create(serverWorld, EntitySpawnReason.BREEDING);
     }
 
     public float getTongueLength() {

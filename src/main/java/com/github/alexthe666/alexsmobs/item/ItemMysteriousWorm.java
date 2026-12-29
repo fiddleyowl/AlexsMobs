@@ -6,6 +6,7 @@ import com.github.alexthe666.alexsmobs.entity.EntityVoidWorm;
 import com.github.alexthe666.alexsmobs.misc.AMAdvancementTriggerRegistry;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +24,7 @@ public class ItemMysteriousWorm extends Item {
             String dim = entity.level().dimension().identifier().toString();
             if(AMConfig.voidWormSpawnDimensions.contains(dim) && entity.getY() < -60 && !entity.isRemoved()){
                 entity.kill();
-                EntityVoidWorm worm = AMEntityRegistry.VOID_WORM.get().create(entity.level());
+                EntityVoidWorm worm = AMEntityRegistry.VOID_WORM.get().create(entity.level(), EntitySpawnReason.MOB_SUMMONED);
                 worm.setPos(entity.getX(), 0, entity.getZ());
                 worm.setSegmentCount(25 + new Random().nextInt(15));
                 worm.setXRot(-90.0F);

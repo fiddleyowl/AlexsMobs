@@ -123,7 +123,7 @@ public class EntityStradpole extends WaterAnimal implements Bucketable {
                 itemstack.shrink(1);
             }
             if(random.nextFloat() < 0.45F){
-                EntityStraddler straddler = AMEntityRegistry.STRADDLER.get().create(level());
+                EntityStraddler straddler = AMEntityRegistry.STRADDLER.get().create(level(), EntitySpawnReason.CONVERSION);
                 straddler.copyPosition(this);
                 if(!this.level().isClientSide() && level().addFreshEntity(straddler)){
                     this.remove(RemovalReason.DISCARDED);

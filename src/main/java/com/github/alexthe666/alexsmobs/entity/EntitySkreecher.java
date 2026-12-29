@@ -240,7 +240,7 @@ public class EntitySkreecher extends Monster {
                     }
                     Holder<Biome> holder = level().getBiome(spawnAt);
                     if(!this.level().isClientSide() && getNearbyWardens().isEmpty() && holder.is(AMTagRegistry.SKREECHERS_CAN_SPAWN_WARDENS)){
-                        Warden warden = EntityTypes.WARDEN.create(this.level());
+                        Warden warden = EntityTypes.WARDEN.create(this.level(), EntitySpawnReason.TRIGGERED);
 
                         warden.snapTo(this.getX(), spawnAt.getY() + 1, this.getZ(), this.getYRot(), 0.0F);
                         warden.finalizeSpawn((ServerLevelAccessor)level(), level().getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.TRIGGERED, (SpawnGroupData)null);

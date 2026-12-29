@@ -521,7 +521,7 @@ public class EntityAnaconda extends Animal implements ISemiAquatic {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob mob) {
-        EntityAnaconda anaconda = AMEntityRegistry.ANACONDA.get().create(serverWorld);
+        EntityAnaconda anaconda = AMEntityRegistry.ANACONDA.get().create(serverWorld, EntitySpawnReason.BREEDING);
         anaconda.setYellow(this.isYellow());
         return anaconda;
     }

@@ -234,7 +234,7 @@ public class EntitySkunk extends Animal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        return AMEntityRegistry.SKUNK.get().create(level());
+        return AMEntityRegistry.SKUNK.get().create(level(), EntitySpawnReason.BREEDING);
     }
 
     private class SprayGoal extends Goal {

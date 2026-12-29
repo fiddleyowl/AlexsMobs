@@ -414,7 +414,7 @@ public class EntityCosmaw extends TamableAnimal implements ITargetsDroppedItems,
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob parent) {
-        return AMEntityRegistry.COSMAW.get().create(level());
+        return AMEntityRegistry.COSMAW.get().create(level(), EntitySpawnReason.BREEDING);
     }
 
     private BlockPos getCosmawGround(BlockPos in) {

@@ -629,7 +629,7 @@ public class EntityVoidWorm extends Monster {
                 BlockHitResult result1 = (BlockHitResult) result;
                 vec = vec.add(net.minecraft.world.phys.Vec3.atLowerCornerOf(result1.getDirection().getNormal()));
             }
-            EntityVoidPortal portal = AMEntityRegistry.VOID_PORTAL.get().create(level());
+            EntityVoidPortal portal = AMEntityRegistry.VOID_PORTAL.get().create(level(), EntitySpawnReason.TRIGGERED);
             portal.setPos(vec.x, vec.y, vec.z);
             Vec3 dirVec = vec.subtract(this.position());
             Direction dir = dirVec.lengthSqr() == 0.0D ? Direction.NORTH : Direction.getApproximateNearest(dirVec);

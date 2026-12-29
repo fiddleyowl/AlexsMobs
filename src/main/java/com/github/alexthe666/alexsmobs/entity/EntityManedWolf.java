@@ -340,7 +340,7 @@ public class EntityManedWolf extends Animal implements ITargetsDroppedItems, IDa
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageableEntity) {
-        return AMEntityRegistry.MANED_WOLF.get().create(serverWorld);
+        return AMEntityRegistry.MANED_WOLF.get().create(serverWorld, EntitySpawnReason.BREEDING);
     }
 
     @OnlyIn(Dist.CLIENT)

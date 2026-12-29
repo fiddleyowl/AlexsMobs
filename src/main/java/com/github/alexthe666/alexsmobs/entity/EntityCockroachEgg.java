@@ -45,7 +45,7 @@ public class EntityCockroachEgg extends ThrowableItemProjectile {
             this.level().broadcastEntityEvent(this, (byte)3);
             int i = random.nextInt(3);
             for (int j = 0; j < i; ++j) {
-                final EntityCockroach croc = AMEntityRegistry.COCKROACH.get().create(this.level());
+                final EntityCockroach croc = AMEntityRegistry.COCKROACH.get().create(this.level(), EntitySpawnReason.TRIGGERED);
                 croc.setAge(-24000);
                 croc.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                 croc.finalizeSpawn((ServerLevel)level(), level().getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.TRIGGERED, (SpawnGroupData)null);

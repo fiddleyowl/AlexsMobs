@@ -327,7 +327,7 @@ public class EntityMudskipper extends TamableAnimal implements IFollower, ISemiA
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return AMEntityRegistry.MUDSKIPPER.get().create(serverLevel);
+        return AMEntityRegistry.MUDSKIPPER.get().create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     public boolean isMouthOpen() {

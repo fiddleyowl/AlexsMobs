@@ -619,7 +619,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_241840_1_, AgeableMob p_241840_2_) {
-        return AMEntityRegistry.BALD_EAGLE.get().create(p_241840_1_);
+        return AMEntityRegistry.BALD_EAGLE.get().create(p_241840_1_, EntitySpawnReason.BREEDING);
     }
 
     public boolean causeFallDamage(float distance, float damageMultiplier) {

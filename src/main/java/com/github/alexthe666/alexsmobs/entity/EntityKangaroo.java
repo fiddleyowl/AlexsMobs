@@ -766,7 +766,7 @@ public class EntityKangaroo extends TamableAnimal implements ContainerListener, 
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageableEntity) {
-        return AMEntityRegistry.KANGAROO.get().create(serverWorld);
+        return AMEntityRegistry.KANGAROO.get().create(serverWorld, EntitySpawnReason.BREEDING);
     }
 
     public void setMovementSpeed(double newSpeed) {

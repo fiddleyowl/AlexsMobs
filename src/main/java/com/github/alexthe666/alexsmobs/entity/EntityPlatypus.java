@@ -458,7 +458,7 @@ public class EntityPlatypus extends Animal implements ISemiAquatic, ITargetsDrop
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageableEntity) {
-        return AMEntityRegistry.PLATYPUS.get().create(serverWorld);
+        return AMEntityRegistry.PLATYPUS.get().create(serverWorld, EntitySpawnReason.BREEDING);
     }
 
     @Override

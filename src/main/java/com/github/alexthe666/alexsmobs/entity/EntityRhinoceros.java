@@ -347,7 +347,7 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return AMEntityRegistry.RHINOCEROS.get().create(serverLevel);
+        return AMEntityRegistry.RHINOCEROS.get().create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     public boolean isAngry() {

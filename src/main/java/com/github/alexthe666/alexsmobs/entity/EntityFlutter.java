@@ -617,7 +617,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mobo) {
-        EntityFlutter baby = AMEntityRegistry.FLUTTER.get().create(level());
+        EntityFlutter baby = AMEntityRegistry.FLUTTER.get().create(level(), EntitySpawnReason.BREEDING);
         baby.setPersistenceRequired();
         return baby;
     }

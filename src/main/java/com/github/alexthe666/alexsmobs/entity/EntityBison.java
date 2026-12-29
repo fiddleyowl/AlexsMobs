@@ -153,7 +153,7 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        return AMEntityRegistry.BISON.get().create(level());
+        return AMEntityRegistry.BISON.get().create(level(), EntitySpawnReason.BREEDING);
     }
 
     public void readAdditionalSaveData(ValueInput compound) {

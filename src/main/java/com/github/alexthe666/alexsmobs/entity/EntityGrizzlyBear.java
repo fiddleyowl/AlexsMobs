@@ -663,7 +663,7 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel world, AgeableMob p_241840_2_) {
-        return AMEntityRegistry.GRIZZLY_BEAR.get().create(world);
+        return AMEntityRegistry.GRIZZLY_BEAR.get().create(world, EntitySpawnReason.BREEDING);
     }
 
     @Override

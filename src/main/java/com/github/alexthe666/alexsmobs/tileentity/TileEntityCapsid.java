@@ -19,6 +19,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -102,7 +103,7 @@ public class TileEntityCapsid extends BaseContainerBlockEntity implements Worldl
                     this.setItem(0, ItemStack.EMPTY);
                     this.level.destroyBlock(this.getBlockPos(), false);
                     this.level.destroyBlock(this.getBlockPos().below(), false);
-                    EntityEnderiophage phage = AMEntityRegistry.ENDERIOPHAGE.get().create(level);
+                    EntityEnderiophage phage = AMEntityRegistry.ENDERIOPHAGE.get().create(level, EntitySpawnReason.TRIGGERED);
                     phage.setPos(this.getBlockPos().getX() + 0.5F, this.getBlockPos().getY() - 1.0F, this.getBlockPos().getZ() + 0.5F);
                     phage.setVariant(0);
                     if(!level.isClientSide()){
