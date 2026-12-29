@@ -281,7 +281,7 @@ public class EntityAnaconda extends Animal implements ISemiAquatic {
         }
 
         this.yBodyRot = this.getYRot();
-        this.yHeadRot = Mth.clamp(this.yHeadRot, this.yBodyRot - 70, this.yBodyRot + 70);
+        this.yHeadRot = Math.clamp(this.yHeadRot, this.yBodyRot - 70, this.yBodyRot + 70);
 
         if (this.isStrangling()) {
             if (!level().isClientSide() && this.getTarget() != null && this.getTarget().isAlive()) {
@@ -300,7 +300,7 @@ public class EntityAnaconda extends Animal implements ISemiAquatic {
                     target.setDeltaMovement(Vec3.ZERO);
                 }
                 if (strangleTimer >= 40 && strangleTimer % 20 == 0) {
-                    final double health = Mth.clamp(this.getTarget().getMaxHealth(), 4, 50);
+                    final double health = Math.clamp(this.getTarget().getMaxHealth(), 4, 50);
                     this.getTarget().hurt(this.damageSources().mobAttack(this), (float) Math.max(4F, 0.25F * health));
                 }
                 if (this.getTarget() == null || !this.getTarget().isAlive()) {
@@ -472,7 +472,7 @@ public class EntityAnaconda extends Animal implements ISemiAquatic {
 
     private float calcPartRotation(int i) {
         final float f = 1 - (this.strangleProgress * 0.2F);
-        final float strangleIntensity = (float) (Mth.clamp(strangleTimer * 3, 0, 100F) * (1.0F + 0.2F * Math.sin(0.15F * strangleTimer)));
+        final float strangleIntensity = (float) (Math.clamp(strangleTimer * 3, 0, 100F) * (1.0F + 0.2F * Math.sin(0.15F * strangleTimer)));
         return (float) (40 * -Math.sin(this.walkDist * 3 - (i))) * f + this.strangleProgress * 0.2F * i * strangleIntensity;
     }
 

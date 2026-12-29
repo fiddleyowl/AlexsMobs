@@ -9,7 +9,6 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 
 public class ModelCosmaw extends AdvancedEntityModel<EntityCosmaw> {
     public final AdvancedModelBox root;
@@ -202,7 +201,7 @@ public class ModelCosmaw extends AdvancedEntityModel<EntityCosmaw> {
         progressRotationPrev(mouthArm2, biteProgress, Maths.rad(50), 0, 0, 5F);
         progressRotationPrev(leftArm, biteProgress, Maths.rad(10), 0, Maths.rad(-30), 5F);
         progressRotationPrev(rightArm, biteProgress, Maths.rad(10), 0, Maths.rad(30), 5F);
-        float eyeYaw = (Mth.clamp(netHeadYaw, -40, 40) / 57.295776F);
+        float eyeYaw = (Math.clamp(netHeadYaw, -40, 40) / 57.295776F);
         this.eyesBase.rotateAngleY += eyeYaw * 0.35F;
     }
 

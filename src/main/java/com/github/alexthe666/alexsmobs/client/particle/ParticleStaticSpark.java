@@ -48,7 +48,7 @@ public class ParticleStaticSpark extends Particle {
         this.yd = motionY;
         this.zd = motionZ;
         this.lifetime = 10 + this.random.nextInt(15);
-        this.textureIndex = Mth.clamp(random.nextInt(8), 0, 7);
+        this.textureIndex = Math.clamp(random.nextInt(8), 0, 7);
         this.decrement = this.textureIndex > 0 ? this.lifetime / this.textureIndex : lifetime;
         this.size = this.random.nextFloat() * 0.2F + 0.2F;
     }

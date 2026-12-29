@@ -428,7 +428,7 @@ public class EntityCachalotWhale extends Animal {
         if (this.isGrabbing()) {
             this.setXRot(0);
         } else {
-            this.setXRot(Mth.clamp(rPitch, -90, 90));
+            this.setXRot(Math.clamp(rPitch, -90, 90));
         }
         if (this.onGround() && !this.isInWaterOrBubble()) {
             this.setBeached(true);
@@ -454,8 +454,8 @@ public class EntityCachalotWhale extends Animal {
             final double d3 = Mth.sqrt((float) (d0 * d0 + d2 * d2));
             final float targetYaw = (float) (Mth.atan2(d2, d0) * Mth.RAD_TO_DEG) - 90.0F;
             final float targetPitch = (float) (-(Mth.atan2(d1, d3) * Mth.RAD_TO_DEG));
-            this.setYRot((this.getYRot() + Mth.clamp(targetYaw - this.getYRot(), -2, 2)));
-            this.setXRot((this.getXRot() + Mth.clamp(targetPitch - this.getXRot(), -2, 2)));
+            this.setYRot((this.getYRot() + Math.clamp(targetYaw - this.getYRot(), -2, 2)));
+            this.setXRot((this.getXRot() + Math.clamp(targetPitch - this.getXRot(), -2, 2)));
             this.yBodyRot = getYRot();
             this.whaleSpeedMod = 0.1F;
             this.getMoveControl().setWantedPosition(rewardPlayer.getX(), rewardPlayer.getY(), rewardPlayer.getZ(), 0.5D);
@@ -655,9 +655,9 @@ public class EntityCachalotWhale extends Animal {
                         final double d3 = Mth.sqrt((float) (d0 * d0 + d2 * d2));
                         final float targetYaw = (float) (Mth.atan2(d2, d0) * Mth.RAD_TO_DEG) - 90.0F;
                         final float targetPitch = (float) (-(Mth.atan2(d1, d3) * Mth.RAD_TO_DEG));
-                        this.setXRot((this.getXRot() + Mth.clamp(targetPitch - this.getXRot(), -2, 2)));
+                        this.setXRot((this.getXRot() + Math.clamp(targetPitch - this.getXRot(), -2, 2)));
                         if (d0 * d0 + d2 * d2 >= 4) {
-                            this.setYRot((this.getYRot() + Mth.clamp(targetYaw - this.getYRot(), -2, 2)));
+                            this.setYRot((this.getYRot() + Math.clamp(targetYaw - this.getYRot(), -2, 2)));
                             this.yBodyRot = getYRot();
                         }
                         if (chargeCooldown <= 0 && Math.abs(Mth.wrapDegrees(targetYaw) - Mth.wrapDegrees(this.getYRot())) < 4) {

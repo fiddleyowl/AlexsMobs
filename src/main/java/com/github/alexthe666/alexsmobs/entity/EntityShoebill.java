@@ -16,7 +16,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -291,7 +290,7 @@ public class EntityShoebill extends Animal implements IAnimatedEntity, ITargetsD
         ItemStack lvt_3_1_ = p_230254_1_.getItemInHand(p_230254_2_);
          if (lvt_3_1_.is(AMTagRegistry.SHOEBILL_LUCK_FOODS) && this.isAlive()) {
              if(this.luckLevel < 10) {
-                 luckLevel = Mth.clamp(luckLevel + 1, 0, 10);
+                 luckLevel = Math.clamp(luckLevel + 1, 0, 10);
                  for (int i = 0; i < 6 + random.nextInt(3); i++) {
                      double d2 = this.random.nextGaussian() * 0.02D;
                      double d0 = this.random.nextGaussian() * 0.02D;
@@ -310,8 +309,8 @@ public class EntityShoebill extends Animal implements IAnimatedEntity, ITargetsD
              }
          } else if (lvt_3_1_.is(AMTagRegistry.SHOEBILL_LURE_FOODS) && this.isAlive()) {
              if(this.lureLevel < 10){
-                 lureLevel = Mth.clamp(lureLevel + 1, 0, 10);
-                 fishingCooldown = Mth.clamp(fishingCooldown - 200, 200, 2400);
+                 lureLevel = Math.clamp(lureLevel + 1, 0, 10);
+                 fishingCooldown = Math.clamp(fishingCooldown - 200, 200, 2400);
                  for (int i = 0; i < 6 + random.nextInt(3); i++) {
                      double d2 = this.random.nextGaussian() * 0.02D;
                      double d0 = this.random.nextGaussian() * 0.02D;
@@ -354,10 +353,10 @@ public class EntityShoebill extends Animal implements IAnimatedEntity, ITargetsD
         this.gameEvent(GameEvent.EAT);
         this.playSound(SoundEvents.CAT_EAT, this.getSoundVolume(), this.getVoicePitch());
         if (e.getItem().is(AMTagRegistry.SHOEBILL_LUCK_FOODS)) {
-            luckLevel = Mth.clamp(luckLevel + 1, 0, 10);
+            luckLevel = Math.clamp(luckLevel + 1, 0, 10);
         }
         else if (e.getItem().is(AMTagRegistry.SHOEBILL_LURE_FOODS)) {
-            lureLevel = Mth.clamp(lureLevel + 1, 0, 10);
+            lureLevel = Math.clamp(lureLevel + 1, 0, 10);
         }
         this.heal(5);
     }

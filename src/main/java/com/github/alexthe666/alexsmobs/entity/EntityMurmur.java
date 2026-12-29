@@ -120,7 +120,7 @@ public class EntityMurmur extends Monster implements ISemiAquatic {
         super.tick();
         if (this.renderFakeHead) this.renderFakeHead = false;
         this.yBodyRot = this.getYRot();
-        this.yHeadRot = Mth.clamp(this.yHeadRot, this.yBodyRot - 70, this.yBodyRot + 70);
+        this.yHeadRot = Math.clamp(this.yHeadRot, this.yBodyRot - 70, this.yBodyRot + 70);
         if (!this.level().isClientSide()) {
             Entity head = getHead();
             if(head == null){

@@ -654,7 +654,7 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
                         if (vector3d1.lengthSqr() > 1.0E-7D) {
                             vector3d1 = vector3d1.normalize().scale(Math.min(dist, 15) * 0.2F);
                         }
-                        this.tiger.setDeltaMovement(vector3d1.x, vector3d1.y + 0.3F + 0.1F * Mth.clamp(target.getEyeY() - this.tiger.getY(), 0, 2), vector3d1.z);
+                        this.tiger.setDeltaMovement(vector3d1.x, vector3d1.y + 0.3F + 0.1F * Math.clamp(target.getEyeY() - this.tiger.getY(), 0, 2), vector3d1.z);
                     }
                     if (dist < target.getBbWidth() + 3 && tiger.getAnimationTick() >= 15) {
                         target.hurt(tiger.damageSources().mobAttack(tiger), 2);

@@ -16,7 +16,6 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -39,7 +38,7 @@ public class ParticleBearFreddy extends Particle {
         RenderSystem.setShaderFogEnd(40);
         float f = ((float) this.age + partialTick) / (float) this.lifetime;
         float initalFlip = Math.min(f, 0.1F) / 0.1F;
-        float laterFlip = Mth.clamp(f - 0.1F, 0F, 0.1F) / 0.1F;
+        float laterFlip = Math.clamp(f - 0.1F, 0F, 0.1F) / 0.1F;
         float scale = 1;
         PoseStack posestack = new PoseStack();
         posestack.mulPose(camera.rotation());

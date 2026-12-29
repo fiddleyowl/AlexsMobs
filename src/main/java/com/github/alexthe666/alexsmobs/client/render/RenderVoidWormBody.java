@@ -36,7 +36,7 @@ public class RenderVoidWormBody extends LivingEntityRenderer<EntityVoidWormPart,
             }
             public float getAlpha(LivingEntity livingEntity){
                 EntityVoidWormPart worm = (EntityVoidWormPart) livingEntity;
-                return (float) Mth.clamp((worm.getHealth() - worm.getHealthThreshold()) / (worm.getMaxHealth() - worm.getHealthThreshold()), 0, 1F);
+                return (float) Math.clamp((worm.getHealth() - worm.getHealthThreshold()) / (worm.getMaxHealth() - worm.getHealthThreshold()), 0, 1F);
             }
         });
     }

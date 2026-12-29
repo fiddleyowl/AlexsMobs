@@ -11,7 +11,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -62,7 +61,7 @@ public class ItemModFishBucket extends MobBucketItem {
             if (compoundnbt.contains("TerrapinData")) {
                 int i = compoundnbt.getCompound("TerrapinData").getInt("TurtleType");
                 tooltip.add((Component
-                        .translatable(TerrapinTypes.values()[Mth.clamp(i, 0, TerrapinTypes.values().length - 1)]
+                        .translatable(TerrapinTypes.values()[Math.clamp(i, 0, TerrapinTypes.values().length - 1)]
                                 .getTranslationName()))
                         .withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
             }

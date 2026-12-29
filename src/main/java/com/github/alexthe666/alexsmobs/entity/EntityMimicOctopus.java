@@ -781,7 +781,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
     }
 
     public MimicState getMimicState() {
-        return MimicState.values()[Mth.clamp(entityData.get(MIMIC_ORDINAL), 0, 4)];
+        return MimicState.values()[Math.clamp(entityData.get(MIMIC_ORDINAL), 0, 4)];
     }
 
     public void setMimicState(MimicState state) {
@@ -795,7 +795,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
         if (entityData.get(PREV_MIMIC_ORDINAL) == -1) {
             return null;
         }
-        return MimicState.values()[Mth.clamp(entityData.get(PREV_MIMIC_ORDINAL), 0, 4)];
+        return MimicState.values()[Math.clamp(entityData.get(PREV_MIMIC_ORDINAL), 0, 4)];
     }
 
     @Nullable

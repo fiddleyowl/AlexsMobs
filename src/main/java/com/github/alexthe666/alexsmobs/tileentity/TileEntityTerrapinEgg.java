@@ -4,7 +4,6 @@ import com.github.alexthe666.alexsmobs.entity.EntityTerrapin;
 import com.github.alexthe666.alexsmobs.entity.util.TerrapinTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -87,7 +86,7 @@ public class TileEntityTerrapinEgg extends BlockEntity {
         }
 
         public ParentData(CompoundTag tag){
-            this(TerrapinTypes.values()[Mth.clamp(tag.getInt("TerrapinType"), 0, TerrapinTypes.values().length - 1)],
+            this(TerrapinTypes.values()[Math.clamp(tag.getIntOr("TerrapinType", 0), 0, TerrapinTypes.values().length - 1)],
                     tag.getInt("ShellType"),
                     tag.getInt("SkinType"),
                     tag.getInt("TurtleColor"),

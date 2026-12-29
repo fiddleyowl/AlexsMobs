@@ -447,9 +447,9 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic 
             float waterAt = (float) EntityLaviathan.this.getMaxFluidHeight();
             float half = EntityLaviathan.this.getBbHeight() * 0.5F;
             if (waterAt > half) {
-                y = Mth.clamp(waterAt - half, 0F, 0.15F);
+                y = Math.clamp(waterAt - half, 0F, 0.15F);
             } else if (waterAt < half) {
-                y = Mth.clamp(waterAt - half, -0.15F, 0F);
+                y = Math.clamp(waterAt - half, -0.15F, 0F);
             }
             if (horizontalCollision) {
                 y += 0.4F;
@@ -660,7 +660,7 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic 
             } else {
                 if (getMaxFluidHeight() <= this.getBbHeight() * 0.5F && getMaxFluidHeight() >= this.getBbHeight() * 0.25F) {
                     float mot = (float) this.getDeltaMovement().lengthSqr();
-                    this.setHeadHeight(Mth.clamp(this.getHeadHeight() + 0.1F - 0.2F * mot, 0, 2));
+                    this.setHeadHeight(Math.clamp(this.getHeadHeight() + 0.1F - 0.2F * mot, 0, 2));
                     headPeakCooldown = 5;
                 }
             }
@@ -918,11 +918,11 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic 
     }
 
     public float getHeadHeight() {
-        return Mth.clamp(this.entityData.get(HEAD_HEIGHT), -3, 3);
+        return Math.clamp(this.entityData.get(HEAD_HEIGHT), -3, 3);
     }
 
     public void setHeadHeight(float height) {
-        this.entityData.set(HEAD_HEIGHT, Mth.clamp(height, -3, 3));
+        this.entityData.set(HEAD_HEIGHT, Math.clamp(height, -3, 3));
     }
 
     public boolean isObsidian() {
@@ -966,7 +966,7 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic 
             float yHeadRot1 = this.yHeadRotO + (getYHeadRot() - this.yHeadRotO) * interp;
             f = yHeadRot1 - yBodyRot1;
         }
-        return Mth.clamp(Mth.wrapDegrees(f), -50, 50);
+        return Math.clamp(Mth.wrapDegrees(f), -50, 50);
     }
 
     private void setPartPosition(EntityLaviathanPart part, double offsetX, double offsetY, double offsetZ) {
@@ -1075,7 +1075,7 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic 
                     if (laviathan.shouldSwim()) {
                         laviathan.setSpeed(speed * 0.03F);
                         float lvt_11_1_ = -((float) (Mth.atan2(lvt_3_1_, Mth.sqrt((float) (lvt_1_1_ * lvt_1_1_ + lvt_5_1_ * lvt_5_1_))) * 57.2957763671875D));
-                        lvt_11_1_ = Mth.clamp(Mth.wrapDegrees(lvt_11_1_), -85.0F, 85.0F);
+                        lvt_11_1_ = Math.clamp(Mth.wrapDegrees(lvt_11_1_), -85.0F, 85.0F);
                         laviathan.setXRot(this.rotlerp(laviathan.getXRot(), lvt_11_1_, 25.0F));
                         float lvt_12_1_ = Mth.cos(laviathan.getXRot() * 0.017453292F);
                         float lvt_13_1_ = Mth.sin(laviathan.getXRot() * 0.017453292F);

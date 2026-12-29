@@ -128,7 +128,7 @@ public class RenderTiger extends MobRenderer<EntityTiger, ModelTiger> {
             VertexConsumer ivertexbuilder = bufferIn.getBuffer(rendertype);
             int i = getOverlayCoords(entityIn, this.getWhiteOverlayProgress(entityIn, partialTicks));
             this.model.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, i,
-                    AMColorUtil.packColor(1.0F, 1.0F, 1.0F, flag1 ? 0.15F : Mth.clamp(1 - stealthLevel * 0.1F, 0, 1)));
+                    AMColorUtil.packColor(1.0F, 1.0F, 1.0F, flag1 ? 0.15F : Math.clamp(1 - stealthLevel * 0.1F, 0, 1)));
         }
 
         if (!entityIn.isSpectator()) {

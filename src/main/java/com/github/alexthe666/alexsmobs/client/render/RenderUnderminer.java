@@ -166,7 +166,7 @@ public class RenderUnderminer extends MobRenderer<EntityUnderminer, EntityModel<
             this.shadowRadius = 0.9F * alpha;
             int i = getOverlayCoords(entityIn, this.getWhiteOverlayProgress(entityIn, partialTicks));
             this.renderUnderminerModel(matrixStackIn, bufferIn, rendertype, partialTicks, packedLightIn, i,
-                    flag1 ? 0.15F : Mth.clamp(alpha, 0, 1), entityIn);
+                    flag1 ? 0.15F : Math.clamp(alpha, 0, 1), entityIn);
         } else {
             this.shadowRadius = 0;
         }
@@ -200,7 +200,7 @@ public class RenderUnderminer extends MobRenderer<EntityUnderminer, EntityModel<
             matrixStackIn.translate((double) miningPos.getX() - d0, (double) miningPos.getY() - d1,
                     (double) miningPos.getZ() - d2);
             int progress = (int) Math
-                    .round((DESTROY_TYPES.size() - 1) * (float) Mth.clamp(entityIn.getMiningProgress(), 0F, 1.0F));
+                    .round((DESTROY_TYPES.size() - 1) * (float) Math.clamp(entityIn.getMiningProgress(), 0F, 1.0F));
             PoseStack.Pose posestack$pose = matrixStackIn.last();
             VertexConsumer vertexconsumer1 = new SheetedDecalTextureGenerator(
                     bufferIn.getBuffer(DESTROY_TYPES.get(progress)), posestack$pose,

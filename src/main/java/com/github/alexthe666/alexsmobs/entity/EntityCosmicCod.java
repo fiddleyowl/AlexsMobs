@@ -199,7 +199,7 @@ public class EntityCosmicCod extends Mob implements Bucketable {
             final double ydist = (this.yo - this.getY());//down 0.4 up -0.38
             final float fishDist = (float) ((Math.abs(this.getDeltaMovement().x) + Math.abs(this.getDeltaMovement().z)) * 6F) / getPitchSensitivity();
             this.incrementFishPitch((float) (ydist) * 10 * getPitchSensitivity());
-            this.setFishPitch(Mth.clamp(this.getFishPitch(), -60, 40));
+            this.setFishPitch(Math.clamp(this.getFishPitch(), -60, 40));
             if (this.getFishPitch() > 2F) {
                 this.decrementFishPitch(fishDist * Math.abs(this.getFishPitch()) / 90);
             }

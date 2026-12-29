@@ -114,7 +114,7 @@ public class RenderLaviathan extends MobRenderer<EntityLaviathan, ModelLaviathan
         float hh1 = mob.prevHeadHeight;
         float hh2 = mob.getHeadHeight();
         float rawHeadHeight = (hh1 + (hh2 - hh1) * partialTick) / 3F;
-        float clampedNeckRot = Mth.clamp(-rawHeadHeight, -1, 1);
+        float clampedNeckRot = Math.clamp(-rawHeadHeight, -1, 1);
         float headStillProgress = 1F - Math.abs(clampedNeckRot);
         float swim = Mth.lerp(partialTick, mob.prevSwimProgress, mob.swimProgress);
         float limbSwingAmount = mob.walkAnimation.speed(partialTick);

@@ -170,7 +170,7 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
             this.shadowRadius = 0.9F * portalLevel;
             int i = getOverlayCoords(entityIn, this.getWhiteOverlayProgress(entityIn, partialTicks));
             this.renderFarseerModel(matrixStackIn, bufferIn, rendertype, partialTicks, packedLightIn, i,
-                    flag1 ? 0.15F : Mth.clamp(portalLevel, 0, 1), entityIn);
+                    flag1 ? 0.15F : Math.clamp(portalLevel, 0, 1), entityIn);
         }
         if (!entityIn.isSpectator()) {
             for (RenderLayer layerrenderer : this.layers) {
@@ -201,7 +201,7 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
             PoseStack.Pose posestack$pose = matrixStackIn.last();
             Matrix4f matrix4f = posestack$pose.pose();
             Matrix3f matrix3f = posestack$pose.normal();
-            int portalTexture = Mth.clamp(entityIn.getPortalFrame(), 0, PORTAL_TEXTURES.length - 1);
+            int portalTexture = Math.clamp(entityIn.getPortalFrame(), 0, PORTAL_TEXTURES.length - 1);
             // In 1.21, merged vertex consumers with different formats can cause issues
             // Render using just the portal texture without the static overlay effect
             VertexConsumer portalStatic = bufferIn.getBuffer(RenderType.entityTranslucent(PORTAL_TEXTURES[portalTexture]));
@@ -290,7 +290,7 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
                 .add(entityIn.angryShakeVec.scale(0.3F));
         Vec3 redOffset = colorOffset.add(entityIn.calculateAfterimagePos(partialTicks, false, afterimageSpeed));
         Vec3 blueOffset = colorOffset.add(entityIn.calculateAfterimagePos(partialTicks, true, afterimageSpeed));
-        float scale = (float) Mth.clamp(colorOffset.length() * 0.1F, 0, 1F);
+        float scale = (float) Math.clamp(colorOffset.length() * 0.1F, 0, 1F);
         float angryProgress = entityIn.prevAngryProgress
                 + (entityIn.angryProgress - entityIn.prevAngryProgress) * partialTicks;
         float afterimageAlpha1 = defAlpha * Math

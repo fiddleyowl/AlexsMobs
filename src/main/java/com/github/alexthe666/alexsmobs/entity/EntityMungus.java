@@ -301,7 +301,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
     private PalettedContainerRO<Holder<Biome>> getChunkBiomes(LevelChunk chunk) {
         int i = QuartPos.fromBlock(chunk.getMinY());
         int k = i + QuartPos.fromBlock(chunk.getHeight()) - 1;
-        int l = Mth.clamp(QuartPos.fromBlock((int) this.getY()), i, k);
+        int l = Math.clamp(QuartPos.fromBlock((int) this.getY()), i, k);
         int j = chunk.getSectionIndex(QuartPos.toBlock(l));
         LevelChunkSection section = chunk.getSection(j);
         return section == null ? null : section.getBiomes();
@@ -310,7 +310,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
     private void setChunkBiomes(LevelChunk chunk, PalettedContainer<Holder<Biome>> container) {
         int i = QuartPos.fromBlock(chunk.getMinY());
         int k = i + QuartPos.fromBlock(chunk.getHeight()) - 1;
-        int l = Mth.clamp(QuartPos.fromBlock((int) this.getY()), i, k);
+        int l = Math.clamp(QuartPos.fromBlock((int) this.getY()), i, k);
         int j = chunk.getSectionIndex(QuartPos.toBlock(l));
         LevelChunkSection section = chunk.getSection(j);
         if(section != null){

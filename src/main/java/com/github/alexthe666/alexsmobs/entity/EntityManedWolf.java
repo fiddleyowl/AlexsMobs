@@ -282,8 +282,8 @@ public class EntityManedWolf extends Animal implements ITargetsDroppedItems, IDa
         final float pitchDist = Math.abs(targetPitch - this.getEarPitch());
         final float yawDist = Math.abs(targetYaw - this.getEarYaw());
         if (earCooldown <= 0 && this.random.nextInt(30) == 0 && pitchDist <= 0.1F && yawDist <= 0.1F) {
-            targetPitch = Mth.clamp(random.nextFloat() * 60F - 30, -30, 30);
-            targetYaw = Mth.clamp(random.nextFloat() * 60F - 30, -30, 30);
+            targetPitch = Math.clamp(random.nextFloat() * 60F - 30, -30, 30);
+            targetYaw = Math.clamp(random.nextFloat() * 60F - 30, -30, 30);
             earCooldown = 8 + random.nextInt(15);
         }
 

@@ -109,11 +109,11 @@ public class EntityCombJelly extends WaterAnimal implements Bucketable {
     }
 
     public float getJellyPitch() {
-        return Mth.clamp(this.entityData.get(JELLYPITCH).floatValue(), -90, 90);
+        return Math.clamp(this.entityData.get(JELLYPITCH).floatValue(), -90, 90);
     }
 
     public void setJellyPitch(float pitch) {
-        this.entityData.set(JELLYPITCH, Mth.clamp(pitch, -90, 90));
+        this.entityData.set(JELLYPITCH, Math.clamp(pitch, -90, 90));
     }
 
     public float getJellyScale() {

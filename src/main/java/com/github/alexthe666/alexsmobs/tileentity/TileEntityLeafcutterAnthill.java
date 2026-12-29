@@ -319,7 +319,7 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
             BlockPos chamber = bottomChamber;
             if (isUnfilledChamber(chamber)) {
                 int fungalLevel = level.getBlockState(chamber).getValue(BlockLeafcutterAntChamber.FUNGUS);
-                int fungalLevel2 = Mth.clamp(fungalLevel + 1 + level.getRandom().nextInt(1), 0, 5);
+                int fungalLevel2 = Math.clamp(fungalLevel + 1 + level.getRandom().nextInt(1), 0, 5);
                 level.setBlockAndUpdate(chamber, AMBlockRegistry.LEAFCUTTER_ANT_CHAMBER.get().defaultBlockState().setValue(BlockLeafcutterAntChamber.FUNGUS, fungalLevel2));
             } else {
                 boolean flag = false;
@@ -343,7 +343,7 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
                     BlockPos newChamber = possibleChambers.get(0);
                     if (newChamber != null && isUnfilledChamber(newChamber)) {
                         int fungalLevel = level.getBlockState(newChamber).getValue(BlockLeafcutterAntChamber.FUNGUS);
-                        int fungalLevel2 = Mth.clamp(fungalLevel + 1 + level.getRandom().nextInt(1), 0, 5);
+                        int fungalLevel2 = Math.clamp(fungalLevel + 1 + level.getRandom().nextInt(1), 0, 5);
                         level.setBlockAndUpdate(newChamber, AMBlockRegistry.LEAFCUTTER_ANT_CHAMBER.get().defaultBlockState().setValue(BlockLeafcutterAntChamber.FUNGUS, fungalLevel2));
                     }
                 }

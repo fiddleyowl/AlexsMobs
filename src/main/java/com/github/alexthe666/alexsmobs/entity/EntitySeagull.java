@@ -316,7 +316,7 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
                     flightLookCooldown--;
                 }
                 if (flightLookCooldown == 0 && this.random.nextInt(4) == 0 && lookYawDist < 0.5F) {
-                    targetFlightLookYaw = Mth.clamp(random.nextFloat() * 120F - 60, -60, 60);
+                    targetFlightLookYaw = Math.clamp(random.nextFloat() * 120F - 60, -60, 60);
                     flightLookCooldown = 3 + random.nextInt(15);
                 }
                 if (this.getFlightLookYaw() < this.targetFlightLookYaw && lookYawDist > 0.5F) {

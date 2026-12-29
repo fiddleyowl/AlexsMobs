@@ -282,7 +282,7 @@ public class EntityUnderminer extends PathfinderMob {
         }
         if (!this.level().isClientSide()) {
             final double xzSpeed = this.getDeltaMovement().horizontalDistance();
-            final double distToFloor = Mth.clamp(calculateDistanceToFloor(), -1F, 1F);
+            final double distToFloor = Math.clamp(calculateDistanceToFloor(), -1F, 1F);
             if (Math.abs(distToFloor) > 0.01 && xzSpeed < 0.05 && !this.isActuallyInAWall()) {
                 if (distToFloor < 0.0) {
                     this.setDeltaMovement(this.getDeltaMovement().add(0, -Math.min(distToFloor * 0.1F, 0F), 0));

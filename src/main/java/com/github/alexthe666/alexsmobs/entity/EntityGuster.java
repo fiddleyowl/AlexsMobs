@@ -246,7 +246,7 @@ public class EntityGuster extends Monster {
             liftingTime++;
             float resist = 1F;
             if (lifted instanceof LivingEntity) {
-                resist = (float) Mth.clamp((1.0D - ((LivingEntity) lifted).getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0, 1);
+                resist = (float) Math.clamp((1.0D - ((LivingEntity) lifted).getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0, 1);
             }
             float radius = 1F + (liftingTime * 0.05F);
             if (lifted instanceof ItemEntity) {

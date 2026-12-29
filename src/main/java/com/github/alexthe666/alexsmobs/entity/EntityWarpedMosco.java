@@ -357,7 +357,7 @@ public class EntityWarpedMosco extends Monster implements IAnimatedEntity {
 
     public void knockbackRidiculous(LivingEntity target, float power) {
         target.knockback(power, this.getX() - target.getX(), this.getZ() - target.getZ());
-        float knockbackResist = (float) Mth.clamp((1.0D - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0, 1);
+        float knockbackResist = (float) Math.clamp((1.0D - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0, 1);
         target.setDeltaMovement(target.getDeltaMovement().add(0, knockbackResist * power * 0.45F, 0));
     }
 
@@ -400,7 +400,7 @@ public class EntityWarpedMosco extends Monster implements IAnimatedEntity {
             float angle = (Maths.STARTING_ANGLE * this.yBodyRot);
             double extraX = radius * Mth.sin(Mth.PI + angle);
             double extraZ = radius * Mth.cos(angle);
-            double extraY = tick < 10 ? 0 : 0.15F * Mth.clamp(tick - 10, 0, 15);
+            double extraY = tick < 10 ? 0 : 0.15F * Math.clamp(tick - 10, 0, 15);
             passenger.setPos(this.getX() + extraX, this.getY() + extraY + 0.1F, this.getZ() + extraZ);
             if ((tick - 10) % 4 == 0) {
                 this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));

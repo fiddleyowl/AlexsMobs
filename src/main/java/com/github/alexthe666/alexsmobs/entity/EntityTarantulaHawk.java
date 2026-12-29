@@ -361,7 +361,7 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
         } else if (this.getFlyAngle() < 0) {
             this.setFlyAngle(Math.min(this.getFlyAngle() + 4, 0));
         }
-        this.setFlyAngle(Mth.clamp(this.getFlyAngle(), -30, 30));
+        this.setFlyAngle(Math.clamp(this.getFlyAngle(), -30, 30));
         if (!this.level().isClientSide()) {
             if (isFlying() && this.isLandNavigator) {
                 switchNavigator(false);

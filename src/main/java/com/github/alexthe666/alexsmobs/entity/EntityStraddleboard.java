@@ -277,7 +277,7 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
                     }
                 }
 
-                this.setBoardRot(Mth.approachDegrees(boardRot, Mth.clamp(boardRot1, -25, 25), 5));
+                this.setBoardRot(Mth.approachDegrees(boardRot, Math.clamp(boardRot1, -25, 25), 5));
 
                 boardForwards = slow;
 

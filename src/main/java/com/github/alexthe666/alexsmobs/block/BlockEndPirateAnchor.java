@@ -5,7 +5,6 @@ import com.github.alexthe666.alexsmobs.tileentity.TileEntityEndPirateAnchor;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -107,8 +106,8 @@ public class BlockEndPirateAnchor extends BaseEntityBlock implements AMSpecialRe
             if (livingEntity.horizontalCollision && !livingEntity.isInWater()) {
                 livingEntity.fallDistance = 0.0F;
                 Vec3 motion = livingEntity.getDeltaMovement();
-                double d0 = Mth.clamp(motion.x, -0.15F, 0.15F);
-                double d1 = Mth.clamp(motion.z, -0.15F, 0.15F);
+                double d0 = Math.clamp(motion.x, -0.15F, 0.15F);
+                double d1 = Math.clamp(motion.z, -0.15F, 0.15F);
                 double d2 = 0.3D;
                 if (d2 < 0.0D && livingEntity.isSuppressingSlidingDownLadder()) {
                     d2 = 0.0D;

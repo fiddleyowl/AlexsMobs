@@ -1,7 +1,6 @@
 package com.github.alexthe666.alexsmobs.tileentity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,7 +33,7 @@ public class TileEntityEndPirateShipWheel extends BlockEntity {
     public void tick() {
         prevWheelRot = wheelRot;
         float scale = Math.abs(Math.abs(targetWheelRot - wheelRot) / 180F);
-        float progress = Mth.clamp(10F * scale, 1, 10);
+        float progress = Math.clamp(10F * scale, 1, 10);
         if(wheelRot < targetWheelRot){
             wheelRot = Math.min(targetWheelRot, wheelRot + progress);
         }

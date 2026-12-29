@@ -8,7 +8,6 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 
@@ -85,7 +84,7 @@ public class ModelMysteriousWorm extends AdvancedEntityModel<Entity> {
         AdvancedModelBox[] tail = new AdvancedModelBox[]{head, body1, body2, body3};
         this.chainSwing(tail, 0.7F, 0.2F, -3, tick, 1);
         this.chainFlap(tail, 0.7F, 0.2F, -3, tick, 1);
-        this.chainWave(tail, 0.7F, 0.2F, -3, tick, Mth.clamp((float)(1.0F + Math.sin(tick * 0.04)), 0, 0.5F) * 2);
+        this.chainWave(tail, 0.7F, 0.2F, -3, tick, Math.clamp((float)(1.0F + Math.sin(tick * 0.04)), 0, 0.5F) * 2);
 
     }
 }

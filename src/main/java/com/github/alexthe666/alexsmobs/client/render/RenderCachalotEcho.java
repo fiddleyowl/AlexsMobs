@@ -43,7 +43,7 @@ public class RenderCachalotEcho extends EntityRenderer<EntityCachalotEcho> {
         matrixStackIn
                 .mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entityIn.yRotO, entityIn.getYRot()) - 90.0F));
         matrixStackIn.mulPose(Axis.XP.rotationDegrees(Mth.lerp(partialTicks, entityIn.xRotO, entityIn.getXRot())));
-        int arcs = Mth.clamp(Mth.floor(entityIn.tickCount / 5F), 1, 4);
+        int arcs = Math.clamp(Mth.floor(entityIn.tickCount / 5F), 1, 4);
         matrixStackIn.translate(0.0D, 0.0F, 0.4D);
         for (int i = 0; i < arcs; i++) {
             matrixStackIn.pushPose();

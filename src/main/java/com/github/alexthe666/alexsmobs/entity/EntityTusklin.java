@@ -217,7 +217,7 @@ public class EntityTusklin extends Animal implements IAnimatedEntity {
             if (this.getAnimationTick() <= 3F) {
                 f2 = this.getAnimationTick() * -0.1F;
             } else {
-                f2 = -0.3F + Mth.clamp(this.getAnimationTick() - 3, 0, 3) * 0.1F;
+                f2 = -0.3F + Math.clamp(this.getAnimationTick() - 3, 0, 3) * 0.1F;
             }
         }
         if (this.getAnimation() == ANIMATION_BUCK) {

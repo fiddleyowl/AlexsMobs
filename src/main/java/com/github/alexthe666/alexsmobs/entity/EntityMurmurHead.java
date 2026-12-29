@@ -200,7 +200,7 @@ public class EntityMurmurHead extends Monster implements FlyingAnimal {
 
     public void tick(){
         super.tick();
-        this.yHeadRot = Mth.clamp(this.yHeadRot, this.yBodyRot - 70, this.yBodyRot + 70);
+        this.yHeadRot = Math.clamp(this.yHeadRot, this.yBodyRot - 70, this.yBodyRot + 70);
         this.prevAngerProgress = angerProgress;
         if(this.isAngry() && angerProgress < 5F) {
             angerProgress++;

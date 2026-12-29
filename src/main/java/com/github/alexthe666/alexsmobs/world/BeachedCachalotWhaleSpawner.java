@@ -6,7 +6,6 @@ import com.github.alexthe666.alexsmobs.entity.AMEntityRegistry;
 import com.github.alexthe666.alexsmobs.entity.EntityCachalotWhale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnPlacementTypes;
@@ -54,7 +53,7 @@ public class BeachedCachalotWhaleSpawner {
                 this.delay = AMConfig.beachedCachalotWhaleSpawnDelay;
                 if (this.world.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
                     int i = this.chance;
-                    this.chance = Mth.clamp(this.chance + AMConfig.beachedCachalotWhaleSpawnChance, 5, 100);
+                    this.chance = Math.clamp(this.chance + AMConfig.beachedCachalotWhaleSpawnChance, 5, 100);
                     worldinfo.setBeachedCachalotSpawnChance(this.chance);
                     if (this.random.nextInt(100) <= i && this.attemptSpawnWhale()) {
                         this.chance = AMConfig.beachedCachalotWhaleSpawnChance;

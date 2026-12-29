@@ -812,7 +812,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
             if (tackleCapCooldown == 0 && this.distanceTo(over) <= over.getBbWidth() + 4D) {
                 this.setTackling(true);
                 if (this.distanceTo(over) <= over.getBbWidth() + 2D) {
-                    final float speedDamage = (float) Math.ceil(Mth.clamp(this.getDeltaMovement().length() + 0.2, 0, 1.2D) * 3.333);
+                    final float speedDamage = (float) Math.ceil(Math.clamp(this.getDeltaMovement().length() + 0.2, 0, 1.2D) * 3.333);
                     over.hurt(this.damageSources().mobAttack(this), 5 + speedDamage + random.nextInt(2));
                     tackleCapCooldown = 22;
                 }

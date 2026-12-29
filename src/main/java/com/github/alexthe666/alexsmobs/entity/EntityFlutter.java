@@ -203,7 +203,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
     }
 
     public float getFlutterPitch() {
-        return Mth.clamp(entityData.get(FLUTTER_PITCH).floatValue(), -90, 90);
+        return Math.clamp(entityData.get(FLUTTER_PITCH).floatValue(), -90, 90);
     }
 
     public void setFlutterPitch(float pitch) {

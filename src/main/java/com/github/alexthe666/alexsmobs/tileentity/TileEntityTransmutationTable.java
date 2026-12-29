@@ -16,7 +16,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -127,7 +126,7 @@ public class TileEntityTransmutationTable  extends BlockEntity {
             return;
         }
         Identifier loot;
-        int safeIndex = Mth.clamp(i, 0, 2);
+        int safeIndex = Math.clamp(i, 0, 2);
         switch (safeIndex){
             default:
             case 0:
@@ -153,7 +152,7 @@ public class TileEntityTransmutationTable  extends BlockEntity {
     }
 
     public ItemStack getPossibility(int i){
-        int safeIndex = Mth.clamp(i, 0, 2);
+        int safeIndex = Math.clamp(i, 0, 2);
         ItemStack possible = possiblities[safeIndex];
         return possible == null ? ItemStack.EMPTY : possible;
     }

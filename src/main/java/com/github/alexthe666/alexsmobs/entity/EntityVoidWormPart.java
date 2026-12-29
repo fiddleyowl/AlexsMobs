@@ -216,7 +216,7 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
             if (parent != null && !this.level().isClientSide()) {
                 this.setNoGravity(true);
                 Vec3 parentVec = parent.position().subtract(parent.xo, parent.yo, parent.zo);
-                double restrictRadius = Mth.clamp(radius - parentVec.lengthSqr() * 0.25F, radius * 0.5F, radius);
+                double restrictRadius = Math.clamp(radius - parentVec.lengthSqr() * 0.25F, radius * 0.5F, radius);
                 if (parent instanceof EntityVoidWorm) {
                     restrictRadius *= (isTail() ? 0.8F : 0.4F);
                 }
@@ -324,7 +324,7 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
                 worm2.setSplitter(true);
                 worm2.setBaseMaxHealth(worm.getBaseMaxHealth() / 2F, true);
                 worm2.setSplitFromUuid(worm.getUUID());
-                worm2.setWormSpeed((float) Mth.clamp(worm.getWormSpeed() * 0.8, 0.4F, 1F));
+                worm2.setWormSpeed((float) Math.clamp(worm.getWormSpeed() * 0.8, 0.4F, 1F));
                 worm2.resetWormScales();
                 if (!this.level().isClientSide()) {
                     if (cause != null && cause.getEntity() instanceof ServerPlayer) {

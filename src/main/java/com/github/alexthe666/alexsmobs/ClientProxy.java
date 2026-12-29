@@ -37,7 +37,6 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -507,11 +506,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     public void setDisplayTransmuteResult(int slot, ItemStack stack) {
-        transmuteStacks[Mth.clamp(slot, 0, 2)] = stack;
+        transmuteStacks[Math.clamp(slot, 0, 2)] = stack;
     }
 
     public ItemStack getDisplayTransmuteResult(int slot) {
-        ItemStack stack = transmuteStacks[Mth.clamp(slot, 0, 2)];
+        ItemStack stack = transmuteStacks[Math.clamp(slot, 0, 2)];
         return stack == null ? ItemStack.EMPTY : stack;
     }
 

@@ -440,7 +440,7 @@ public class EntityGiantSquid extends WaterAnimal {
     }
 
     public float getDepressurization() {
-        return Mth.clamp(entityData.get(DEPRESSURIZATION).floatValue(), 0, 1F);
+        return Math.clamp(entityData.get(DEPRESSURIZATION).floatValue(), 0, 1F);
     }
 
     public void setDepressurization(float depressurization) {
@@ -448,7 +448,7 @@ public class EntityGiantSquid extends WaterAnimal {
     }
 
     public float getSquidPitch() {
-        return Mth.clamp(entityData.get(SQUID_PITCH).floatValue(), -90, 90);
+        return Math.clamp(entityData.get(SQUID_PITCH).floatValue(), -90, 90);
     }
 
     public void setSquidPitch(float pitch) {

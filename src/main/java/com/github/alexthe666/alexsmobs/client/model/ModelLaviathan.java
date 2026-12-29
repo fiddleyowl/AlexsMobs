@@ -9,7 +9,6 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 
 public class ModelLaviathan extends AdvancedEntityModel<EntityLaviathan> {
     /**
@@ -182,7 +181,7 @@ public class ModelLaviathan extends AdvancedEntityModel<EntityLaviathan> {
             headYaw = entity.getHeadYaw(partialTick);
         }
         
-        float clampedNeckRot = Mth.clamp(-rawHeadHeight, -1, 1);
+        float clampedNeckRot = Math.clamp(-rawHeadHeight, -1, 1);
         float headStillProgress = 1F - Math.abs(clampedNeckRot);
         float onLandProgress = Math.max(0, 5F - swimProgress);
         this.neck.rotateAngleX += clampedNeckRot;
@@ -191,7 +190,7 @@ public class ModelLaviathan extends AdvancedEntityModel<EntityLaviathan> {
         this.neck2.rotationPointZ += Math.abs(clampedNeckRot) * 2F;
         this.head.rotateAngleX -= clampedNeckRot * 0.6F;
         this.head.rotationPointZ += Math.abs(clampedNeckRot) * 2F;
-        this.neck.rotationPointY -= Mth.clamp(Math.abs(headYaw) / 50F, 0F, 1F);
+        this.neck.rotationPointY -= Math.clamp(Math.abs(headYaw) / 50F, 0F, 1F);
         this.neck.rotateAngleY += Math.toRadians(headYaw * 0.65F);
         this.neck2.rotateAngleY += Math.toRadians(headYaw * 0.6F);
         this.head.rotateAngleY += Math.toRadians(headYaw * 0.45F);

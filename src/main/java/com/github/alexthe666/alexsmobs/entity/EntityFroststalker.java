@@ -322,7 +322,7 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
                     this.setTurnAngle(Math.min(this.getTurnAngle() + 10, 0));
                 }
             }
-            this.setTurnAngle(Mth.clamp(this.getTurnAngle(), -60, 60));
+            this.setTurnAngle(Math.clamp(this.getTurnAngle(), -60, 60));
             if (standingTime > 0) {
                 standingTime--;
             }

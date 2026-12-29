@@ -258,7 +258,7 @@ public class EntitySeal extends Animal implements ISemiAquatic, IHerdPanic, ITar
             } else if (this.getSwimAngle() < 0) {
                 this.setSwimAngle(Math.min(this.getSwimAngle() + 10, 0));
             }
-            this.setSwimAngle(Mth.clamp(this.getSwimAngle(), -70, 70));
+            this.setSwimAngle(Math.clamp(this.getSwimAngle(), -70, 70));
             if (isBasking()) {
                 baskingTimer++;
             } else {

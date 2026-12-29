@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
@@ -123,6 +122,6 @@ public class RenderVoidPortal extends EntityRenderer<EntityVoidPortal> {
     }
 
     public Identifier getGrowingTexture(int age, boolean shattered) {
-        return shattered ? TEXTURE_SHATTERED_PROGRESS[Mth.clamp(age, 0, 9)] : TEXTURE_PROGRESS[Mth.clamp(age, 0, 9)];
+        return shattered ? TEXTURE_SHATTERED_PROGRESS[Math.clamp(age, 0, 9)] : TEXTURE_PROGRESS[Math.clamp(age, 0, 9)];
     }
 }

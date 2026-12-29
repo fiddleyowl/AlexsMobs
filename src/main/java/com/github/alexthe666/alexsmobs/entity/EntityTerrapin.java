@@ -334,7 +334,7 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
     }
 
     private int getTurtleTypeOrdinal() {
-        return Mth.clamp(this.entityData.get(TURTLE_TYPE).intValue(), 0, TerrapinTypes.values().length - 1);
+        return Math.clamp(this.entityData.get(TURTLE_TYPE).intValue(), 0, TerrapinTypes.values().length - 1);
     }
 
     private void setTurtleTypeOrdinal(int i) {

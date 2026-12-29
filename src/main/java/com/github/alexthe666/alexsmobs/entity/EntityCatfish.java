@@ -303,7 +303,7 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
     }
 
     public int getCatfishSize() {
-        return Mth.clamp(this.entityData.get(CATFISH_SIZE), 0, 2);
+        return Math.clamp(this.entityData.get(CATFISH_SIZE), 0, 2);
     }
 
     public void setCatfishSize(int catfishSize) {

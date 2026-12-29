@@ -7,7 +7,6 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -46,7 +45,7 @@ public class ParticleInvertDig extends SimpleAnimatedParticle {
             if (creator instanceof final Player player) {
                 ItemStack item = player.getUseItem();
                 if (item.getItem() instanceof ItemDimensionalCarver) {
-                    this.age = Mth.clamp(lifetime - player.getUseItemRemainingTicks(), 0, lifetime);
+                    this.age = Math.clamp(lifetime - player.getUseItemRemainingTicks(), 0, lifetime);
                     live = true;
                 }
             }

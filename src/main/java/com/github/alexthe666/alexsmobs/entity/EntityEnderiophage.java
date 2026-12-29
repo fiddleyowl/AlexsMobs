@@ -462,7 +462,7 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
         if (this.isFlying()) {
             float phageDist = -(float) ((Math.abs(this.getDeltaMovement().x()) + Math.abs(this.getDeltaMovement().z())) * 6F);
             this.incrementPhagePitch(phageDist * 1);
-            this.setPhagePitch(Mth.clamp(this.getPhagePitch(), -90, 10));
+            this.setPhagePitch(Math.clamp(this.getPhagePitch(), -90, 10));
             float plateau = 2;
             if (this.getPhagePitch() > plateau) {
                 this.decrementPhagePitch(phageDist * Math.abs(this.getPhagePitch()) / 90);

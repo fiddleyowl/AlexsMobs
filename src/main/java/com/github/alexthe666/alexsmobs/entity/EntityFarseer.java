@@ -267,7 +267,7 @@ public class EntityFarseer extends Monster implements IAnimatedEntity {
         }
         if (this.isAlive()) {
             if (random.nextInt(isAngry() ? 12 : 40) == 0 && claspingHand == -1) {
-                int i = Mth.clamp(random.nextInt(HANDS), 0, 3);
+                int i = Math.clamp(random.nextInt(HANDS), 0, 3);
                 if (claspProgress[i] == 0) {
                     claspingHand = i;
                 }

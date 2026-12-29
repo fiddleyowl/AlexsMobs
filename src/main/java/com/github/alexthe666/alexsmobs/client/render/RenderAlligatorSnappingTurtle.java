@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 public class RenderAlligatorSnappingTurtle
         extends MobRenderer<EntityAlligatorSnappingTurtle, ModelAlligatorSnappingTurtle> {
@@ -45,7 +44,7 @@ public class RenderAlligatorSnappingTurtle
                 EntityAlligatorSnappingTurtle entitylivingbaseIn, float limbSwing, float limbSwingAmount,
                 float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
             if (entitylivingbaseIn.getMoss() > 0) {
-                float mossAlpha = 0.15F * Mth.clamp(entitylivingbaseIn.getMoss(), 0, 10);
+                float mossAlpha = 0.15F * Math.clamp(entitylivingbaseIn.getMoss(), 0, 10);
                 VertexConsumer mossbuffer = bufferIn.getBuffer(AMRenderTypes.entityTranslucent(TEXTURE_MOSS));
                 this.getParentModel().renderToBuffer(matrixStackIn, mossbuffer, packedLightIn,
                         LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0),

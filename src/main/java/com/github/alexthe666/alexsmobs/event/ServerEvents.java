@@ -749,7 +749,7 @@ public class ServerEvents {
                         && entity.isSuppressingSlidingDownLadder()) {
                     d2 = 0.0D;
                 }
-                motion = new Vec3(Mth.clamp(motion.x, -0.15F, 0.15F), d2, Mth.clamp(motion.z, -0.15F, 0.15F));
+                motion = new Vec3(Math.clamp(motion.x, -0.15F, 0.15F), d2, Math.clamp(motion.z, -0.15F, 0.15F));
                 entity.setDeltaMovement(motion);
             }
         }

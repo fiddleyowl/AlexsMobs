@@ -442,7 +442,7 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
                     ((LivingEntityAccessor) fish).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, fish.registryAccess(), fishNbt.buildResult()));
                 }
                 this.getTarget().knockback(1.7F, this.getX() - this.getTarget().getX(), this.getZ() - this.getTarget().getZ());
-                float knockbackResist = (float) Mth.clamp((1.0D - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0, 1);
+                float knockbackResist = (float) Math.clamp((1.0D - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0, 1);
                 this.getTarget().setDeltaMovement(this.getTarget().getDeltaMovement().add(0, knockbackResist * 0.8F, 0));
                 if (!this.getTarget().isInWater()) {
                     this.getTarget().igniteForSeconds(2);
@@ -499,13 +499,13 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
         float leftYawDist = Math.abs(this.getEyeYaw(true) - targetLeftYaw);
         float rightYawDist = Math.abs(this.getEyeYaw(false) - targetRightYaw);
         if (rightLookCooldown == 0 && this.random.nextInt(20) == 0 && rightPitchDist < 0.5F && rightYawDist < 0.5F) {
-            targetRightPitch = Mth.clamp(random.nextFloat() * 60F - 30, -30, 30);
-            targetRightYaw = Mth.clamp(random.nextFloat() * 60F - 30, -30, 30);
+            targetRightPitch = Math.clamp(random.nextFloat() * 60F - 30, -30, 30);
+            targetRightYaw = Math.clamp(random.nextFloat() * 60F - 30, -30, 30);
             rightLookCooldown = 3 + random.nextInt(15);
         }
         if (leftLookCooldown == 0 && this.random.nextInt(20) == 0 && leftPitchDist < 0.5F && leftYawDist < 0.5F) {
-            targetLeftPitch = Mth.clamp(random.nextFloat() * 60F - 30, -30, 30);
-            targetLeftYaw = Mth.clamp(random.nextFloat() * 60F - 30, -30, 30);
+            targetLeftPitch = Math.clamp(random.nextFloat() * 60F - 30, -30, 30);
+            targetLeftYaw = Math.clamp(random.nextFloat() * 60F - 30, -30, 30);
             leftLookCooldown = 3 + random.nextInt(15);
         }
 

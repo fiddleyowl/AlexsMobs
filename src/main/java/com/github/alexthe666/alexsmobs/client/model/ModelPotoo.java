@@ -9,7 +9,6 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 
 public class ModelPotoo extends AdvancedEntityModel<EntityPotoo> {
 
@@ -114,7 +113,7 @@ public class ModelPotoo extends AdvancedEntityModel<EntityPotoo> {
         float flapDegree = 0.2F;
         float walkSpeed = 1.6f;
         float walkDegree = 0.8f;
-        float eyeScale = Mth.clamp((15F - entity.getEyeScale(10, partialTick)) / 15F, 0F, 1F);
+        float eyeScale = Math.clamp((15F - entity.getEyeScale(10, partialTick)) / 15F, 0F, 1F);
         this.left_pupil.setScale(0.5F, 1.0F + eyeScale * 2.1F, 1.0F + eyeScale * 2.1F);
         this.left_pupil.rotationPointX += 0.5F;
         this.right_pupil.setScale(0.5F, 1.0F + eyeScale * 2.1F, 1.0F + eyeScale * 2.1F);

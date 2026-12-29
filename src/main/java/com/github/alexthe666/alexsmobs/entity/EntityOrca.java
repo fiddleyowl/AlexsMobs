@@ -296,7 +296,7 @@ public class EntityOrca extends TamableAnimal implements IAnimatedEntity {
                 }
                 final float yRotRad = this.getYRot() * Mth.DEG_TO_RAD;
                 attackTarget.knockback(1F, Mth.sin(yRotRad), -Mth.cos(yRotRad));
-                float knockbackResist = (float) Mth.clamp((1.0D - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0, 1);
+                float knockbackResist = (float) Math.clamp((1.0D - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0, 1);
                 this.getTarget().setDeltaMovement(this.getTarget().getDeltaMovement().add(0, knockbackResist * 0.4F, 0));
 
             }
@@ -497,7 +497,7 @@ public class EntityOrca extends TamableAnimal implements IAnimatedEntity {
                     if (this.dolphin.isInWater()) {
                         this.dolphin.setSpeed(f1 * 0.02F);
                         float f2 = -((float) (Mth.atan2(d1, Mth.sqrt((float) (d0 * d0 + d2 * d2))) * (double) Mth.RAD_TO_DEG));
-                        f2 = Mth.clamp(Mth.wrapDegrees(f2), -85.0F, 85.0F);
+                        f2 = Math.clamp(Mth.wrapDegrees(f2), -85.0F, 85.0F);
                         this.dolphin.setXRot(this.rotlerp(this.dolphin.getXRot(), f2, 5.0F));
                         final float xRotRad = this.dolphin.getXRot() * Mth.DEG_TO_RAD;
                         final float f3 = Mth.cos(xRotRad);

@@ -211,7 +211,7 @@ public class EntityCentipedeHead extends Monster {
 
     public void tick() {
         super.tick();
-        this.yBodyRot = Mth.clamp(this.getYRot(), this.yBodyRot - 2, this.yBodyRot + 2);
+        this.yBodyRot = Math.clamp(this.getYRot(), this.yBodyRot - 2, this.yBodyRot + 2);
         this.yHeadRot = this.yBodyRot;
         if (this.ringBufferIndex < 0) {
             Arrays.fill(this.ringBuffer, this.yBodyRot);

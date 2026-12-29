@@ -229,7 +229,7 @@ public class EntityCentipedeBody extends Mob implements IHurtableMultipart {
         if(!isOpaqueBlockAt(parentFront.x,parentFront.y + 0.4F, parentFront.z) && Math.abs(prevHeight) > 1){
             prevHeight = 0;
         }
-        final double partYDest = Mth.clamp(prevHeight, -0.4F, 0.4F);
+        final double partYDest = Math.clamp(prevHeight, -0.4F, 0.4F);
         final float f = (float) (Mth.atan2(d2, d0) * 57.2957763671875D) - 90.0F;
         final float rawAngle = Mth.wrapDegrees((float) (-(Mth.atan2(partYDest, d3) * Mth.RAD_TO_DEG)));
         final float f2 = this.limitAngle(this.getXRot(), rawAngle, 10);
