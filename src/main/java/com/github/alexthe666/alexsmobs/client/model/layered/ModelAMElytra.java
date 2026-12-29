@@ -1,17 +1,18 @@
 package com.github.alexthe666.alexsmobs.client.model.layered;
 
 import com.github.alexthe666.alexsmobs.entity.util.Maths;
-import net.minecraft.client.Minecraft;
+import com.github.alexthe666.citadel.client.event.EventLivingRenderer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-public class ModelAMElytra extends HumanoidModel {
+public class ModelAMElytra extends HumanoidModel<HumanoidRenderState> {
     private final ModelPart rightWing;
     private final ModelPart leftWing;
 
@@ -30,17 +31,13 @@ public class ModelAMElytra extends HumanoidModel {
         return LayerDefinition.create(meshdefinition, 64, 64);
     }
 
-    public ModelAMElytra withAnimations(LivingEntity entity){
-        if(entity != null) {
-            final float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-            final float limbSwingAmount = entity.walkAnimation.speed(partialTick);
-            final float limbSwing = entity.walkAnimation.position() + partialTick;
-            setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, 0, 0);
+    @Override
+    public void setupAnim(HumanoidRenderState state) {
+        super.setupAnim(state);
+        LivingEntity entityIn = state.getRenderData(EventLivingRenderer.ENTITY);
+        if (entityIn == null) {
+            return;
         }
-        return  this;
-    }
-
-    public void setupAnim(LivingEntity entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         float f = 0.2617994F;
         float f1 = -0.2617994F;
         float f2 = 0.0F;
@@ -65,13 +62,9 @@ public class ModelAMElytra extends HumanoidModel {
         this.leftWing.x = 5.0F;
         this.leftWing.y = f2;
         if (entityIn instanceof AbstractClientPlayer) {
-            AbstractClientPlayer abstractclientplayerentity = (AbstractClientPlayer)entityIn;
-            abstractclientplayerentity.elytraRotX = (float)((double)abstractclientplayerentity.elytraRotX + (double)(f - abstractclientplayerentity.elytraRotX) * 0.1D);
-            abstractclientplayerentity.elytraRotY = (float)((double)abstractclientplayerentity.elytraRotY + (double)(f3 - abstractclientplayerentity.elytraRotY) * 0.1D);
-            abstractclientplayerentity.elytraRotZ = (float)((double)abstractclientplayerentity.elytraRotZ + (double)(f1 - abstractclientplayerentity.elytraRotZ) * 0.1D);
-            this.leftWing.xRot = abstractclientplayerentity.elytraRotX;
-            this.leftWing.yRot = abstractclientplayerentity.elytraRotY;
-            this.leftWing.zRot = abstractclientplayerentity.elytraRotZ;
+            this.leftWing.xRot = state.elytraRotX;
+            this.leftWing.yRot = state.elytraRotY;
+            this.leftWing.zRot = state.elytraRotZ;
         } else {
             this.leftWing.xRot = f;
             this.leftWing.zRot = f1;

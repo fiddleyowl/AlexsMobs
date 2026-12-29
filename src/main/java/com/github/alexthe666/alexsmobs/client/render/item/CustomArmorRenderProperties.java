@@ -5,14 +5,16 @@ import com.github.alexthe666.alexsmobs.client.model.layered.*;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 public class CustomArmorRenderProperties implements IClientItemExtensions {
 
-    private static boolean init;
+    private static EntityModelSet models;
 
     public static ModelAMElytra ELYTRA_MODEL;
     public static ModelRoadrunnerBoots ROADRUNNER_BOOTS_MODEL;
@@ -29,30 +31,50 @@ public class CustomArmorRenderProperties implements IClientItemExtensions {
     public static ModelUnsettlingKimono UNSETTLING_KIMONO_MODEL;
 
     public static void initializeModels() {
-        init = true;
-        ROADRUNNER_BOOTS_MODEL = new ModelRoadrunnerBoots(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.ROADRUNNER_BOOTS));
-        MOOSE_HEADGEAR_MODEL = new ModelMooseHeadgear(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.MOOSE_HEADGEAR));
-        FRONTIER_CAP_MODEL = new ModelFrontierCap(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.FRONTIER_CAP));
-        FEDORA_MODEL = new ModelFedora(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.FEDORA));
-        SPIKED_TURTLE_SHELL_MODEL = new ModelSpikedTurtleShell(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.SPIKED_TURTLE_SHELL));
-        SOMBRERO_MODEL = new ModelSombrero(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.SOMBRERO));
-        SOMBRERO_GOOFY_FASHION_MODEL = new ModelSombrero(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.SOMBRERO_GOOFY_FASHION));
-        FROSTSTALKER_HELMET_MODEL = new ModelFroststalkerHelmet(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.FROSTSTALKER_HELMET));
-        ELYTRA_MODEL = new ModelAMElytra(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.AM_ELYTRA));
-        ROCKY_CHESTPLATE_MODEL = new ModelRockyChestplate(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.ROCKY_CHESTPLATE));
-        FLYING_FISH_BOOTS_MODEL = new ModelFlyingFishBoots(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.FLYING_FISH_BOOTS));
-        NOVELTY_HAT_MODEL = new ModelNoveltyHat(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.NOVELTY_HAT));
-        UNSETTLING_KIMONO_MODEL = new ModelUnsettlingKimono(Minecraft.getInstance().getEntityModels().bakeLayer(AMModelLayers.UNSETTLING_KIMONO));
+        models = Minecraft.getInstance().getEntityModels();
+        ROADRUNNER_BOOTS_MODEL = new ModelRoadrunnerBoots(models.bakeLayer(AMModelLayers.ROADRUNNER_BOOTS));
+        setPartVisibility(ROADRUNNER_BOOTS_MODEL, EquipmentSlot.FEET);
+        MOOSE_HEADGEAR_MODEL = new ModelMooseHeadgear(models.bakeLayer(AMModelLayers.MOOSE_HEADGEAR));
+        setPartVisibility(MOOSE_HEADGEAR_MODEL, EquipmentSlot.HEAD);
+        FRONTIER_CAP_MODEL = new ModelFrontierCap(models.bakeLayer(AMModelLayers.FRONTIER_CAP));
+        setPartVisibility(FRONTIER_CAP_MODEL, EquipmentSlot.HEAD);
+        FEDORA_MODEL = new ModelFedora(models.bakeLayer(AMModelLayers.FEDORA));
+        setPartVisibility(FEDORA_MODEL, EquipmentSlot.HEAD);
+        SPIKED_TURTLE_SHELL_MODEL = new ModelSpikedTurtleShell(models.bakeLayer(AMModelLayers.SPIKED_TURTLE_SHELL));
+        setPartVisibility(SPIKED_TURTLE_SHELL_MODEL, EquipmentSlot.HEAD);
+        SOMBRERO_MODEL = new ModelSombrero(models.bakeLayer(AMModelLayers.SOMBRERO));
+        setPartVisibility(SOMBRERO_MODEL, EquipmentSlot.HEAD);
+        SOMBRERO_GOOFY_FASHION_MODEL = new ModelSombrero(models.bakeLayer(AMModelLayers.SOMBRERO_GOOFY_FASHION));
+        setPartVisibility(SOMBRERO_GOOFY_FASHION_MODEL, EquipmentSlot.HEAD);
+        FROSTSTALKER_HELMET_MODEL = new ModelFroststalkerHelmet(models.bakeLayer(AMModelLayers.FROSTSTALKER_HELMET));
+        setPartVisibility(FROSTSTALKER_HELMET_MODEL, EquipmentSlot.HEAD);
+        ELYTRA_MODEL = new ModelAMElytra(models.bakeLayer(AMModelLayers.AM_ELYTRA));
+        setPartVisibility(ELYTRA_MODEL, EquipmentSlot.CHEST);
+        ROCKY_CHESTPLATE_MODEL = new ModelRockyChestplate(models.bakeLayer(AMModelLayers.ROCKY_CHESTPLATE));
+        setPartVisibility(ROCKY_CHESTPLATE_MODEL, EquipmentSlot.CHEST);
+        FLYING_FISH_BOOTS_MODEL = new ModelFlyingFishBoots(models.bakeLayer(AMModelLayers.FLYING_FISH_BOOTS));
+        setPartVisibility(FLYING_FISH_BOOTS_MODEL, EquipmentSlot.FEET);
+        NOVELTY_HAT_MODEL = new ModelNoveltyHat(models.bakeLayer(AMModelLayers.NOVELTY_HAT));
+        setPartVisibility(NOVELTY_HAT_MODEL, EquipmentSlot.HEAD);
+        UNSETTLING_KIMONO_MODEL = new ModelUnsettlingKimono(models.bakeLayer(AMModelLayers.UNSETTLING_KIMONO));
+        setPartVisibility(UNSETTLING_KIMONO_MODEL, EquipmentSlot.CHEST);
+    }
+
+    private static void setPartVisibility(HumanoidModel<?> model, EquipmentSlot slot) {
+        model.head.visible = model.hat.visible = slot == EquipmentSlot.HEAD;
+        model.body.visible = slot == EquipmentSlot.CHEST || slot == EquipmentSlot.LEGS;
+        model.leftArm.visible = model.rightArm.visible = slot == EquipmentSlot.CHEST;
+        model.leftLeg.visible = model.rightLeg.visible = slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET;
     }
 
     @Override
-    public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entityLiving, ItemStack itemStack, EquipmentSlot armorSlot, HumanoidModel<?> _default) {
-        if(!init){
+    public Model getGenericArmorModel(ItemStack itemStack, EquipmentClientInfo.LayerType layerType, Model _default) {
+        if(models != Minecraft.getInstance().getEntityModels()){
             initializeModels();
         }
         final var item = itemStack.getItem();
         if(item == AMItemRegistry.TARANTULA_HAWK_ELYTRA.get()){
-            return ELYTRA_MODEL.withAnimations(entityLiving);
+            return ELYTRA_MODEL;
         }
         if(item == AMItemRegistry.ROADDRUNNER_BOOTS.get()){
             return ROADRUNNER_BOOTS_MODEL;
@@ -61,7 +83,7 @@ public class CustomArmorRenderProperties implements IClientItemExtensions {
             return MOOSE_HEADGEAR_MODEL;
         }
         if(item == AMItemRegistry.FRONTIER_CAP.get()){
-            return FRONTIER_CAP_MODEL.withAnimations(entityLiving);
+            return FRONTIER_CAP_MODEL;
         }
         if(item == AMItemRegistry.FEDORA.get()){
             return FEDORA_MODEL;
@@ -79,7 +101,7 @@ public class CustomArmorRenderProperties implements IClientItemExtensions {
             return ROCKY_CHESTPLATE_MODEL;
         }
         if(item == AMItemRegistry.FLYING_FISH_BOOTS.get()){
-            return FLYING_FISH_BOOTS_MODEL.withAnimations(entityLiving);
+            return FLYING_FISH_BOOTS_MODEL;
         }
         if(item == AMItemRegistry.NOVELTY_HAT.get()){
             return NOVELTY_HAT_MODEL;

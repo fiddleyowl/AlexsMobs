@@ -1,18 +1,19 @@
 package com.github.alexthe666.alexsmobs.client.model.layered;
 
 import com.github.alexthe666.alexsmobs.entity.util.Maths;
-import net.minecraft.client.Minecraft;
+import com.github.alexthe666.citadel.client.event.EventLivingRenderer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
-public class ModelFrontierCap extends HumanoidModel {
+public class ModelFrontierCap extends HumanoidModel<HumanoidRenderState> {
     public ModelPart tail;
     public ModelPart hat;
 
@@ -33,16 +34,18 @@ public class ModelFrontierCap extends HumanoidModel {
         return LayerDefinition.create(meshdefinition, 64, 64);
     }
 
-    public ModelFrontierCap withAnimations(LivingEntity entity){
+    @Override
+    public void setupAnim(HumanoidRenderState state) {
+        super.setupAnim(state);
+        LivingEntity entity = state.getRenderData(EventLivingRenderer.ENTITY);
         if(entity != null){
-            float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+            float partialTick = state.partialTick;
             float limbSwingAmount = entity.walkAnimation.speed(partialTick);
             float limbSwing = entity.walkAnimation.position() + partialTick;
             tail.xRot = 0.1956514098143546F + limbSwingAmount * Maths.rad(80) + Mth.cos(limbSwing * 0.3F) * 0.2F * limbSwingAmount;
             tail.yRot = -0.03909537541112055F + limbSwingAmount * Maths.rad(10) - Mth.cos(limbSwing * 0.4F) * 0.3F * limbSwingAmount;
             tail.zRot = -0.11728612207217244F + limbSwingAmount * Maths.rad(10);
         }
-        return  this;
     }
 
 }

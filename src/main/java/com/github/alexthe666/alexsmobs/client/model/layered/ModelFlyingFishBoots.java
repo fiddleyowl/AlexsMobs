@@ -3,16 +3,17 @@ package com.github.alexthe666.alexsmobs.client.model.layered;
 
 import com.github.alexthe666.alexsmobs.entity.util.FlyingFishBootsUtil;
 import com.github.alexthe666.alexsmobs.entity.util.Maths;
-import net.minecraft.client.Minecraft;
+import com.github.alexthe666.citadel.client.event.EventLivingRenderer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 
-public class ModelFlyingFishBoots extends HumanoidModel {
+public class ModelFlyingFishBoots extends HumanoidModel<HumanoidRenderState> {
     private final ModelPart rightFish;
     private final ModelPart leftFish;
     private final ModelPart rightWingOuter;
@@ -51,9 +52,12 @@ public class ModelFlyingFishBoots extends HumanoidModel {
         return LayerDefinition.create(meshdefinition, 64, 64);
     }
 
-    public ModelFlyingFishBoots withAnimations(LivingEntity entity){
+    @Override
+    public void setupAnim(HumanoidRenderState state) {
+        super.setupAnim(state);
+        LivingEntity entity = state.getRenderData(EventLivingRenderer.ENTITY);
         if(entity != null) {
-            float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+            float partialTick = state.partialTick;
             float ageInTicks = entity.tickCount + partialTick;
             float fly = Mth.cos(ageInTicks * 0.2F) * 0.1F;
             float fly2 = fly * 0.35F;
@@ -89,6 +93,5 @@ public class ModelFlyingFishBoots extends HumanoidModel {
                 leftFish.z = 0.0F;
             }
         }
-        return this;
     }
 }
