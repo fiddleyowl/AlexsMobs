@@ -279,7 +279,7 @@ public class EntityOrca extends TamableAnimal implements IAnimatedEntity {
                 if(attackTarget instanceof Drowned || attackTarget instanceof Guardian){
                     damage *= 2F;
                 }
-                boolean flag = attackTarget.hurt(this.damageSources().mobAttack(this), damage);
+                boolean flag = attackTarget.hurtOrSimulate(this.damageSources().mobAttack(this), damage);
                 if (flag) {
                     // doEnchantDamageEffects removed in 1.21
                     this.playSound(SoundEvents.DOLPHIN_ATTACK, 1.0F, 1.0F);
@@ -290,13 +290,13 @@ public class EntityOrca extends TamableAnimal implements IAnimatedEntity {
                 if(attackTarget instanceof Drowned || attackTarget instanceof Guardian){
                     damage *= 2F;
                 }
-                boolean flag = attackTarget.hurt(this.damageSources().mobAttack(this), damage);
+                boolean flag = attackTarget.hurtOrSimulate(this.damageSources().mobAttack(this), damage);
                 if (flag) {
                     // doEnchantDamageEffects removed in 1.21
                     this.playSound(SoundEvents.DOLPHIN_ATTACK, 1.0F, 1.0F);
                 }
                 final float yRotRad = this.getYRot() * Mth.DEG_TO_RAD;
-                attackTarget.knockback(1F, Mth.sin(yRotRad), -Mth.cos(yRotRad));
+                attackTarget.knockback(1F, Mth.sin(yRotRad), -Mth.cos(yRotRad), this.damageSources().mobAttack(this), damage);
                 float knockbackResist = (float) Math.clamp((1.0D - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0, 1);
                 this.getTarget().setDeltaMovement(this.getTarget().getDeltaMovement().add(0, knockbackResist * 0.4F, 0));
 
@@ -318,7 +318,7 @@ public class EntityOrca extends TamableAnimal implements IAnimatedEntity {
         animationTick = tick;
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         if(EntityFluidHelper.isInWaterOrBubble(this) && random.nextBoolean()){
             this.setAnimation(ANIMATION_TAILSWING);
         }else{
@@ -408,7 +408,7 @@ public class EntityOrca extends TamableAnimal implements IAnimatedEntity {
     }
 
     public void onJumpHit(LivingEntity entityIn) {
-        boolean flag = entityIn.hurt(this.damageSources().mobAttack(this), (float) ((int) this.getAttributeValue(Attributes.ATTACK_DAMAGE)));
+        boolean flag = entityIn.hurtOrSimulate(this.damageSources().mobAttack(this), (float) ((int) this.getAttributeValue(Attributes.ATTACK_DAMAGE)));
         if (flag) {
             // doEnchantDamageEffects removed in 1.21
             this.playSound(SoundEvents.DOLPHIN_ATTACK, 1.0F, 1.0F);

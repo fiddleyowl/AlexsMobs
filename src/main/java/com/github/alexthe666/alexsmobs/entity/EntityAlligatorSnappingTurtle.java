@@ -133,7 +133,7 @@ public class EntityAlligatorSnappingTurtle extends Animal implements ISemiAquati
         return this.isBesideClimbableBlock();
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         return true;
     }
 

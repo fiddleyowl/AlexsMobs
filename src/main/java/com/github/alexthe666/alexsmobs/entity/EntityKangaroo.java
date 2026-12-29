@@ -524,18 +524,24 @@ public class EntityKangaroo extends TamableAnimal implements ContainerListener, 
         if (attackTarget != null && this.hasLineOfSight(attackTarget)) {
             if (distanceTo(attackTarget) < attackTarget.getBbWidth() + this.getBbWidth() + 1) {
                 if (this.getAnimation() == ANIMATION_KICK && this.getAnimationTick() == 8) {
-                    attackTarget.knockback(1.3F, Mth.sin(this.getYRot() * Mth.DEG_TO_RAD), -Mth.cos(this.getYRot() * Mth.DEG_TO_RAD));
-                    this.doHurtTarget(this.getTarget());
+                    attackTarget.knockback(1.3F, Mth.sin(this.getYRot() * Mth.DEG_TO_RAD), -Mth.cos(this.getYRot() * Mth.DEG_TO_RAD), this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+                    if (this.level() instanceof ServerLevel attackLevel) {
+                        this.doHurtTarget(attackLevel, this.getTarget());
+                    }
                 }
                 if ((this.getAnimation() == ANIMATION_PUNCH_L) && this.getAnimationTick() == 6) {
                     float rot = getYRot() + 90;
-                    attackTarget.knockback(0.85F, Mth.sin(rot * Mth.DEG_TO_RAD), -Mth.cos(rot * Mth.DEG_TO_RAD));
-                    this.doHurtTarget(this.getTarget());
+                    attackTarget.knockback(0.85F, Mth.sin(rot * Mth.DEG_TO_RAD), -Mth.cos(rot * Mth.DEG_TO_RAD), this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+                    if (this.level() instanceof ServerLevel attackLevel) {
+                        this.doHurtTarget(attackLevel, this.getTarget());
+                    }
                 }
                 if ((this.getAnimation() == ANIMATION_PUNCH_R) && this.getAnimationTick() == 6) {
                     float rot = getYRot() - 90;
-                    attackTarget.knockback(0.85F, Mth.sin(rot * Mth.DEG_TO_RAD), -Mth.cos(rot * Mth.DEG_TO_RAD));
-                    this.doHurtTarget(this.getTarget());
+                    attackTarget.knockback(0.85F, Mth.sin(rot * Mth.DEG_TO_RAD), -Mth.cos(rot * Mth.DEG_TO_RAD), this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+                    if (this.level() instanceof ServerLevel attackLevel) {
+                        this.doHurtTarget(attackLevel, this.getTarget());
+                    }
                 }
             }
             this.lookAt(attackTarget, 360, 360);
@@ -570,8 +576,8 @@ public class EntityKangaroo extends TamableAnimal implements ContainerListener, 
         AnimationHandler.INSTANCE.updateAnimations(this);
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
-        boolean prev = super.doHurtTarget(entityIn);
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
+        boolean prev = super.doHurtTarget(level, entityIn);
         if (prev) {
             if (!this.getMainHandItem().isEmpty()) {
                 damageItem(this.getMainHandItem());
@@ -580,8 +586,8 @@ public class EntityKangaroo extends TamableAnimal implements ContainerListener, 
         return prev;
     }
 
-    public boolean hurt(DamageSource src, float amount) {
-        boolean prev = super.hurt(src, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource src, float amount) {
+        boolean prev = super.hurtServer(level, src, amount);
         if (prev) {
             if (!this.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
                 damageItem(this.getItemBySlot(EquipmentSlot.HEAD));
@@ -602,8 +608,8 @@ public class EntityKangaroo extends TamableAnimal implements ContainerListener, 
         }
     }
 
-    public boolean isInvulnerableTo(DamageSource source) {
-        return super.isInvulnerableTo(source) || source.is(DamageTypes.IN_WALL);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return super.isInvulnerableTo(level, source) || source.is(DamageTypes.IN_WALL);
     }
 
     public boolean isAlliedTo(Entity entityIn) {

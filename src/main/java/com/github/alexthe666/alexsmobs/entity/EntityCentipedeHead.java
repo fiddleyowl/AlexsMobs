@@ -118,8 +118,8 @@ public class EntityCentipedeHead extends Monster {
         builder.define(SEGMENT_COUNT, 5);
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
-        if (super.doHurtTarget(entityIn)) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
+        if (super.doHurtTarget(level, entityIn)) {
             if (entityIn instanceof LivingEntity) {
                 final int i;
                 final Difficulty difficulty = this.level().getDifficulty();
@@ -204,8 +204,8 @@ public class EntityCentipedeHead extends Monster {
     }
 
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return source.is(DamageTypes.IN_WALL)  || super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return source.is(DamageTypes.IN_WALL)  || super.isInvulnerableTo(level, source);
     }
 
 

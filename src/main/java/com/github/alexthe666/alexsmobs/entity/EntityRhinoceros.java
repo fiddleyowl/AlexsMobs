@@ -373,7 +373,7 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
         }
     }
 
-    public boolean doHurtTarget(Entity entity) {
+    public boolean doHurtTarget(ServerLevel level, Entity entity) {
         if(this.getAnimation() == NO_ANIMATION){
             this.setAnimation(random.nextBoolean() ? ANIMATION_SLASH : ANIMATION_FLING);
             return true;

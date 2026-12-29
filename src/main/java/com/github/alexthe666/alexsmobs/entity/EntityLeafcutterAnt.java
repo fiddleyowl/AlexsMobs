@@ -635,7 +635,7 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
         animationTick = tick;
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         this.setAnimation(ANIMATION_BITE);
         return true;
     }

@@ -187,12 +187,12 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
         builder.define(COMMAND, 0);
     }
 
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         // getMobType() removed in 1.21 - use EntityType tags instead
         if (source.getEntity() instanceof LivingEntity living && living.is(net.minecraft.tags.EntityTypeTags.ARTHROPOD) && living.hasEffect(AMEffectRegistry.DEBILITATING_STING)) {
             return false;
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     public void addAdditionalSaveData(ValueOutput compound) {
@@ -507,8 +507,8 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
     }
 
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return source.is(DamageTypes.CACTUS) || super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return source.is(DamageTypes.CACTUS) || super.isInvulnerableTo(level, source);
     }
 
     @Override
@@ -783,7 +783,9 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
                             hawk.entityData.set(ATTACK_TICK, 7);
                         }
                         if (hawk.attackProgress == 5F) {
-                            hawk.doHurtTarget(target);
+                            if (hawk.level() instanceof ServerLevel attackLevel) {
+                                hawk.doHurtTarget(attackLevel, target);
+                            }
                             if(hawk.bredBuryFlag){
                                 if(target.getHealth() <= 1.0F){
                                     target.heal(5);

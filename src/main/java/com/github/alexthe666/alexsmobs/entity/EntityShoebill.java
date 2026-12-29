@@ -99,8 +99,8 @@ public class EntityShoebill extends Animal implements IAnimatedEntity, ITargetsD
         return false;
     }
 
-    public boolean hurt(DamageSource source, float amount) {
-        boolean prev = super.hurt(source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean prev = super.hurtServer(level, source, amount);
         if (prev && source.getEntity() != null && !(source.getEntity() instanceof AbstractFish)) {
             double range = 15;
             int fleeTime = 100 + getRandom().nextInt(150);
@@ -214,7 +214,7 @@ public class EntityShoebill extends Animal implements IAnimatedEntity, ITargetsD
             }
         }
         if (!this.level().isClientSide() && this.getTarget() != null && this.getAnimation() == ANIMATION_ATTACK && this.getAnimationTick() == 9 && this.hasLineOfSight(this.getTarget())) {
-            getTarget().knockback(0.3F, getTarget().getX() - this.getX(), getTarget().getZ() - this.getZ());
+            getTarget().knockback(0.3F, getTarget().getX() - this.getX(), getTarget().getZ() - this.getZ(), this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
             this.getTarget().hurt(this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
         }
         AnimationHandler.INSTANCE.updateAnimations(this);
@@ -245,7 +245,7 @@ public class EntityShoebill extends Animal implements IAnimatedEntity, ITargetsD
         return 0.98F;
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         if (this.getAnimation() == NO_ANIMATION) {
             this.setAnimation(ANIMATION_ATTACK);
         }

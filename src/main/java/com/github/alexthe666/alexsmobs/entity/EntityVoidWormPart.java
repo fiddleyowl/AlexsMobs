@@ -119,8 +119,8 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
     }
 
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return source.is(DamageTypes.FALL) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(DamageTypes.IN_WALL)  || source.is(DamageTypes.LAVA) || source.is(DamageTypeTags.IS_FIRE) || super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return source.is(DamageTypes.FALL) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(DamageTypes.IN_WALL)  || source.is(DamageTypes.LAVA) || source.is(DamageTypeTags.IS_FIRE) || super.isInvulnerableTo(level, source);
     }
 
     public void addAdditionalSaveData(ValueOutput compound) {
@@ -417,8 +417,8 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
-        if (super.hurt(source, damage)) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (super.hurtServer(level, source, damage)) {
             EntityVoidWorm worm = this.getWorm();
             if (worm != null) {
                 worm.playHurtSoundWorm(source);

@@ -133,11 +133,11 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
     protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if(source.is(DamageTypeTags.IS_FIRE)){
             amount *= 2F;
         }
-        boolean prev = super.hurt(source, amount);
+        boolean prev = super.hurtServer(level, source, amount);
         if (prev && this.hasSpikes() && !this.isSpikeShaking() && source.getEntity() != null && source.getEntity().distanceTo(this) < 10) {
             this.setSpikeShaking(true);
             shakeTime = 20 + random.nextInt(60);
@@ -379,7 +379,7 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
                     this.getAnimation() == ANIMATION_SLASH_L && this.getAnimationTick() == 7 ||
                     this.getAnimation() == ANIMATION_SLASH_R && this.getAnimationTick() == 7;
             if (this.getTarget() != null && attackAnim) {
-                getTarget().knockback(0.2F, getTarget().getX() - this.getX(), getTarget().getZ() - this.getZ());
+                getTarget().knockback(0.2F, getTarget().getX() - this.getX(), getTarget().getZ() - this.getZ(), this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
                 this.getTarget().hurt(this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
             }
         }
@@ -534,7 +534,7 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
         }
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         if (this.getAnimation() == NO_ANIMATION) {
             final int anim = this.random.nextInt(4);
             switch (anim) {

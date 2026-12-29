@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -513,8 +514,8 @@ public class EntityFarseer extends Monster implements IAnimatedEntity {
         this.calculateEntityAnimation(false);
     }
 
-    public boolean isInvulnerableTo(DamageSource dmg) {
-        return super.isInvulnerableTo(dmg) || this.getAnimation() == ANIMATION_EMERGE;
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource dmg) {
+        return super.isInvulnerableTo(level, dmg) || this.getAnimation() == ANIMATION_EMERGE;
     }
 
     private static class RandomFlyGoal extends Goal {
@@ -640,7 +641,7 @@ public class EntityFarseer extends Monster implements IAnimatedEntity {
                         laserUseTime = 0;
                         if (canLaserHit) {
                             float healthTenth = target.getMaxHealth() * 0.1F;
-                            if(target.hurt(AMDamageTypes.causeFarseerDamage(EntityFarseer.this), random.nextInt(2) + Math.max(6, healthTenth)) && !target.isAlive()){
+                            if(target.hurtOrSimulate(AMDamageTypes.causeFarseerDamage(EntityFarseer.this), random.nextInt(2) + Math.max(6, healthTenth)) && !target.isAlive()){
                                 AlexsMobs.sendMSGToAll(new MessageSendVisualFlagFromServer(target.getId(), 87));
                             }
                             timeSinceLastSuccessfulAttack = 0;

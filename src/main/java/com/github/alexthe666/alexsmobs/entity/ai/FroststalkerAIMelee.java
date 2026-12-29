@@ -4,6 +4,7 @@ import com.github.alexthe666.alexsmobs.entity.EntityFroststalker;
 import com.github.alexthe666.alexsmobs.entity.util.Maths;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -107,7 +108,9 @@ public class FroststalkerAIMelee extends Goal {
                 if (froststalker.distanceTo(target) <= froststalker.getBbWidth() + target.getBbWidth() + 1.1F && froststalker.hasLineOfSight(target)) {
                     if (pursuitTime == maxPursuitTime) {
                         if (!froststalker.isTackling()) {
-                            froststalker.doHurtTarget(target);
+                            if (froststalker.level() instanceof ServerLevel attackLevel) {
+                                froststalker.doHurtTarget(attackLevel, target);
+                            }
                         }
                         start();
                     }

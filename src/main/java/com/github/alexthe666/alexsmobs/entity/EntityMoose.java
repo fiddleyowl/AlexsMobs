@@ -144,7 +144,7 @@ public class EntityMoose extends Animal implements IAnimatedEntity {
         }
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         if (this.getAnimation() == NO_ANIMATION) {
             this.setAnimation(ANIMATION_ATTACK);
         }
@@ -229,7 +229,7 @@ public class EntityMoose extends Animal implements IAnimatedEntity {
                     dmg = 2;
                 }
                 this.getTarget().hurt(this.damageSources().mobAttack(this), dmg);
-                getTarget().knockback(1F, getTarget().getX() - this.getX(), getTarget().getZ() - this.getZ());
+                getTarget().knockback(1F, getTarget().getX() - this.getX(), getTarget().getZ() - this.getZ(), this.damageSources().mobAttack(this), dmg);
             }
         }
         if(snowTimer > 0){
@@ -252,15 +252,15 @@ public class EntityMoose extends Animal implements IAnimatedEntity {
         AnimationHandler.INSTANCE.updateAnimations(this);
     }
 
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (this.isInvulnerableTo(level, source)) {
             return false;
         } else {
             Entity entity = source.getEntity();
             if (entity instanceof EntityOrca || entity instanceof Wolf) {
                 amount = (amount + 1.0F) * 3.0F;
             }
-            return super.hurt(source, amount);
+            return super.hurtServer(level, source, amount);
         }
     }
 

@@ -132,8 +132,8 @@ public class EntityWarpedToad extends TamableAnimal implements ITargetsDroppedIt
         return worldIn.isUnobstructed(this);
     }
 
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (this.isInvulnerableTo(level, source)) {
             return false;
         } else {
             Entity entity = source.getEntity();
@@ -141,7 +141,7 @@ public class EntityWarpedToad extends TamableAnimal implements ITargetsDroppedIt
             if (entity != null && this.isTame() && !(entity instanceof Player) && !(entity instanceof AbstractArrow)) {
                 amount = (amount + 1.0F) / 3.0F;
             }
-            return super.hurt(source, amount);
+            return super.hurtServer(level, source, amount);
         }
     }
 

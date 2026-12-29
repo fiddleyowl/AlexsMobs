@@ -243,7 +243,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
         super.travel(vec3d);
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         if (this.attackProgress == 0 && this.entityData.get(ATTACK_TICK) == 0 && entityIn.isAlive()) {
             final double dist = this.isSitting() ? entityIn.getBbWidth() + 1 : entityIn.getBbWidth() + 5;
             if (this.distanceTo(entityIn) < dist) {
@@ -336,8 +336,8 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
     }
 
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return source.is(DamageTypes.IN_WALL) || super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return source.is(DamageTypes.IN_WALL) || super.isInvulnerableTo(level, source);
     }
 
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -840,15 +840,15 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
     }
 
 
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (this.isInvulnerableTo(level, source)) {
             return false;
         } else {
             final Entity entity = source.getEntity();
             if (entity != null && this.isTame() && !(entity instanceof Player) && !(entity instanceof AbstractArrow) && this.isLaunched()) {
                 amount = (amount + 1.0F) / 4.0F;
             }
-            return super.hurt(source, amount);
+            return super.hurtServer(level, source, amount);
         }
     }
 
@@ -1165,7 +1165,9 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                             maxCircleTime = 60 + random.nextInt(60);
                         }
                     } else {
-                        eagle.doHurtTarget(target);
+                        if (eagle.level() instanceof ServerLevel attackLevel) {
+                            eagle.doHurtTarget(attackLevel, target);
+                        }
                     }
                 } else if (eagle.distanceTo(target) > 12 || EntityFluidHelper.isInWaterOrBubble(target)) {
                     eagle.setFlying(true);

@@ -216,7 +216,7 @@ public class EntityGeladaMonkey extends Animal implements IAnimatedEntity, IHerd
                 this.setSitting(false);
             }
             if (this.getTarget() != null && (this.getAnimation() == ANIMATION_SWIPE_L || this.getAnimation() == ANIMATION_SWIPE_R) && this.getAnimationTick() == 7 && this.hasLineOfSight(this.getTarget()) && this.distanceTo(this.getTarget()) < this.getBbHeight() + this.getTarget().getBbHeight() + 1) {
-                getTarget().knockback(0.4F, getTarget().getX() - this.getX(), getTarget().getZ() - this.getZ());
+                getTarget().knockback(0.4F, getTarget().getX() - this.getX(), getTarget().getZ() - this.getZ(), this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
                 float dmg = (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue();
                 if (this.isLeader() && getTarget() instanceof EntityGeladaMonkey monkey) {
                     if (monkey.isLeader()) {
@@ -285,7 +285,7 @@ public class EntityGeladaMonkey extends Animal implements IAnimatedEntity, IHerd
         }
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         if (this.getAnimation() == NO_ANIMATION) {
             attackAnimation();
         }
@@ -321,8 +321,8 @@ public class EntityGeladaMonkey extends Animal implements IAnimatedEntity, IHerd
         return new Animation[]{ANIMATION_SWIPE_R, ANIMATION_SWIPE_L, ANIMATION_GROOM, ANIMATION_CHEST};
     }
 
-    public boolean hurt(DamageSource source, float amount) {
-        boolean prev = super.hurt(source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean prev = super.hurtServer(level, source, amount);
         if (prev) {
             Entity direct = source.getEntity();
             if (direct instanceof EntityGeladaMonkey) {

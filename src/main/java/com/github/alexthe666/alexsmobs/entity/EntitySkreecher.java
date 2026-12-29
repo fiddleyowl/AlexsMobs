@@ -13,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -139,11 +140,11 @@ public class EntitySkreecher extends Monster {
         return AMSoundRegistry.SKREECHER_HURT.get();
     }
 
-    public boolean hurt(DamageSource source, float value){
+    public boolean hurtServer(ServerLevel level, DamageSource source, float value){
         this.setClinging(false);
         this.setClapping(false);
         clingCooldown = 200 + random.nextInt(200);
-        return super.hurt(source, value);
+        return super.hurtServer(level, source, value);
     }
 
     public void tick() {

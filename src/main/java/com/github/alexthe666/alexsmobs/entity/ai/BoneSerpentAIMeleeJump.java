@@ -2,6 +2,7 @@ package com.github.alexthe666.alexsmobs.entity.ai;
 
 import com.github.alexthe666.alexsmobs.entity.EntityBoneSerpent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -79,7 +80,9 @@ public class BoneSerpentAIMeleeJump extends JumpGoal {
         LivingEntity target = this.dolphin.getTarget();
         if(target != null){
             if(this.dolphin.distanceTo(target) < 3F && attackCooldown <= 0){
-                this.dolphin.doHurtTarget(target);
+                if (this.dolphin.level() instanceof ServerLevel attackLevel) {
+                    this.dolphin.doHurtTarget(attackLevel, target);
+                }
                 attackCooldown = 20;
             }
         }

@@ -17,6 +17,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -97,7 +98,7 @@ public class EntityDropBear extends Monster implements IAnimatedEntity {
         return AMSoundRegistry.DROPBEAR_HURT.get();
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         if (this.getAnimation() == NO_ANIMATION) {
             this.setAnimation(random.nextBoolean() ? ANIMATION_BITE : random.nextBoolean() ? ANIMATION_SWIPE_L : ANIMATION_SWIPE_R);
         }
@@ -126,8 +127,8 @@ public class EntityDropBear extends Monster implements IAnimatedEntity {
         });
     }
 
-    public boolean isInvulnerableTo(DamageSource source) {
-        return super.isInvulnerableTo(source) || source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.IN_WALL);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return super.isInvulnerableTo(level, source) || source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.IN_WALL);
     }
 
     protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
@@ -173,19 +174,19 @@ public class EntityDropBear extends Monster implements IAnimatedEntity {
                 if (this.getAnimationTick() == 6) {
                     if (this.getAnimation() == ANIMATION_BITE) {
                         final float yRotRad = this.getYRot() * Mth.DEG_TO_RAD;
-                        attackTarget.knockback(0.5F, Mth.sin(yRotRad), -Mth.cos(yRotRad));
+                        attackTarget.knockback(0.5F, Mth.sin(yRotRad), -Mth.cos(yRotRad), this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
                         this.getTarget().hurt(this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
                     }
                 } else if (this.getAnimationTick() == 9) {
                     if (this.getAnimation() == ANIMATION_SWIPE_L) {
                         final float rot = getYRot() + 90;
                         final float rotRad = rot * Mth.DEG_TO_RAD;
-                        attackTarget.knockback(0.5F, Mth.sin(rotRad), -Mth.cos(rotRad));
+                        attackTarget.knockback(0.5F, Mth.sin(rotRad), -Mth.cos(rotRad), this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
                         this.getTarget().hurt(this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
                     } else if (this.getAnimation() == ANIMATION_SWIPE_R) {
                         final float rot = getYRot() - 90;
                         final float rotRad = rot * Mth.DEG_TO_RAD;
-                        attackTarget.knockback(0.5F, Mth.sin(rotRad), -Mth.cos(rotRad));
+                        attackTarget.knockback(0.5F, Mth.sin(rotRad), -Mth.cos(rotRad), this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
                         this.getTarget().hurt(this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
                     }
                 }
@@ -456,7 +457,9 @@ public class EntityDropBear extends Monster implements IAnimatedEntity {
                     }
                 }
                 if (dist < 3D) {
-                    EntityDropBear.this.doHurtTarget(target);
+                    if (EntityDropBear.this.level() instanceof ServerLevel attackLevel) {
+                        EntityDropBear.this.doHurtTarget(attackLevel, target);
+                    }
                 }
             }
         }

@@ -482,8 +482,8 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic,
         return type == Fluids.WATER || type == Fluids.LAVA ? 1.0F : super.getFluidMotionScale(type);
     }
 
-    public boolean hurt(DamageSource source, float amount) {
-        boolean prev = super.hurt(source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean prev = super.hurtServer(level, source, amount);
         if (prev && source.getEntity() != null) {
             int fleeTime = 100 + getRandom().nextInt(150);
             this.revengeCooldown = fleeTime;

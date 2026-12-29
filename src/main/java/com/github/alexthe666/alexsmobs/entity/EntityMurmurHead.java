@@ -282,19 +282,19 @@ public class EntityMurmurHead extends Monster implements FlyingAnimal {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         Entity body = this.getBody();
-        if(isInvulnerableTo(source)){
+        if(isInvulnerableTo(level, source)){
             return false;
         }
-        if(body != null && body.hurt(source, 0.5F * damage)){
+        if(body != null && body.hurtServer(level, source, 0.5F * damage)){
             return true;
         }
-        return super.hurt(source, damage);
+        return super.hurtServer(level, source, damage);
     }
 
-    public boolean isInvulnerableTo(DamageSource damageSource) {
-        return super.isInvulnerableTo(damageSource) || damageSource.is(DamageTypes.IN_WALL);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource damageSource) {
+        return super.isInvulnerableTo(level, damageSource) || damageSource.is(DamageTypes.IN_WALL);
     }
 
     private void moveHair() {

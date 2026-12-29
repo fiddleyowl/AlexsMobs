@@ -84,8 +84,8 @@ public class EntityAnacondaPart extends LivingEntity implements IHurtableMultipa
     }
 
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return source.is(DamageTypes.IN_WALL)  || super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return source.is(DamageTypes.IN_WALL)  || super.isInvulnerableTo(level, source);
     }
 
     @Override
@@ -244,14 +244,14 @@ public class EntityAnacondaPart extends LivingEntity implements IHurtableMultipa
         if (headEntityId != -1) {
             Entity e = level().getEntity(headEntityId);
             if (e instanceof EntityAnaconda) {
-               return e.hurt(source, f);
+               return e.hurtOrSimulate(source, f);
             }
         }
         return false;
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         return hurtHeadId(source, damage);
     }
 

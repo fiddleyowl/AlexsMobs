@@ -140,8 +140,8 @@ public class EntityEmu extends Animal implements IAnimatedEntity, IHerdPanic {
         return !this.isBaby() && super.canAttack(target);
     }
 
-    public boolean hurt(DamageSource source, float amount) {
-        boolean prev = super.hurt(source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean prev = super.hurtServer(level, source, amount);
         if (prev) {
             double range = 15;
             int fleeTime = 100 + getRandom().nextInt(5);
@@ -188,7 +188,7 @@ public class EntityEmu extends Animal implements IAnimatedEntity, IHerdPanic {
             if (this.isAlive() && target != null && this.getAnimation() == ANIMATION_SCRATCH && this.distanceTo(target) < 4F && (this.getAnimationTick() == 8 || this.getAnimationTick() == 15)) {
                 float f1 = this.getYRot() * Mth.DEG_TO_RAD;
                 this.setDeltaMovement(this.getDeltaMovement().add(-Mth.sin(f1) * 0.02F, 0.0D, Mth.cos(f1) * 0.02F));
-                target.knockback(0.4F, target.getX() - this.getX(), target.getZ() - this.getZ());
+                target.knockback(0.4F, target.getX() - this.getX(), target.getZ() - this.getZ(), this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
                 target.hurt(this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue());
             }
         }
@@ -234,7 +234,7 @@ public class EntityEmu extends Animal implements IAnimatedEntity, IHerdPanic {
         return emu;
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         if (this.getAnimation() == NO_ANIMATION) {
             this.setAnimation(ANIMATION_SCRATCH);
         }

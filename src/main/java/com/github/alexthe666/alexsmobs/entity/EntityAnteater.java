@@ -105,8 +105,8 @@ public class EntityAnteater extends Animal implements NeutralMob, IAnimatedEntit
     }
 
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return super.isInvulnerableTo(source) || source.getDirectEntity() != null && source.getDirectEntity() instanceof EntityLeafcutterAnt;
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return super.isInvulnerableTo(level, source) || source.getDirectEntity() != null && source.getDirectEntity() instanceof EntityLeafcutterAnt;
     }
 
     protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
@@ -330,13 +330,17 @@ public class EntityAnteater extends Animal implements NeutralMob, IAnimatedEntit
                 if (distanceTo(attackTarget) < attackTarget.getBbWidth() + this.getBbWidth() + 2) {
                     if (this.getAnimationTick() == 7) {
                         if (this.getAnimation() == ANIMATION_SLASH_L) {
-                            doHurtTarget(attackTarget);
+                            if (level() instanceof ServerLevel attackLevel) {
+                                doHurtTarget(attackLevel, attackTarget);
+                            }
                             final float rot = getYRot() + 90;
-                            attackTarget.knockback(0.5F, Mth.sin(rot * Mth.DEG_TO_RAD), -Mth.cos(rot * Mth.DEG_TO_RAD));
+                            attackTarget.knockback(0.5F, Mth.sin(rot * Mth.DEG_TO_RAD), -Mth.cos(rot * Mth.DEG_TO_RAD), this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
                         } else if (this.getAnimation() == ANIMATION_SLASH_R) {
-                            doHurtTarget(attackTarget);
+                            if (level() instanceof ServerLevel attackLevel) {
+                                doHurtTarget(attackLevel, attackTarget);
+                            }
                             final float rot = getYRot() - 90;
-                            attackTarget.knockback(0.5F, Mth.sin(rot * Mth.DEG_TO_RAD), -Mth.cos(rot * Mth.DEG_TO_RAD));
+                            attackTarget.knockback(0.5F, Mth.sin(rot * Mth.DEG_TO_RAD), -Mth.cos(rot * Mth.DEG_TO_RAD), this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
                         }
                     }
                 }

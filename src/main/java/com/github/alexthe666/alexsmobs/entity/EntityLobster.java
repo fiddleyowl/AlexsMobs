@@ -13,6 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
@@ -184,9 +185,9 @@ public class EntityLobster extends WaterAnimal implements ISemiAquatic, Bucketab
         return worldIn.getFluidState(pos.below()).isEmpty() && worldIn.getFluidState(pos).is(FluidTags.WATER) ? 10.0F : super.getWalkTargetValue(pos, worldIn);
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         this.entityData.set(ATTACK_TICK, 5);
-        return super.doHurtTarget(entityIn);
+        return super.doHurtTarget(level, entityIn);
     }
 
     public void tick() {
@@ -213,7 +214,9 @@ public class EntityLobster extends WaterAnimal implements ISemiAquatic, Bucketab
         }
         if(this.getTarget() != null && this.distanceTo(this.getTarget()) <= 1F && attackCooldown == 0){
             this.lookAt(this.getTarget(), 180F, 20F);
-            doHurtTarget(this.getTarget());
+            if (level() instanceof ServerLevel attackLevel) {
+                doHurtTarget(attackLevel, this.getTarget());
+            }
             attackCooldown = 20;
         }
     }

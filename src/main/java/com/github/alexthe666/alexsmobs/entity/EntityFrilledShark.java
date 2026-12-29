@@ -17,6 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
@@ -267,7 +268,7 @@ public class EntityFrilledShark extends WaterAnimal implements IAnimatedEntity, 
         if (!this.level().isClientSide() && this.getTarget() != null && this.getAnimation() == ANIMATION_ATTACK && this.getAnimationTick() == 12) {
             float f1 = this.getYRot() * Mth.DEG_TO_RAD;
             this.setDeltaMovement(this.getDeltaMovement().add(-Mth.sin(f1) * 0.06F, 0.0D, Mth.cos(f1) * 0.06F));
-            if (this.getTarget().hurt(this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue())){
+            if (this.getTarget().hurtOrSimulate(this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue())){
                 this.getTarget().addEffect(new MobEffectInstance(AMEffectRegistry.EXSANGUINATION, 60, 2));
                 if(random.nextInt(15) == 0 && this.getTarget() instanceof Squid){
                     this.spawnAtLocation(AMItemRegistry.SERRATED_SHARK_TOOTH.get());
@@ -278,11 +279,11 @@ public class EntityFrilledShark extends WaterAnimal implements IAnimatedEntity, 
         AnimationHandler.INSTANCE.updateAnimations(this);
     }
 
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (source.getEntity() instanceof Drowned) {
             amount *= 0.5F;
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     private boolean hasClearance() {
@@ -327,7 +328,7 @@ public class EntityFrilledShark extends WaterAnimal implements IAnimatedEntity, 
         animationTick = tick;
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         if (this.getAnimation() == NO_ANIMATION) {
             this.setAnimation(ANIMATION_ATTACK);
         }
@@ -369,7 +370,9 @@ public class EntityFrilledShark extends WaterAnimal implements IAnimatedEntity, 
             double speed = 1.0F;
             if (EntityFrilledShark.this.distanceTo(target) < 10) {
                 if (EntityFrilledShark.this.distanceTo(target) < 1.9D) {
-                    EntityFrilledShark.this.doHurtTarget(target);
+                    if (EntityFrilledShark.this.level() instanceof ServerLevel attackLevel) {
+                        EntityFrilledShark.this.doHurtTarget(attackLevel, target);
+                    }
                     speed = 0.8F;
                 } else {
                     speed = 0.6F;

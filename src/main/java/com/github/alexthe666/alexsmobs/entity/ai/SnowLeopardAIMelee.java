@@ -4,6 +4,7 @@ import com.github.alexthe666.alexsmobs.entity.EntitySnowLeopard;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -153,7 +154,9 @@ public class SnowLeopardAIMelee extends Goal {
                 if(leopard.getAnimation() == IAnimatedEntity.NO_ANIMATION){
                     leopard.setAnimation(leopard.getRandom().nextBoolean() ? EntitySnowLeopard.ANIMATION_ATTACK_R : EntitySnowLeopard.ANIMATION_ATTACK_L);
                 }else if(this.leopard.getAnimationTick() == 5){
-                    leopard.doHurtTarget(target);
+                    if (leopard.level() instanceof ServerLevel attackLevel) {
+                        leopard.doHurtTarget(attackLevel, target);
+                    }
                 }
             }
         }

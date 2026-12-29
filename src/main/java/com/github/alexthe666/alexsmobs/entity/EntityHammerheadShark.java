@@ -8,6 +8,7 @@ import com.github.alexthe666.alexsmobs.entity.util.Maths;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
@@ -154,7 +155,9 @@ public class EntityHammerheadShark extends WaterAnimal {
                     shark.lookAt(prey, 30.0F, 30.0F);
                     shark.getNavigation().moveTo(prey, 1.5D);
                     if(dist < 2D){
-                        shark.doHurtTarget(prey);
+                        if (shark.level() instanceof ServerLevel attackLevel) {
+                            shark.doHurtTarget(attackLevel, prey);
+                        }
                         if(shark.random.nextFloat() < 0.3F){
                             shark.spawnAtLocation(new ItemStack(AMItemRegistry.SHARK_TOOTH.get()));
                         }

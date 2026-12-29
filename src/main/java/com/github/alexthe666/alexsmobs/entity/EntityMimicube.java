@@ -11,6 +11,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -87,7 +88,7 @@ public class EntityMimicube extends Monster implements RangedAttackMob {
 
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         this.entityData.set(ATTACK_TICK, 5);
         return true;
     }
@@ -202,7 +203,7 @@ public class EntityMimicube extends Monster implements RangedAttackMob {
         return this.getMainHandItem().canPerformAction(ItemAbilities.SHIELD_BLOCK) || this.getOffhandItem().canPerformAction(ItemAbilities.SHIELD_BLOCK);
     }
 
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         Entity trueSource = source.getEntity();
         if (trueSource != null && trueSource instanceof LivingEntity attacker) {
             if (!attacker.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
@@ -215,7 +216,7 @@ public class EntityMimicube extends Monster implements RangedAttackMob {
                 this.setItemSlot(EquipmentSlot.MAINHAND, mimicStack(attacker.getItemBySlot(EquipmentSlot.MAINHAND)));
             }
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     private ItemStack mimicStack(ItemStack stack){
@@ -316,7 +317,9 @@ public class EntityMimicube extends Monster implements RangedAttackMob {
         }
         if (this.entityData.get(ATTACK_TICK) > 0) {
             if (this.entityData.get(ATTACK_TICK) == 2 && this.getTarget() != null && this.distanceTo(this.getTarget()) < 2.3D) {
-                super.doHurtTarget(this.getTarget());
+                if (level() instanceof ServerLevel attackLevel) {
+                    super.doHurtTarget(attackLevel, this.getTarget());
+                }
             }
             this.entityData.set(ATTACK_TICK, this.entityData.get(ATTACK_TICK) - 1);
             if (attackProgress < 3F) {

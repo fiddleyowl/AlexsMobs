@@ -242,15 +242,15 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
         this.entityData.set(TREASURE_POS, Optional.ofNullable(pos));
     }
 
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (this.isInvulnerableTo(level, source)) {
             return false;
         } else {
-            final boolean prev = super.hurt(source, amount);
+            final boolean prev = super.hurtServer(level, source, amount);
             if (prev) {
                 this.setSitting(false);
                 if (!this.getMainHandItem().isEmpty()) {
-                    this.spawnAtLocation(this.getMainHandItem());
+                    this.spawnAtLocation(level, this.getMainHandItem());
                     this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     stealCooldown = 1500 + random.nextInt(1500);
                 }

@@ -248,8 +248,8 @@ public class EntityJerboa extends Animal {
         return type;
     }
 
-    public boolean hurt(DamageSource source, float amount) {
-        boolean prev = super.hurt(source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean prev = super.hurtServer(level, source, amount);
         if (prev) {
             this.setSleeping(false);
             if (source.getEntity() != null) {

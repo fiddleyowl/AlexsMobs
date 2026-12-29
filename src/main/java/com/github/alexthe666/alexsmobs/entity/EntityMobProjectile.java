@@ -5,6 +5,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
@@ -52,6 +53,14 @@ public abstract class EntityMobProjectile extends Entity {
     }
 
     @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
+    }
+
+    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
 
     }
@@ -90,7 +99,7 @@ public abstract class EntityMobProjectile extends Entity {
     protected void onEntityHit(EntityHitResult result) {
         Entity entity = this.getShooter();
         if (entity instanceof LivingEntity) {
-            boolean b = result.getEntity().hurt(damageSources().mobProjectile(this, (LivingEntity) entity), this.getDamage());
+            boolean b = result.getEntity().hurtOrSimulate(damageSources().mobProjectile(this, (LivingEntity) entity), this.getDamage());
 
         }
         this.remove(RemovalReason.DISCARDED);

@@ -588,7 +588,7 @@ public class ServerEvents {
         if (event.getTarget() instanceof LivingEntity living) {
             if (event.getEntity().getItemBySlot(EquipmentSlot.HEAD).getItem() == AMItemRegistry.MOOSE_HEADGEAR.get()) {
                 living.knockback(1F, Mth.sin(event.getEntity().getYRot() * Mth.DEG_TO_RAD),
-                        -Mth.cos(event.getEntity().getYRot() * Mth.DEG_TO_RAD));
+                        -Mth.cos(event.getEntity().getYRot() * Mth.DEG_TO_RAD), event.getEntity().damageSources().playerAttack(event.getEntity()), (float) event.getEntity().getAttributeValue(Attributes.ATTACK_DAMAGE));
             }
             if (event.getEntity().hasEffect(AMEffectRegistry.TIGERS_BLESSING)
                     && !event.getTarget().isAlliedTo(event.getEntity())
@@ -628,7 +628,7 @@ public class ServerEvents {
                     if (attacker.distanceTo(player) < attacker.getBbWidth() + player.getBbWidth() + 0.5F) {
                         attacker.hurt(attacker.damageSources().thorns(player), 1F);
                         attacker.knockback(0.5F, Mth.sin((attacker.getYRot() + 180) * Mth.DEG_TO_RAD),
-                                -Mth.cos((attacker.getYRot() + 180) * Mth.DEG_TO_RAD));
+                                -Mth.cos((attacker.getYRot() + 180) * Mth.DEG_TO_RAD), attacker.damageSources().thorns(player), 1F);
                     }
                 }
                 // Tigers Blessing: When player with the effect is attacked, nearby tigers will protect them

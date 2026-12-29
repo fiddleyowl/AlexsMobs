@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -280,8 +281,8 @@ public class EntityRockyRoller extends Monster implements ICustomCollisions {
     }
 
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return source.equals("fallingStalactite") || super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return source.equals("fallingStalactite") || super.isInvulnerableTo(level, source);
     }
 
     public int getMaxFallDistance() {
@@ -316,13 +317,13 @@ public class EntityRockyRoller extends Monster implements ICustomCollisions {
         return ICustomCollisions.getAllowedMovementForEntity(this, vec3);
     }
 
-    public boolean hurt(DamageSource dmg, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource dmg, float amount) {
         if (!this.isMoving() && !dmg.is(DamageTypes.MAGIC) && dmg.getDirectEntity() instanceof LivingEntity livingentity && !(livingentity instanceof EntityRockyRoller)) {
             if (!dmg.is(DamageTypes.EXPLOSION) && !livingentity.hurtMarked) {
-                livingentity.hurt(damageSources().thorns(this), 2.0F);
+                livingentity.hurtServer(level, damageSources().thorns(this), 2.0F);
             }
         }
-        return super.hurt(dmg, amount);
+        return super.hurtServer(level, dmg, amount);
     }
 
     static class RockyRollerNodeEvaluator extends WalkNodeEvaluator {

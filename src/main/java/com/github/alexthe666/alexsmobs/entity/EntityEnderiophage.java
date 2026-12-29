@@ -243,7 +243,7 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
                         if (target.getHealth() > target.getMaxHealth() * 0.2F) {
                             dmg = 6F;
                         }
-                        if ((target.getHealth() < 1.5D || mount.hurt(this.damageSources().mobAttack(this), dmg)) && mount instanceof LivingEntity) {
+                        if ((target.getHealth() < 1.5D || mount.hurtOrSimulate(this.damageSources().mobAttack(this), dmg)) && mount instanceof LivingEntity) {
                             dismountCooldown = 100;
                             if (mount instanceof Enderman) {
                                 this.setMissingEye(false);
@@ -617,8 +617,8 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
         return this.level().clip(new ClipContext(Vector3d, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS;
     }
 
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (this.isInvulnerableTo(level, source)) {
             return false;
         } else {
             Entity entity = source.getEntity();
@@ -626,7 +626,7 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
                 amount = (amount + 1.0F) * 0.35F;
                 angryEnderman = (Enderman) entity;
             }
-            return super.hurt(source, amount);
+            return super.hurtServer(level, source, amount);
         }
     }
 

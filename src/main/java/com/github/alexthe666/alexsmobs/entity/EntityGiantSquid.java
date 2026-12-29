@@ -559,8 +559,8 @@ public class EntityGiantSquid extends WaterAnimal implements IMultipartEntity {
         return this.hurtOrSimulate(source, amount);
     }
 
-    public boolean isInvulnerableTo(DamageSource source) {
-        return source.is(DamageTypes.IN_WALL) || super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return source.is(DamageTypes.IN_WALL) || super.isInvulnerableTo(level, source);
     }
 
     public void directPitch(double d0, double d1, double d2, double d3) {
@@ -641,8 +641,8 @@ public class EntityGiantSquid extends WaterAnimal implements IMultipartEntity {
 
     }
 
-    public boolean hurt(DamageSource src, float f) {
-        if (super.hurt(src, f) && this.getLastHurtByMob() != null && !this.isCaptured() && random.nextBoolean()) {
+    public boolean hurtServer(ServerLevel level, DamageSource src, float f) {
+        if (super.hurtServer(level, src, f) && this.getLastHurtByMob() != null && !this.isCaptured() && random.nextBoolean()) {
             this.spawnInk();
             return true;
         } else {

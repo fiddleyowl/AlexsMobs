@@ -153,8 +153,8 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
         return (float)(this.getAttributeValue(Attributes.MOVEMENT_SPEED) * 2);
     }
 
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (this.isInvulnerableTo(level, source)) {
             return false;
         } else {
             Entity entity = source.getEntity();
@@ -162,7 +162,7 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
             if (entity != null && this.isTame() && !(entity instanceof Player) && !(entity instanceof AbstractArrow)) {
                 amount = (amount + 1.0F) / 3.0F;
             }
-            return super.hurt(source, amount);
+            return super.hurtServer(level, source, amount);
         }
     }
 
@@ -222,7 +222,9 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
             if(rider.getLastHurtMob() != null && this.distanceTo(rider.getLastHurtMob()) < this.getBbWidth() + 3F && !this.isAlliedTo(rider.getLastHurtMob())){
                 UUID preyUUID = rider.getLastHurtMob().getUUID();
                 if (!this.getUUID().equals(preyUUID) && riderAttackCooldown == 0) {
-                    doHurtTarget(rider.getLastHurtMob());
+                    if (level() instanceof ServerLevel attackLevel) {
+                        doHurtTarget(attackLevel, rider.getLastHurtMob());
+                    }
                     riderAttackCooldown = 20;
                 }
             }
@@ -294,8 +296,8 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
         return super.isAlliedTo(entityIn);
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
-        if (super.doHurtTarget(entityIn)) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
+        if (super.doHurtTarget(level, entityIn)) {
             if (entityIn instanceof LivingEntity) {
                 int i = 5;
                 if (this.level().getDifficulty() == Difficulty.NORMAL) {

@@ -195,8 +195,8 @@ public class EntityVoidWorm extends Monster {
     }
 
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return source.is(DamageTypes.FALL) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.IN_WALL)  || source.is(DamageTypes.LAVA) || source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(DamageTypeTags.IS_FIRE) || super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return source.is(DamageTypes.FALL) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.IN_WALL)  || source.is(DamageTypes.LAVA) || source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(DamageTypeTags.IS_FIRE) || super.isInvulnerableTo(level, source);
     }
 
     @Override
@@ -770,7 +770,7 @@ public class EntityVoidWorm extends Monster {
     private boolean wormAttack(Entity entity, DamageSource source, float dmg) {
         dmg *= AMConfig.voidWormDamageModifier;
         // In 1.21, EnderDragon.reallyHurt is protected - use hurt() for both
-        return entity.hurt(source, entity instanceof EnderDragon ? dmg * 0.5F : dmg);
+        return entity.hurtOrSimulate(source, entity instanceof EnderDragon ? dmg * 0.5F : dmg);
     }
 
     public void playHurtSoundWorm(DamageSource source) {

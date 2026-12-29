@@ -145,7 +145,7 @@ public class EntityVoidWormShot extends Entity {
     }
 
     private boolean wormAttack(Entity entity, DamageSource source, float dmg){
-        return entity.hurt(source, dmg);
+        return entity.hurtOrSimulate(source, dmg);
     }
 
 
@@ -154,6 +154,14 @@ public class EntityVoidWormShot extends Entity {
         if (!this.level().isClientSide()) {
             this.remove(RemovalReason.DISCARDED);
         }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
     }
 
     @Override
