@@ -7,7 +7,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -15,6 +14,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -76,9 +76,9 @@ public class PlatypusAIDigForItems extends Goal {
             platypus.getNavigation().stop();
             digTime++;
             if (digTime % 5 == 0) {
-                SoundEvent sound = platypus.level().getBlockState(digPos).getSoundType().getHitSound();
+                BlockSoundSet sounds = platypus.level().getBlockState(digPos).getSounds(platypus.level(), digPos, platypus);
                 platypus.gameEvent(GameEvent.BLOCK_ACTIVATE);
-                platypus.playSound(sound, 1, 0.5F + platypus.getRandom().nextFloat() * 0.5F);
+                sounds.hitSound().ifPresent(sound -> platypus.playSound(sound.value(), 1, 0.5F + platypus.getRandom().nextFloat() * 0.5F));
             }
             int itemDivis = (int) Math.floor(100F / maxDroppedItems);
             if(digTime % itemDivis == 0){

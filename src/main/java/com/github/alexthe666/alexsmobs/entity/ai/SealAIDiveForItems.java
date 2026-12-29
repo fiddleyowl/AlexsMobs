@@ -7,7 +7,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -17,6 +16,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -95,8 +95,8 @@ public class SealAIDiveForItems extends Goal {
                 seal.getNavigation().stop();
                 digTime++;
                 if(digTime  % 5 == 0){
-                    SoundEvent sound = seal.level().getBlockState(digPos).getSoundType().getHitSound();
-                    seal.playSound(sound, 1, 0.5F + seal.getRandom().nextFloat() * 0.5F);
+                    BlockSoundSet sounds = seal.level().getBlockState(digPos).getSounds(seal.level(), digPos, seal);
+                    sounds.hitSound().ifPresent(sound -> seal.playSound(sound.value(), 1, 0.5F + seal.getRandom().nextFloat() * 0.5F));
                 }
                 if (digTime >= 100) {
                     List<ItemStack> lootList = getItemStacks(seal);

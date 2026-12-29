@@ -40,7 +40,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -547,8 +547,8 @@ public class EntityUnderminer extends PathfinderMob {
                         EntityUnderminer.this.setXRot((float) (Mth.atan2(d3, f) * (double) Mth.RAD_TO_DEG) + (float) Math.sin(EntityUnderminer.this.tickCount * 0.1F));
                         EntityUnderminer.this.entityData.set(VISUALLY_MINING, true);
                         if (mineTime % 10 == 0) {
-                            SoundType soundType = minePretendStartState.getBlock().getSoundType(minePretendStartState, EntityUnderminer.this.level(), minePretendPos, EntityUnderminer.this);
-                            EntityUnderminer.this.playSound(soundType.getHitSound());
+                            BlockSoundSet soundType = minePretendStartState.getSounds(EntityUnderminer.this.level(), minePretendPos, EntityUnderminer.this);
+                            soundType.hitSound().ifPresent(sound -> EntityUnderminer.this.playSound(sound.value()));
                         }
                     }
                 } else {
