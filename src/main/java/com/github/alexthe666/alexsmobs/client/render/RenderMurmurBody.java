@@ -4,6 +4,7 @@ import com.github.alexthe666.alexsmobs.client.model.ModelMurmurBody;
 import com.github.alexthe666.alexsmobs.client.model.ModelMurmurHead;
 import com.github.alexthe666.alexsmobs.client.model.ModelMurmurNeck;
 import com.github.alexthe666.alexsmobs.entity.EntityMurmur;
+import com.github.alexthe666.citadel.client.gui.GuiBasicBook;
 import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -34,7 +35,7 @@ public class RenderMurmurBody extends CitadelMobRenderer<EntityMurmur, ModelMurm
         float partialTicks = state.partialTick;
         int packedLightIn = state.lightCoords;
         super.submit(state, matrixStackIn, bufferIn, cameraState);
-        if (renderWithHead || body.shouldRenderFakeHead()) {
+        if (renderWithHead || Boolean.TRUE.equals(state.getRenderData(GuiBasicBook.BOOK_PREVIEW)) || body.shouldRenderFakeHead()) {
             float f = Mth.rotLerp(partialTicks, body.yBodyRotO, body.yBodyRot);
             float f7 = state.ageInTicks;
             Identifier loc = this.getTextureLocation(body);

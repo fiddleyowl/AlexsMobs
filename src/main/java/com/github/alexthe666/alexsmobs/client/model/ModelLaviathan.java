@@ -2,6 +2,7 @@ package com.github.alexthe666.alexsmobs.client.model;
 
 import com.github.alexthe666.alexsmobs.entity.EntityLaviathan;
 import com.github.alexthe666.alexsmobs.entity.util.Maths;
+import com.github.alexthe666.citadel.client.gui.GuiBasicBook;
 import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
@@ -9,13 +10,14 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 public class ModelLaviathan extends AdvancedEntityModel<EntityLaviathan> {
     /**
      * When true, the model will render in a static pose without interpolation animations.
      * Used for rendering in the animal dictionary book to prevent shaking.
      */
-    public static boolean renderStaticInBook = false;
+    private boolean renderStaticInBook = false;
 
     private final AdvancedModelBox root;
     private final AdvancedModelBox body;
@@ -154,6 +156,16 @@ public class ModelLaviathan extends AdvancedEntityModel<EntityLaviathan> {
         this.neck.translateRotate(stack);
         this.body.translateRotate(stack);
         this.root.translateRotate(stack);
+    }
+
+    @Override
+    public void setupAnim(EntityRenderState state) {
+        renderStaticInBook = Boolean.TRUE.equals(state.getRenderData(GuiBasicBook.BOOK_PREVIEW));
+        try {
+            super.setupAnim(state);
+        } finally {
+            renderStaticInBook = false;
+        }
     }
 
                                 @Override

@@ -296,11 +296,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     public void openBookGUI(ItemStack itemStackIn) {
-        Minecraft.getInstance().setScreen(new GUIAnimalDictionary(itemStackIn));
+        Minecraft.getInstance().gui.setScreen(new GUIAnimalDictionary(itemStackIn));
     }
 
     public void openBookGUI(ItemStack itemStackIn, String page) {
-        Minecraft.getInstance().setScreen(new GUIAnimalDictionary(itemStackIn, page));
+        Minecraft.getInstance().gui.setScreen(new GUIAnimalDictionary(itemStackIn, page));
     }
 
     public Player getClientSidePlayer() {

@@ -5,6 +5,7 @@ import com.github.alexthe666.alexsmobs.client.render.RenderUnderminer;
 import com.github.alexthe666.alexsmobs.entity.EntityUnderminer;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.citadel.client.event.EventLivingRenderer;
+import com.github.alexthe666.citadel.client.gui.GuiBasicBook;
 import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -29,7 +30,7 @@ public class LayerUnderminerItem extends RenderLayer<HumanoidRenderState, Entity
         EntityUnderminer entitylivingbaseIn = (EntityUnderminer) state.getRenderData(EventLivingRenderer.ENTITY);
         if(!entitylivingbaseIn.isFullyHidden()){
             ItemStack itemstack = entitylivingbaseIn.getItemBySlot(EquipmentSlot.MAINHAND);
-            if(RenderUnderminer.renderWithPickaxe){
+            if(RenderUnderminer.renderWithPickaxe || Boolean.TRUE.equals(state.getRenderData(GuiBasicBook.BOOK_PREVIEW))){
                 itemstack = new ItemStack(AMItemRegistry.GHOSTLY_PICKAXE.get());
             }
             matrixStackIn.pushPose();

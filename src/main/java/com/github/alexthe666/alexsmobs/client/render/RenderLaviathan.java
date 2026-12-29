@@ -4,6 +4,7 @@ import com.github.alexthe666.alexsmobs.client.model.ModelLaviathan;
 import com.github.alexthe666.alexsmobs.entity.EntityLaviathan;
 import com.github.alexthe666.alexsmobs.entity.EntityLaviathanPart;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
+import com.github.alexthe666.citadel.client.gui.GuiBasicBook;
 import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -107,7 +108,7 @@ public class RenderLaviathan extends CitadelMobRenderer<EntityLaviathan, ModelLa
 
     protected boolean isShaking(CitadelMobRenderer.State<EntityLaviathan> state) {
         EntityLaviathan entity = state.entity();
-        return entity.isInWaterOrRain() && !entity.isObsidian() && !renderWithoutShaking;
+        return entity.isInWaterOrRain() && !entity.isObsidian() && !renderWithoutShaking && !Boolean.TRUE.equals(state.getRenderData(GuiBasicBook.BOOK_PREVIEW));
     }
 
     public Identifier getTextureLocation(EntityLaviathan entity) {
