@@ -437,7 +437,7 @@ public class EntityCosmicCod extends Mob implements Bucketable {
             }
 
             this.discard();
-            return InteractionResult.sidedSuccess(this.level().isClientSide());
+            return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
     }

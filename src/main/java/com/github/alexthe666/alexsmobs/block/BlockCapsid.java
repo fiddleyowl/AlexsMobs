@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -66,7 +65,7 @@ public class BlockCapsid extends BaseEntityBlock {
     }
 
     @Override
-    public ItemInteractionResult useItemOn(ItemStack heldItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+    public InteractionResult useItemOn(ItemStack heldItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
         if (worldIn.getBlockEntity(pos) instanceof TileEntityCapsid && !player.isShiftKeyDown() && heldItem.getItem() != this.asItem()) {
             TileEntityCapsid capsid = (TileEntityCapsid)worldIn.getBlockEntity(pos);
             // Has item in hand: try to put in or swap
@@ -77,17 +76,17 @@ public class BlockCapsid extends BaseEntityBlock {
                 if(!player.isCreative()){
                     heldItem.shrink(1);
                 }
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }else if(ItemStack.isSameItem(capsid.getItem(0), copy) && capsid.getItem(0).getMaxStackSize() > capsid.getItem(0).getCount() + copy.getCount()){
                 capsid.getItem(0).grow(1);
                 if(!player.isCreative()){
                     heldItem.shrink(1);
                 }
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }else{
                 popResource(worldIn, pos, capsid.getItem(0).copy());
                 capsid.setItem(0, ItemStack.EMPTY);
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
         }
         return super.useItemOn(heldItem, state, worldIn, pos, player, handIn, hit);
