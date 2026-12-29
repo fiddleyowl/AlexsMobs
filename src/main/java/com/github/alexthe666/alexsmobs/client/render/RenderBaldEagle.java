@@ -3,18 +3,19 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelBaldEagle;
 import com.github.alexthe666.alexsmobs.entity.EntityBaldEagle;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
@@ -22,7 +23,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 
-public class RenderBaldEagle extends MobRenderer<EntityBaldEagle, ModelBaldEagle> {
+public class RenderBaldEagle extends CitadelMobRenderer<EntityBaldEagle, ModelBaldEagle> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/bald_eagle.png");
     private static final Identifier TEXTURE_CAP = Identifier.parse("alexsmobs:textures/entity/bald_eagle_hood.png");
 
@@ -31,11 +32,11 @@ public class RenderBaldEagle extends MobRenderer<EntityBaldEagle, ModelBaldEagle
         this.addLayer(new CapLayer(this));
     }
 
-    public boolean shouldRender(EntityBaldEagle baldEagle, Frustum p_225626_2_, double p_225626_3_, double p_225626_5_, double p_225626_7_) {
+    public boolean shouldRender(EntityBaldEagle baldEagle, Frustum p_225626_2_, double p_225626_3_, double p_225626_5_, double p_225626_7_, float partialTicks) {
         if( baldEagle.isPassenger() && baldEagle.getVehicle() instanceof Player && Minecraft.getInstance().player == baldEagle.getVehicle() && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON){
             return false;
         }
-        return super.shouldRender(baldEagle, p_225626_2_, p_225626_3_, p_225626_5_, p_225626_7_);
+        return super.shouldRender(baldEagle, p_225626_2_, p_225626_3_, p_225626_5_, p_225626_7_, partialTicks);
     }
 
     protected void scale(EntityBaldEagle eagle, PoseStack matrixStackIn, float partialTickTime) {
@@ -75,16 +76,17 @@ public class RenderBaldEagle extends MobRenderer<EntityBaldEagle, ModelBaldEagle
         return TEXTURE;
     }
 
-    static class CapLayer extends RenderLayer<EntityBaldEagle, ModelBaldEagle> {
+    static class CapLayer extends RenderLayer<CitadelMobRenderer.State<EntityBaldEagle>, ModelBaldEagle> {
 
         public CapLayer(RenderBaldEagle p_i50928_1_) {
             super(p_i50928_1_);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, EntityBaldEagle entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<EntityBaldEagle> state, float netHeadYaw, float headPitch) {
+            EntityBaldEagle entitylivingbaseIn = state.entity();
             if (entitylivingbaseIn.hasCap()) {
-                VertexConsumer lead = bufferIn.getBuffer(RenderTypes.entityTranslucent(TEXTURE_CAP));
-                this.getParentModel().renderToBuffer(matrixStackIn, lead, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0), -1);
+                VertexConsumer lead = GeometryBuffer.submit(bufferIn, RenderTypes.entityTranslucent(TEXTURE_CAP));
+                this.getParentModel().renderToBuffer(matrixStackIn, lead, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0), -1);
             }
         }
     }

@@ -2,12 +2,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelTriops;
 import com.github.alexthe666.alexsmobs.entity.EntityTriops;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderTriops extends MobRenderer<EntityTriops, ModelTriops> {
+public class RenderTriops extends CitadelMobRenderer<EntityTriops, ModelTriops> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/triops.png");
 
     public RenderTriops(EntityRendererProvider.Context renderManagerIn) {

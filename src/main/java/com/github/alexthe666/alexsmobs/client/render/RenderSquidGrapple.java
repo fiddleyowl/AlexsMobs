@@ -3,19 +3,21 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelSquidGrapple;
 import com.github.alexthe666.alexsmobs.entity.EntitySquidGrapple;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -25,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-public class RenderSquidGrapple extends EntityRenderer<EntitySquidGrapple> {
+public class RenderSquidGrapple extends CitadelEntityRenderer<EntitySquidGrapple> {
     private static final Identifier SQUID_TEXTURE = Identifier
             .parse("alexsmobs:textures/entity/giant_squid.png");
     private static final ModelSquidGrapple SQUID_MODEL = new ModelSquidGrapple();
@@ -46,7 +48,7 @@ public class RenderSquidGrapple extends EntityRenderer<EntitySquidGrapple> {
         float f = (float) p_174321_ / 24.0F;
         int i = (int) Mth.lerp(f, (float) p_174313_, (float) p_174314_);
         int j = (int) Mth.lerp(f, (float) p_174315_, (float) p_174316_);
-        int k = LightTexture.pack(i, j);
+        int k = LightCoordsUtil.pack(i, j);
         float f2 = TENTACLES_COLOR_R;
         float f3 = TENTACLES_COLOR_G;
         float f4 = TENTACLES_COLOR_B;
@@ -66,7 +68,7 @@ public class RenderSquidGrapple extends EntityRenderer<EntitySquidGrapple> {
     }
 
     public static <E extends Entity> void renderTentacle(Entity mob, float partialTick, PoseStack p_115464_,
-            MultiBufferSource p_115465_, LivingEntity player, boolean left, float zOffset) {
+            SubmitNodeCollector p_115465_, LivingEntity player, boolean left, float zOffset) {
         p_115464_.pushPose();
         float bodyRot = mob instanceof LivingEntity ? ((LivingEntity) mob).yBodyRot : mob.getYRot();
         float bodyRot0 = mob instanceof LivingEntity ? ((LivingEntity) mob).yBodyRotO : mob.yRotO;
@@ -82,7 +84,7 @@ public class RenderSquidGrapple extends EntityRenderer<EntitySquidGrapple> {
         float f = (float) (vec3.x - d3);
         float f1 = (float) (vec3.y - d4);
         float f2 = (float) (vec3.z - d5);
-        VertexConsumer vertexconsumer = p_115465_.getBuffer(RenderTypes.leash());
+        VertexConsumer vertexconsumer = GeometryBuffer.submit(p_115465_, RenderTypes.leash());
         Matrix4f matrix4f = p_115464_.last().pose();
         float f4 = (float) (Mth.fastInvSqrt(f * f + f2 * f2) * 0.025F / 2.0F);
         float f5 = f2 * f4;
@@ -107,23 +109,25 @@ public class RenderSquidGrapple extends EntityRenderer<EntitySquidGrapple> {
         return p_114496_.isOnFire() ? 15 : p_114496_.level().getBrightness(LightLayer.BLOCK, p_114497_);
     }
 
-    public boolean shouldRender(EntitySquidGrapple grapple, Frustum f, double d1, double d2, double d3) {
-        return super.shouldRender(grapple, f, d1, d2, d3)
+    public boolean shouldRender(EntitySquidGrapple grapple, Frustum f, double d1, double d2, double d3, float partialTicks) {
+        return super.shouldRender(grapple, f, d1, d2, d3, partialTicks)
                 || grapple.getOwner() != null && (f.isVisible(grapple.getOwner().getBoundingBox())
                         || grapple.getOwner() == Minecraft.getInstance().player);
     }
 
-    public void render(EntitySquidGrapple entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn,
-            MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(CitadelEntityRenderer.State<EntitySquidGrapple> state, PoseStack matrixStackIn, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        EntitySquidGrapple entityIn = state.entity;
+        float partialTicks = state.partialTick;
+        int packedLightIn = state.lightCoords;
         matrixStackIn.pushPose();
         matrixStackIn.rotate(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entityIn.yRotO, entityIn.getYRot())));
         matrixStackIn
                 .rotate(Axis.XP.rotationDegrees(180 + Mth.lerp(partialTicks, entityIn.xRotO, entityIn.getXRot())));
         matrixStackIn.translate(0, -1.5F, -0.25F);
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityCutout(getTextureLocation(entityIn)));
+        VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(getTextureLocation(entityIn)));
         SQUID_MODEL.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
         matrixStackIn.popPose();
-        super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
+        super.submit(state, matrixStackIn, bufferIn, cameraState);
         if (entityIn.getOwner() instanceof LivingEntity holder) {
             final double d0 = Mth.lerp(partialTicks, entityIn.xOld, entityIn.getX());
             final double d1 = Mth.lerp(partialTicks, entityIn.yOld, entityIn.getY());

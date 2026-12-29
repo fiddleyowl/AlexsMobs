@@ -3,17 +3,17 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelTerrapin;
 import com.github.alexthe666.alexsmobs.entity.EntityTerrapin;
 import com.github.alexthe666.alexsmobs.entity.util.TerrapinTypes;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 
-public class RenderTerrapin extends MobRenderer<EntityTerrapin, ModelTerrapin> {
+public class RenderTerrapin extends CitadelMobRenderer<EntityTerrapin, ModelTerrapin> {
 
     private static final Identifier[] SHELL_TEXTURES = {
             Identifier.parse("alexsmobs:textures/entity/terrapin/overlay/terrapin_shell_pattern_0.png"),
@@ -48,8 +48,10 @@ public class RenderTerrapin extends MobRenderer<EntityTerrapin, ModelTerrapin> {
         return entity.getTurtleType().getTexture();
     }
 
-    protected void setupRotations(EntityTerrapin entity, PoseStack stack, float pitchIn, float yawIn, float partialTickTime, float tickDelta) {
-        if (this.isShaking(entity)) {
+    protected void setupRotations(CitadelMobRenderer.State<EntityTerrapin> state, PoseStack stack, float yawIn, float tickDelta) {
+        EntityTerrapin entity = state.entity();
+        float partialTickTime = state.partialTick;
+        if (this.isShaking(state)) {
             yawIn += (float)(Math.cos((double)entity.tickCount * 3.25D) * Math.PI * (double)0.4F);
         }
         Pose pose = entity.getPose();
@@ -64,18 +66,18 @@ public class RenderTerrapin extends MobRenderer<EntityTerrapin, ModelTerrapin> {
                 f = 1.0F;
             }
 
-            stack.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entity)));
+            stack.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees()));
         } else if (entity.isAutoSpinAttack()) {
             stack.rotate(Axis.XP.rotationDegrees(-90.0F - entity.getXRot()));
             stack.rotate(Axis.YP.rotationDegrees(((float)entity.tickCount + partialTickTime) * -75.0F));
         } else if (pose == Pose.SLEEPING) {
-        } else if (isEntityUpsideDown(entity)) {
+        } else if (state.isUpsideDown) {
             stack.translate(0.0D, (double)(entity.getBbHeight() + 0.1F), 0.0D);
             stack.rotate(Axis.ZP.rotationDegrees(180.0F));
         }
     }
 
-    static class TurtleOverlayLayer extends RenderLayer<EntityTerrapin, ModelTerrapin> {
+    class TurtleOverlayLayer extends RenderLayer<CitadelMobRenderer.State<EntityTerrapin>, ModelTerrapin> {
 
         private final int layer;
 
@@ -84,11 +86,12 @@ public class RenderTerrapin extends MobRenderer<EntityTerrapin, ModelTerrapin> {
             this.layer = layer;
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource buffer, int packedLightIn, EntityTerrapin turtle, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector buffer, int packedLightIn, CitadelMobRenderer.State<EntityTerrapin> state, float netHeadYaw, float headPitch) {
+            EntityTerrapin turtle = state.entity();
             if(turtle.getTurtleType() == TerrapinTypes.OVERLAY && !turtle.isKoopa()){
-                Identifier tex = layer == 0 ? this.getTextureLocation(turtle) : layer == 1 ? SHELL_TEXTURES[turtle.getShellType() % SHELL_TEXTURES.length] : SKIN_PATTERN_TEXTURES[turtle.getSkinType() % SKIN_PATTERN_TEXTURES.length];
+                Identifier tex = layer == 0 ? RenderTerrapin.this.getTextureLocation(turtle) : layer == 1 ? SHELL_TEXTURES[turtle.getShellType() % SHELL_TEXTURES.length] : SKIN_PATTERN_TEXTURES[turtle.getSkinType() % SKIN_PATTERN_TEXTURES.length];
                 int color = layer == 0 ? turtle.getTurtleColor() : layer == 1 ? turtle.getShellColor() : turtle.getSkinColor();
-                renderColoredCutoutModel(getParentModel(), tex, matrixStackIn, buffer, packedLightIn, turtle, color | 0xFF000000);
+                renderColoredCutoutModel(getParentModel(), tex, matrixStackIn, buffer, packedLightIn, state, color | 0xFF000000, layer + 1);
             }
         }
     }

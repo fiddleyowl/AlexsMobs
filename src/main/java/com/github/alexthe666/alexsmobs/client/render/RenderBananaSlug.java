@@ -2,14 +2,15 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelBananaSlug;
 import com.github.alexthe666.alexsmobs.entity.EntityBananaSlug;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
@@ -17,7 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 
-public class RenderBananaSlug extends MobRenderer<EntityBananaSlug, ModelBananaSlug> {
+public class RenderBananaSlug extends CitadelMobRenderer<EntityBananaSlug, ModelBananaSlug> {
     private static final Identifier TEXTURE_0 = Identifier
             .parse("alexsmobs:textures/entity/banana_slug/banana_slug_0.png");
     private static final Identifier TEXTURE_1 = Identifier
@@ -67,13 +68,14 @@ public class RenderBananaSlug extends MobRenderer<EntityBananaSlug, ModelBananaS
     }
 
     @Override
-    protected void setupRotations(EntityBananaSlug entityLiving, PoseStack matrixStackIn, float ageInTicks,
-            float rotationYaw, float partialTicks, float tickDelta) {
+    protected void setupRotations(CitadelMobRenderer.State<EntityBananaSlug> state, PoseStack matrixStackIn, float rotationYaw, float tickDelta) {
+        EntityBananaSlug entityLiving = state.entity();
+        float partialTicks = state.partialTick;
         if (entityLiving.isPassenger()) {
-            super.setupRotations(entityLiving, matrixStackIn, ageInTicks, rotationYaw, partialTicks, tickDelta);
+            super.setupRotations(state, matrixStackIn, rotationYaw, tickDelta);
             return;
         }
-        if (this.isShaking(entityLiving)) {
+        if (this.isShaking(state)) {
             rotationYaw += (float) (Math.cos((double) entityLiving.tickCount * 3.25D) * Math.PI * (double) 0.4F);
         }
         float trans = entityLiving.isBaby() ? 0.2F : 0.4F;
@@ -109,7 +111,7 @@ public class RenderBananaSlug extends MobRenderer<EntityBananaSlug, ModelBananaS
                 f = 1.0F;
             }
 
-            matrixStackIn.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
+            matrixStackIn.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees()));
         } else if (entityLiving.isAutoSpinAttack()) {
             matrixStackIn.rotate(Axis.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
             matrixStackIn.rotate(Axis.YP.rotationDegrees(((float) entityLiving.tickCount + partialTicks) * -75.0F));
@@ -133,21 +135,21 @@ public class RenderBananaSlug extends MobRenderer<EntityBananaSlug, ModelBananaS
         };
     }
 
-    class LayerSlime extends RenderLayer<EntityBananaSlug, ModelBananaSlug> {
+    class LayerSlime extends RenderLayer<CitadelMobRenderer.State<EntityBananaSlug>, ModelBananaSlug> {
 
         public LayerSlime() {
             super(RenderBananaSlug.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn,
-                EntityBananaSlug entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks,
-                float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<EntityBananaSlug> state, float netHeadYaw, float headPitch) {
+            EntityBananaSlug entitylivingbaseIn = state.entity();
+            float partialTicks = state.partialTick;
             float alpha = entitylivingbaseIn.prevTrailVisability
                     + (entitylivingbaseIn.trailVisability - entitylivingbaseIn.prevTrailVisability) * partialTicks;
             if (alpha > 0) {
-                VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityTranslucent(TEXTURE_SLIME));
+                VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.entityTranslucent(TEXTURE_SLIME));
                 this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn,
-                        LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F),
+                        LivingEntityRenderer.getOverlayCoords(state, 0.0F),
                         AMColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
             }
         }

@@ -4,13 +4,13 @@ import com.github.alexthe666.alexsmobs.client.model.ModelCachalotWhale;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerCachalotWhaleCapturedSquid;
 import com.github.alexthe666.alexsmobs.entity.EntityCachalotPart;
 import com.github.alexthe666.alexsmobs.entity.EntityCachalotWhale;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderCachalotWhale extends MobRenderer<EntityCachalotWhale, ModelCachalotWhale> {
+public class RenderCachalotWhale extends CitadelMobRenderer<EntityCachalotWhale, ModelCachalotWhale> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/cachalot/cachalot_whale.png");
     private static final Identifier TEXTURE_SLEEPING = Identifier.parse("alexsmobs:textures/entity/cachalot/cachalot_whale_sleeping.png");
     private static final Identifier TEXTURE_ALBINO = Identifier.parse("alexsmobs:textures/entity/cachalot/cachalot_whale_albino.png");
@@ -24,8 +24,8 @@ public class RenderCachalotWhale extends MobRenderer<EntityCachalotWhale, ModelC
     protected void scale(EntityCachalotWhale entitylivingbaseIn, PoseStack matrixStackIn, float partialTickTime) {
     }
 
-    public boolean shouldRender(EntityCachalotWhale livingEntityIn, Frustum camera, double camX, double camY, double camZ) {
-        if (super.shouldRender(livingEntityIn, camera, camX, camY, camZ)) {
+    public boolean shouldRender(EntityCachalotWhale livingEntityIn, Frustum camera, double camX, double camY, double camZ, float partialTicks) {
+        if (super.shouldRender(livingEntityIn, camera, camX, camY, camZ, partialTicks)) {
             return true;
         } else {
             for(EntityCachalotPart part : livingEntityIn.whaleParts){

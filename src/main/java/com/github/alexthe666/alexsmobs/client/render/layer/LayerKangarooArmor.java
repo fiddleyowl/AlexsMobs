@@ -5,67 +5,68 @@ import com.github.alexthe666.alexsmobs.client.render.AMColorUtil;
 import com.github.alexthe666.alexsmobs.client.render.RenderKangaroo;
 import com.github.alexthe666.alexsmobs.entity.EntityKangaroo;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
-import com.google.common.collect.Maps;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.EquipmentAssetManager;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.equipment.Equippable;
+import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Quaternionf;
 
-import java.util.Map;
 
-public class LayerKangarooArmor extends RenderLayer<EntityKangaroo, ModelKangaroo> {
+public class LayerKangarooArmor extends RenderLayer<CitadelMobRenderer.State<EntityKangaroo>, ModelKangaroo> {
 
-    private static final Map<String, Identifier> ARMOR_TEXTURE_RES_MAP = Maps.newHashMap();
-    private final HumanoidModel defaultBipedModel;
+    private final EquipmentAssetManager equipmentAssets;
+    private final ArmorModelSet<HumanoidModel<HumanoidRenderState>> defaultBipedModels;
     private final RenderKangaroo renderer;
 
     public LayerKangarooArmor(RenderKangaroo render, EntityRendererProvider.Context context) {
         super(render);
-        defaultBipedModel = new HumanoidModel(context.bakeLayer(ModelLayers.ARMOR_STAND_OUTER_ARMOR));
+        equipmentAssets = context.getEquipmentAssets();
+        defaultBipedModels = ArmorModelSet.bake(ModelLayers.ARMOR_STAND_ARMOR, context.getModelSet(), HumanoidModel::new);
         this.renderer = render;
     }
 
-    public static Identifier getArmorResource(net.minecraft.world.entity.Entity entity, ItemStack stack,
-            EquipmentSlot slot, @javax.annotation.Nullable String type) {
-        ArmorItem item = (ArmorItem) stack.getItem();
-        Identifier materialName = item.getMaterial().unwrapKey().get().identifier();
-        String domain = materialName.getNamespace();
-        String texture = materialName.getPath();
-        String s1 = String.format("%s:textures/models/armor/%s_layer_%d%s.png", domain, texture, (1),
-                type == null ? "" : String.format("_%s", type));
-
-        Identifier resourcelocation = ARMOR_TEXTURE_RES_MAP.get(s1);
-
-        if (resourcelocation == null) {
-            resourcelocation = Identifier.parse(s1);
-            ARMOR_TEXTURE_RES_MAP.put(s1, resourcelocation);
+    private Identifier getArmorResource(ItemStack stack, EquipmentSlot slot, int index) {
+        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        if (equippable == null || equippable.slot() != slot || equippable.assetId().isEmpty()) {
+            return null;
         }
-
-        return resourcelocation;
+        EquipmentClientInfo.LayerType type = EquipmentClientInfo.LayerType.HUMANOID;
+        List<EquipmentClientInfo.Layer> layers = equipmentAssets.get(equippable.assetId().get()).getLayers(type);
+        if (index >= layers.size()) {
+            return null;
+        }
+        EquipmentClientInfo.Layer layer = layers.get(index);
+        return ClientHooks.getArmorTexture(stack, type, layer, layer.getTextureLocation(type));
     }
 
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, EntityKangaroo roo,
-            float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw,
-            float headPitch) {
+    public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<EntityKangaroo> state, float netHeadYaw, float headPitch) {
+        EntityKangaroo roo = state.entity();
+        float partialTicks = state.partialTick;
         matrixStackIn.pushPose();
         if (roo.isRoger()) {
             ItemStack haloStack = new ItemStack(AMItemRegistry.HALO.get());
@@ -75,20 +76,18 @@ public class LayerKangarooArmor extends RenderLayer<EntityKangaroo, ModelKangaro
             matrixStackIn.translate(0.0F, -0.75F - f, -0.2F);
             matrixStackIn.rotate(Axis.XP.rotationDegrees(90F));
             matrixStackIn.scale(1.3F, 1.3F, 1.3F);
-            ItemInHandRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
-            renderer.renderItem(roo, haloStack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn,
-                    packedLightIn);
+            CitadelMobRenderer.submitItem(roo, haloStack, ItemDisplayContext.GROUND, matrixStackIn, bufferIn, packedLightIn);
             matrixStackIn.popPose();
         }
         if (!roo.isBaby()) {
             {
                 matrixStackIn.pushPose();
                 ItemStack itemstack = roo.getItemBySlot(EquipmentSlot.HEAD);
-                if (itemstack.getItem() instanceof ArmorItem) {
-                    ArmorItem armoritem = (ArmorItem) itemstack.getItem();
+                Equippable equippable = itemstack.get(DataComponents.EQUIPPABLE);
+                if (equippable != null && equippable.assetId().isPresent()) {
                     if (itemstack.canEquip(EquipmentSlot.HEAD, roo)) {
-                        HumanoidModel a = defaultBipedModel;
-                        a = getArmorModelHook(roo, itemstack, EquipmentSlot.HEAD, a);
+                        HumanoidModel defaultBipedModel = defaultBipedModels.get(EquipmentSlot.HEAD);
+                        HumanoidModel a = getArmorModelHook(roo, itemstack, EquipmentSlot.HEAD, defaultBipedModel);
                         final boolean notAVanillaModel = a != defaultBipedModel;
                         this.setModelSlotVisible(a, EquipmentSlot.HEAD);
                         translateToHead(matrixStackIn);
@@ -107,12 +106,12 @@ public class LayerKangarooArmor extends RenderLayer<EntityKangaroo, ModelKangaro
                             final float f1 = (float) (i >> 8 & 255) / 255.0F;
                             final float f2 = (float) (i & 255) / 255.0F;
                             renderHelmet(roo, matrixStackIn, bufferIn, clampedLight, flag1, a, f, f1, f2,
-                                    getArmorResource(roo, itemstack, EquipmentSlot.HEAD, null), notAVanillaModel);
+                                    getArmorResource(itemstack, EquipmentSlot.HEAD, 0), notAVanillaModel);
                             renderHelmet(roo, matrixStackIn, bufferIn, clampedLight, flag1, a, 1.0F, 1.0F, 1.0F,
-                                    getArmorResource(roo, itemstack, EquipmentSlot.HEAD, "overlay"), notAVanillaModel);
+                                    getArmorResource(itemstack, EquipmentSlot.HEAD, 1), notAVanillaModel);
                         } else {
                             renderHelmet(roo, matrixStackIn, bufferIn, clampedLight, flag1, a, 1.0F, 1.0F, 1.0F,
-                                    getArmorResource(roo, itemstack, EquipmentSlot.HEAD, null), notAVanillaModel);
+                                    getArmorResource(itemstack, EquipmentSlot.HEAD, 0), notAVanillaModel);
                         }
                     }
                 } else {
@@ -121,19 +120,20 @@ public class LayerKangarooArmor extends RenderLayer<EntityKangaroo, ModelKangaro
                     matrixStackIn.rotate((new Quaternionf()).rotateX(Mth.PI));
                     matrixStackIn.rotate((new Quaternionf()).rotateY(Mth.PI));
                     matrixStackIn.scale(1.0F, 1.0F, 1.0F);
-                    Minecraft.getInstance().getItemRenderer().renderStatic(itemstack, ItemDisplayContext.FIXED,
-                            packedLightIn, OverlayTexture.NO_OVERLAY, matrixStackIn, bufferIn, roo.level(), 0);
+                    ItemStackRenderState item = new ItemStackRenderState();
+                    Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, itemstack, ItemDisplayContext.FIXED, roo.level(), null, 0);
+                    item.submit(matrixStackIn, bufferIn, packedLightIn, OverlayTexture.NO_OVERLAY, state.outlineColor);
                 }
                 matrixStackIn.popPose();
             }
             {
                 matrixStackIn.pushPose();
                 ItemStack itemstack = roo.getItemBySlot(EquipmentSlot.CHEST);
-                if (itemstack.getItem() instanceof ArmorItem) {
-                    ArmorItem armoritem = (ArmorItem) itemstack.getItem();
-                    if (armoritem.getEquipmentSlot() == EquipmentSlot.CHEST) {
-                        HumanoidModel a = defaultBipedModel;
-                        a = getArmorModelHook(roo, itemstack, EquipmentSlot.CHEST, a);
+                Equippable equippable = itemstack.get(DataComponents.EQUIPPABLE);
+                if (equippable != null && equippable.assetId().isPresent()) {
+                    if (equippable.slot() == EquipmentSlot.CHEST) {
+                        HumanoidModel defaultBipedModel = defaultBipedModels.get(EquipmentSlot.CHEST);
+                        HumanoidModel a = getArmorModelHook(roo, itemstack, EquipmentSlot.CHEST, defaultBipedModel);
                         boolean notAVanillaModel = a != defaultBipedModel;
                         this.setModelSlotVisible(a, EquipmentSlot.CHEST);
                         translateToChest(matrixStackIn);
@@ -148,12 +148,12 @@ public class LayerKangarooArmor extends RenderLayer<EntityKangaroo, ModelKangaro
                             float f1 = (float) (i >> 8 & 255) / 255.0F;
                             float f2 = (float) (i & 255) / 255.0F;
                             renderChestplate(roo, matrixStackIn, bufferIn, clampedLight, flag1, a, f, f1, f2,
-                                    getArmorResource(roo, itemstack, EquipmentSlot.CHEST, null), notAVanillaModel);
+                                    getArmorResource(itemstack, EquipmentSlot.CHEST, 0), notAVanillaModel);
                             renderChestplate(roo, matrixStackIn, bufferIn, clampedLight, flag1, a, 1.0F, 1.0F, 1.0F,
-                                    getArmorResource(roo, itemstack, EquipmentSlot.CHEST, "overlay"), notAVanillaModel);
+                                    getArmorResource(itemstack, EquipmentSlot.CHEST, 1), notAVanillaModel);
                         } else {
                             renderChestplate(roo, matrixStackIn, bufferIn, clampedLight, flag1, a, 1.0F, 1.0F, 1.0F,
-                                    getArmorResource(roo, itemstack, EquipmentSlot.CHEST, null), notAVanillaModel);
+                                    getArmorResource(itemstack, EquipmentSlot.CHEST, 0), notAVanillaModel);
                         }
 
                     }
@@ -177,12 +177,13 @@ public class LayerKangarooArmor extends RenderLayer<EntityKangaroo, ModelKangaro
         this.renderer.getModel().chest.translateAndRotate(matrixStackIn);
     }
 
-    private void renderChestplate(EntityKangaroo entity, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+    private void renderChestplate(EntityKangaroo entity, PoseStack matrixStackIn, SubmitNodeCollector bufferIn,
             int packedLightIn, boolean glintIn, HumanoidModel modelIn, float red, float green, float blue,
             Identifier armorResource, boolean notAVanillaModel) {
-        VertexConsumer ivertexbuilder = ItemRenderer.getFoilBuffer(bufferIn,
-                RenderTypes.entityCutout(armorResource), false, glintIn);
-        renderer.getModel().copyPropertiesTo(modelIn);
+        if (armorResource == null) {
+            return;
+        }
+        VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, glintIn ? RenderTypes.armorCutoutNoCullGlint(armorResource) : RenderTypes.armorCutoutNoCull(armorResource));
         float sitProgress = entity.prevSitProgress + (entity.sitProgress - entity.prevSitProgress)
                 * Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         modelIn.body.xRot = 90 * 0.017453292F;
@@ -223,12 +224,13 @@ public class LayerKangarooArmor extends RenderLayer<EntityKangaroo, ModelKangaro
 
     }
 
-    private void renderHelmet(EntityKangaroo entity, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+    private void renderHelmet(EntityKangaroo entity, PoseStack matrixStackIn, SubmitNodeCollector bufferIn,
             int packedLightIn, boolean glintIn, HumanoidModel modelIn, float red, float green, float blue,
             Identifier armorResource, boolean notAVanillaModel) {
-        VertexConsumer ivertexbuilder = ItemRenderer.getFoilBuffer(bufferIn,
-                RenderTypes.entityCutout(armorResource), false, glintIn);
-        renderer.getModel().copyPropertiesTo(modelIn);
+        if (armorResource == null) {
+            return;
+        }
+        VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, glintIn ? RenderTypes.armorCutoutNoCullGlint(armorResource) : RenderTypes.armorCutoutNoCull(armorResource));
         modelIn.head.xRot = 0F;
         modelIn.head.yRot = 0F;
         modelIn.head.zRot = 0F;
@@ -271,7 +273,9 @@ public class LayerKangarooArmor extends RenderLayer<EntityKangaroo, ModelKangaro
     }
 
     protected void setModelVisible(HumanoidModel model) {
-        model.setAllVisible(false);
+        model.head.visible = model.hat.visible = model.body.visible = false;
+        model.leftArm.visible = model.rightArm.visible = false;
+        model.leftLeg.visible = model.rightLeg.visible = false;
 
     }
 

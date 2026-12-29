@@ -4,22 +4,24 @@ import com.github.alexthe666.alexsmobs.client.model.ModelMurmurHead;
 import com.github.alexthe666.alexsmobs.client.model.ModelMurmurNeck;
 import com.github.alexthe666.alexsmobs.entity.EntityMurmurHead;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class RenderMurmurHead extends MobRenderer<EntityMurmurHead, ModelMurmurHead> {
+public class RenderMurmurHead extends CitadelMobRenderer<EntityMurmurHead, ModelMurmurHead> {
 
     private static final ModelMurmurNeck NECK_MODEL = new ModelMurmurNeck();
     public static final int MAX_NECK_SEGMENTS = 128;
@@ -32,8 +34,8 @@ public class RenderMurmurHead extends MobRenderer<EntityMurmurHead, ModelMurmurH
         matrixStackIn.scale(0.85F, 0.85F, 0.85F);
     }
 
-    public boolean shouldRender(EntityMurmurHead livingEntityIn, Frustum camera, double camX, double camY, double camZ) {
-        if (super.shouldRender(livingEntityIn, camera, camX, camY, camZ)) {
+    public boolean shouldRender(EntityMurmurHead livingEntityIn, Frustum camera, double camX, double camY, double camZ, float partialTicks) {
+        if (super.shouldRender(livingEntityIn, camera, camX, camY, camZ, partialTicks)) {
             return true;
         } else if(livingEntityIn.hasNeckBottom()){
             Vec3 vector3d = livingEntityIn.getNeckBottom(1.0F);
@@ -44,12 +46,14 @@ public class RenderMurmurHead extends MobRenderer<EntityMurmurHead, ModelMurmurH
         }
     }
 
-    protected float getFlipDegrees(EntityMurmurHead head) {
+    protected float getFlipDegrees() {
         return 0.0F;
     }
 
-    public void render(EntityMurmurHead head, float entityYaw, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
-        super.render(head, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
+    public void submit(CitadelMobRenderer.State<EntityMurmurHead> state, PoseStack matrixStackIn, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        EntityMurmurHead head = state.entity();
+        float partialTicks = state.partialTick;
+        super.submit(state, matrixStackIn, bufferIn, cameraState);
         matrixStackIn.pushPose();
         if (head.hasNeckBottom()) {
             float headYaw = Mth.rotLerp(partialTicks, head.yBodyRotO, head.yBodyRot);
@@ -59,7 +63,7 @@ public class RenderMurmurHead extends MobRenderer<EntityMurmurHead, ModelMurmurH
             Vec3 moveDownFrom = bottom.subtract(top);
             Vec3 moveUpTowards = top.subtract(bottom);
             RenderType renderType = RenderTypes.entityCutout(getTextureLocation(head));
-            int overlayCoords = getOverlayCoords(head, this.getWhiteOverlayProgress(head, partialTicks));
+            int overlayCoords = getOverlayCoords(state, this.getWhiteOverlayProgress(state));
             matrixStackIn.translate(moveDownFrom.x, moveDownFrom.y - 0.5F, moveDownFrom.z);
             Vec3 currentNeckButt = Vec3.ZERO;
             int segmentCount = 0;
@@ -70,7 +74,7 @@ public class RenderMurmurHead extends MobRenderer<EntityMurmurHead, ModelMurmurH
                 Vec3 smoothedVec = remainingDistance < 1F ? linearVec : powVec;
                 Vec3 next = smoothedVec.normalize().scale(remainingDistance).add(currentNeckButt);
                 int neckLight = getLightColor(head, bottom.add(currentNeckButt).add(renderingAt));
-                renderNeckCube(currentNeckButt, next, matrixStackIn, bufferIn.getBuffer(renderType), neckLight, overlayCoords, headYaw);
+                renderNeckCube(currentNeckButt, next, matrixStackIn, GeometryBuffer.submit(bufferIn, renderType), neckLight, overlayCoords, headYaw);
                 currentNeckButt = next;
                 segmentCount++;
             }
@@ -100,8 +104,8 @@ public class RenderMurmurHead extends MobRenderer<EntityMurmurHead, ModelMurmurH
     private int getLightColor(EntityMurmurHead head, Vec3 vec3) {
         BlockPos blockpos = AMBlockPos.fromVec3(vec3);
         if(head.level().hasChunkAt(blockpos)){
-            int i = LevelRenderer.getLightColor(head.level(), blockpos);
-            int j = LevelRenderer.getLightColor(head.level(), blockpos.above());
+            int i = LightCoordsUtil.getLightCoords(head.level(), blockpos);
+            int j = LightCoordsUtil.getLightCoords(head.level(), blockpos.above());
             int k = i & 255;
             int l = j & 255;
             int i1 = i >> 16 & 255;

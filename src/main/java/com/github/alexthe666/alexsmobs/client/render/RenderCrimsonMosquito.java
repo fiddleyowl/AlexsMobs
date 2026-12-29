@@ -3,12 +3,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelCrimsonMosquito;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerCrimsonMosquitoBlood;
 import com.github.alexthe666.alexsmobs.entity.EntityCrimsonMosquito;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderCrimsonMosquito extends MobRenderer<EntityCrimsonMosquito, ModelCrimsonMosquito> {
+public class RenderCrimsonMosquito extends CitadelMobRenderer<EntityCrimsonMosquito, ModelCrimsonMosquito> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/crimson_mosquito.png");
     private static final Identifier TEXTURE_SICK = Identifier.parse("alexsmobs:textures/entity/crimson_mosquito_blue.png");
     private static final Identifier TEXTURE_FLY = Identifier.parse("alexsmobs:textures/entity/crimson_mosquito_fly.png");
@@ -24,17 +24,19 @@ public class RenderCrimsonMosquito extends MobRenderer<EntityCrimsonMosquito, Mo
         matrixStackIn.scale(mosScale * 1.2F, mosScale * 1.2F, mosScale * 1.2F);
     }
 
-    protected boolean isShaking(EntityCrimsonMosquito fly) {
+    protected boolean isShaking(CitadelMobRenderer.State<EntityCrimsonMosquito> state) {
+        EntityCrimsonMosquito fly = state.entity();
         return fly.isSick() || fly.getFleeingEntityId() != -1;
     }
 
-    protected void setupRotations(EntityCrimsonMosquito entityLiving, PoseStack matrixStackIn, float ageInTicks, float rotationYaw, float partialTicks, float tickDelta) {
-        if (this.isShaking(entityLiving)) {
+    protected void setupRotations(CitadelMobRenderer.State<EntityCrimsonMosquito> state, PoseStack matrixStackIn, float rotationYaw, float tickDelta) {
+        EntityCrimsonMosquito entityLiving = state.entity();
+        if (this.isShaking(state)) {
             rotationYaw += (float) (Math.cos((double) entityLiving.tickCount * 7F) * Math.PI * (double) 0.9F);
             float vibrate = 0.05F * entityLiving.getMosquitoScale();
             matrixStackIn.translate((entityLiving.getRandom().nextFloat() - 0.5F) * vibrate, (entityLiving.getRandom().nextFloat() - 0.5F) * vibrate, (entityLiving.getRandom().nextFloat() - 0.5F) * vibrate);
         }
-        super.setupRotations(entityLiving, matrixStackIn, ageInTicks, rotationYaw, partialTicks, tickDelta);
+        super.setupRotations(state, matrixStackIn, rotationYaw, tickDelta);
     }
 
     public Identifier getTextureLocation(EntityCrimsonMosquito entity) {

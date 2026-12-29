@@ -2,15 +2,17 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelRhinoceros;
 import com.github.alexthe666.alexsmobs.entity.EntityRhinoceros;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
-public class RenderRhinoceros extends MobRenderer<EntityRhinoceros, ModelRhinoceros> {
+public class RenderRhinoceros extends CitadelMobRenderer<EntityRhinoceros, ModelRhinoceros> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/rhinoceros.png");
     private static final Identifier TEXTURE_ANGRY = Identifier
             .parse("alexsmobs:textures/entity/rhinoceros_angry.png");
@@ -30,21 +32,20 @@ public class RenderRhinoceros extends MobRenderer<EntityRhinoceros, ModelRhinoce
         return entity.isAngry() ? TEXTURE_ANGRY : TEXTURE;
     }
 
-    private static class PotionLayer extends RenderLayer<EntityRhinoceros, ModelRhinoceros> {
+    private static class PotionLayer extends RenderLayer<CitadelMobRenderer.State<EntityRhinoceros>, ModelRhinoceros> {
         public PotionLayer(RenderRhinoceros parent) {
             super(parent);
         }
 
-        public void render(PoseStack p_225628_1_, MultiBufferSource p_225628_2_, int p_225628_3_,
-                EntityRhinoceros rhino, float p_225628_5_, float p_225628_6_, float p_225628_7_, float p_225628_8_,
-                float p_225628_9_, float p_225628_10_) {
+        public void submit(PoseStack p_225628_1_, SubmitNodeCollector p_225628_2_, int p_225628_3_, CitadelMobRenderer.State<EntityRhinoceros> state, float p_225628_9_, float p_225628_10_) {
+            EntityRhinoceros rhino = state.entity();
             int color = rhino.getPotionColor();
             if (color != -1 && !rhino.isInvisible()) {
                 float r = (float) (color >> 16 & 255) / 255.0F;
                 float g = (float) (color >> 8 & 255) / 255.0F;
                 float b = (float) (color & 255) / 255.0F;
                 this.getParentModel().renderToBuffer(p_225628_1_,
-                        p_225628_2_.getBuffer(AMRenderTypes.entityCutoutNoCull(TEXTURE_POTION)), p_225628_3_,
+                        GeometryBuffer.submit(p_225628_2_, RenderTypes.entityCutout(TEXTURE_POTION)), p_225628_3_,
                         OverlayTexture.NO_OVERLAY, AMColorUtil.packColor(r, g, b, 1.0F));
             }
         }

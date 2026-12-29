@@ -2,30 +2,33 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.entity.EntityGuster;
 import com.github.alexthe666.alexsmobs.entity.EntitySandShot;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.animal.llama.LlamaSpitModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.projectile.LlamaSpit;
 
-public class RenderSandShot extends EntityRenderer<EntitySandShot> {
+public class RenderSandShot extends CitadelEntityRenderer<EntitySandShot> {
     private static final Identifier SAND_SHOT = Identifier.parse("alexsmobs:textures/entity/sand_shot.png");
-    private final LlamaSpitModel<LlamaSpit> model;
+    private final LlamaSpitModel model;
 
     public RenderSandShot(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn);
-        model = new LlamaSpitModel<>(renderManagerIn.bakeLayer(ModelLayers.LLAMA_SPIT));
+        model = new LlamaSpitModel(renderManagerIn.bakeLayer(ModelLayers.LLAMA_SPIT));
     }
 
-    public void render(EntitySandShot entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn,
-            MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(CitadelEntityRenderer.State<EntitySandShot> state, PoseStack matrixStackIn, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        EntitySandShot entityIn = state.entity;
+        float partialTicks = state.partialTick;
+        int packedLightIn = state.lightCoords;
         matrixStackIn.pushPose();
         matrixStackIn.translate(0.0D, (double) 0.15F, 0.0D);
         matrixStackIn
@@ -36,11 +39,11 @@ public class RenderSandShot extends EntityRenderer<EntitySandShot> {
         float r = (float) (i >> 16 & 255) / 255.0F;
         float g = (float) (i >> 8 & 255) / 255.0F;
         float b = (float) (i & 255) / 255.0F;
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(this.model.renderType(SAND_SHOT));
+        VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, this.model.renderType(SAND_SHOT));
         this.model.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY,
                 AMColorUtil.packColor(r, g, b, 1.0F));
         matrixStackIn.popPose();
-        super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
+        super.submit(state, matrixStackIn, bufferIn, cameraState);
     }
 
     public Identifier getTextureLocation(EntitySandShot entity) {

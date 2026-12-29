@@ -2,12 +2,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelShoebill;
 import com.github.alexthe666.alexsmobs.entity.EntityShoebill;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderShoebill extends MobRenderer<EntityShoebill, ModelShoebill> {
+public class RenderShoebill extends CitadelMobRenderer<EntityShoebill, ModelShoebill> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/shoebill.png");
 
     public RenderShoebill(EntityRendererProvider.Context renderManagerIn) {

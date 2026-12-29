@@ -1,18 +1,20 @@
 package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.entity.EntityVoidPortal;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-public class RenderVoidPortal extends EntityRenderer<EntityVoidPortal> {
+public class RenderVoidPortal extends CitadelEntityRenderer<EntityVoidPortal> {
     private static final Identifier TEXTURE_0 = Identifier
             .parse("alexsmobs:textures/entity/void_worm/portal/portal_idle_0.png");
     private static final Identifier TEXTURE_1 = Identifier
@@ -38,8 +40,8 @@ public class RenderVoidPortal extends EntityRenderer<EntityVoidPortal> {
         }
     }
 
-    public void render(EntityVoidPortal entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn,
-            MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(CitadelEntityRenderer.State<EntityVoidPortal> state, PoseStack matrixStackIn, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        EntityVoidPortal entityIn = state.entity;
         matrixStackIn.pushPose();
         matrixStackIn.rotate(entityIn.getAttachmentFacing().getOpposite().getRotation());
         matrixStackIn.translate(0.5D, 0, 0.5D);
@@ -57,10 +59,10 @@ public class RenderVoidPortal extends EntityRenderer<EntityVoidPortal> {
             matrixStackIn.popPose();
         }
         matrixStackIn.popPose();
-        super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
+        super.submit(state, matrixStackIn, bufferIn, cameraState);
     }
 
-    private void renderPortal(EntityVoidPortal entityIn, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+    private void renderPortal(EntityVoidPortal entityIn, PoseStack matrixStackIn, SubmitNodeCollector bufferIn,
             boolean shattered) {
         Identifier tex;
         if (entityIn.getLifespan() < 20) {
@@ -73,8 +75,8 @@ public class RenderVoidPortal extends EntityRenderer<EntityVoidPortal> {
         // In 1.21, merged vertex consumers with different formats can cause issues
         // Use entityCutoutNoCull for shattered, getFullBright for normal
         VertexConsumer ivertexbuilder = shattered
-                ? bufferIn.getBuffer(RenderTypes.entityCutout(tex))
-                : bufferIn.getBuffer(AMRenderTypes.getFullBright(tex));
+                ? GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(tex))
+                : GeometryBuffer.submit(bufferIn, AMRenderTypes.getFullBright(tex));
         renderArc(matrixStackIn, ivertexbuilder);
     }
 

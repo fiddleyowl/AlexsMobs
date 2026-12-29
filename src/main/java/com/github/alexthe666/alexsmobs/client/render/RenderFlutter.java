@@ -4,13 +4,14 @@ import com.github.alexthe666.alexsmobs.client.model.ModelFlutter;
 import com.github.alexthe666.alexsmobs.client.model.ModelFlutterPotted;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerBasicGlow;
 import com.github.alexthe666.alexsmobs.entity.EntityFlutter;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.resources.Identifier;
 
-public class RenderFlutter extends MobRenderer<EntityFlutter, EntityModel<EntityFlutter>> {
+public class RenderFlutter extends CitadelMobRenderer<EntityFlutter, EntityModel<EntityRenderState>> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/flutter.png");
     private static final Identifier TEXTURE_EYES = Identifier.parse("alexsmobs:textures/entity/flutter_eyes.png");
     private final ModelFlutter modelFlutter = new ModelFlutter();

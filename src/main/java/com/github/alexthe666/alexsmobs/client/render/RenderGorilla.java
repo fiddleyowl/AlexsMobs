@@ -3,12 +3,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelGorilla;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerGorillaItem;
 import com.github.alexthe666.alexsmobs.entity.EntityGorilla;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderGorilla extends MobRenderer<EntityGorilla, ModelGorilla> {
+public class RenderGorilla extends CitadelMobRenderer<EntityGorilla, ModelGorilla> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/gorilla.png");
     private static final Identifier TEXTURE_SILVERBACK = Identifier.parse("alexsmobs:textures/entity/gorilla_silverback.png");
     private static final Identifier TEXTURE_DK = Identifier.parse("alexsmobs:textures/entity/gorilla_dk.png");

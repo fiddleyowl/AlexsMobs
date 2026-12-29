@@ -2,12 +2,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelTasmanianDevil;
 import com.github.alexthe666.alexsmobs.entity.EntityTasmanianDevil;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderTasmanianDevil extends MobRenderer<EntityTasmanianDevil, ModelTasmanianDevil> {
+public class RenderTasmanianDevil extends CitadelMobRenderer<EntityTasmanianDevil, ModelTasmanianDevil> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/tasmanian_devil.png");
     private static final Identifier TEXTURE_ANGRY = Identifier.parse("alexsmobs:textures/entity/tasmanian_devil_angry.png");
 

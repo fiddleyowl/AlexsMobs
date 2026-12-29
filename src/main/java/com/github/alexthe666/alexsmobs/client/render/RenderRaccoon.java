@@ -4,16 +4,19 @@ import com.github.alexthe666.alexsmobs.client.model.ModelRaccoon;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerRaccoonEyes;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerRaccoonItem;
 import com.github.alexthe666.alexsmobs.entity.EntityRaccoon;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.DyeColor;
 
-public class RenderRaccoon extends MobRenderer<EntityRaccoon, ModelRaccoon> {
+public class RenderRaccoon extends CitadelMobRenderer<EntityRaccoon, ModelRaccoon> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/raccoon.png");
     private static final Identifier TEXTURE_RIGBY = Identifier
             .parse("alexsmobs:textures/entity/raccoon_rigby.png");
@@ -35,14 +38,14 @@ public class RenderRaccoon extends MobRenderer<EntityRaccoon, ModelRaccoon> {
         return entity.isRigby() ? TEXTURE_RIGBY : TEXTURE;
     }
 
-    private static class BandanaLayer extends RenderLayer<EntityRaccoon, ModelRaccoon> {
+    private static class BandanaLayer extends RenderLayer<CitadelMobRenderer.State<EntityRaccoon>, ModelRaccoon> {
         public BandanaLayer(RenderRaccoon renderRaccoon) {
             super(renderRaccoon);
         }
 
-        public void render(PoseStack p_225628_1_, MultiBufferSource p_225628_2_, int p_225628_3_, EntityRaccoon raccoon,
-                float p_225628_5_, float p_225628_6_, float p_225628_7_, float p_225628_8_, float p_225628_9_,
-                float p_225628_10_) {
+        public void submit(PoseStack p_225628_1_, SubmitNodeCollector p_225628_2_, int p_225628_3_, CitadelMobRenderer.State<EntityRaccoon> state, float p_225628_9_, float p_225628_10_) {
+            EntityRaccoon raccoon = state.entity();
+            float p_225628_7_ = state.partialTick;
             if (raccoon.getColor() != null && !raccoon.isInvisible()) {
                 float lvt_11_2_;
                 float lvt_12_2_;
@@ -53,8 +56,8 @@ public class RenderRaccoon extends MobRenderer<EntityRaccoon, ModelRaccoon> {
                     int lvt_17_1_ = lvt_15_1_ % lvt_16_1_;
                     int lvt_18_1_ = (lvt_15_1_ + 1) % lvt_16_1_;
                     float lvt_19_1_ = ((float) (raccoon.tickCount % 25) + p_225628_7_) / 25.0F;
-                    int color1 = DyeColor.byId(lvt_17_1_).getTextureDiffuseColor();
-                    int color2 = DyeColor.byId(lvt_18_1_).getTextureDiffuseColor();
+                    int color1 = CommonColors.TEXTURE_TINT_COLORS.pick(DyeColor.byId(lvt_17_1_));
+                    int color2 = CommonColors.TEXTURE_TINT_COLORS.pick(DyeColor.byId(lvt_18_1_));
                     float r1 = (float)(color1 >> 16 & 255) / 255.0F;
                     float g1 = (float)(color1 >> 8 & 255) / 255.0F;
                     float b1 = (float)(color1 & 255) / 255.0F;
@@ -65,13 +68,13 @@ public class RenderRaccoon extends MobRenderer<EntityRaccoon, ModelRaccoon> {
                     lvt_12_2_ = g1 * (1.0F - lvt_19_1_) + g2 * lvt_19_1_;
                     lvt_13_2_ = b1 * (1.0F - lvt_19_1_) + b2 * lvt_19_1_;
                 } else {
-                    int color = raccoon.getColor().getTextureDiffuseColor();
+                    int color = CommonColors.TEXTURE_TINT_COLORS.pick(raccoon.getColor());
                     lvt_11_2_ = (float)(color >> 16 & 255) / 255.0F;
                     lvt_12_2_ = (float)(color >> 8 & 255) / 255.0F;
                     lvt_13_2_ = (float)(color & 255) / 255.0F;
                 }
                 this.getParentModel().renderToBuffer(p_225628_1_,
-                        p_225628_2_.getBuffer(AMRenderTypes.entityCutoutNoCull(TEXTURE_BANDANA)), p_225628_3_,
+                        GeometryBuffer.submit(p_225628_2_, RenderTypes.entityCutout(TEXTURE_BANDANA)), p_225628_3_,
                         OverlayTexture.NO_OVERLAY, AMColorUtil.packColor(lvt_11_2_, lvt_12_2_, lvt_13_2_, 1.0F));
             }
         }

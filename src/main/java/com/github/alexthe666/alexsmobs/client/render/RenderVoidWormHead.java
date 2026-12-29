@@ -3,17 +3,17 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelVoidWorm;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerVoidWormGlow;
 import com.github.alexthe666.alexsmobs.entity.EntityVoidWorm;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 
 import javax.annotation.Nullable;
 
-public class RenderVoidWormHead extends MobRenderer<EntityVoidWorm, ModelVoidWorm> {
+public class RenderVoidWormHead extends CitadelMobRenderer<EntityVoidWorm, ModelVoidWorm> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/void_worm/void_worm_head.png");
     private static final Identifier TEXTURE_GLOW = Identifier.parse("alexsmobs:textures/entity/void_worm/void_worm_head_glow.png");
 
@@ -33,7 +33,8 @@ public class RenderVoidWormHead extends MobRenderer<EntityVoidWorm, ModelVoidWor
     }
 
     @Nullable
-    protected RenderType getRenderType(EntityVoidWorm jelly, boolean normal, boolean invis, boolean outline) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<EntityVoidWorm> state, boolean normal, boolean invis, boolean outline) {
+        EntityVoidWorm jelly = state.entity();
         Identifier resourcelocation = this.getTextureLocation(jelly);
         if (invis) {
             return RenderTypes.entityTranslucentCull(resourcelocation);
@@ -44,8 +45,8 @@ public class RenderVoidWormHead extends MobRenderer<EntityVoidWorm, ModelVoidWor
         }
     }
 
-    public boolean shouldRender(EntityVoidWorm worm, Frustum camera, double camX, double camY, double camZ) {
-        return worm.getPortalTicks() <= 0 && super.shouldRender(worm, camera, camX, camY, camZ);
+    public boolean shouldRender(EntityVoidWorm worm, Frustum camera, double camX, double camY, double camZ, float partialTicks) {
+        return worm.getPortalTicks() <= 0 && super.shouldRender(worm, camera, camX, camY, camZ, partialTicks);
     }
 
     public Identifier getTextureLocation(EntityVoidWorm entity) {

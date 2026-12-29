@@ -2,12 +2,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelHummingbird;
 import com.github.alexthe666.alexsmobs.entity.EntityHummingbird;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderHummingbird extends MobRenderer<EntityHummingbird, ModelHummingbird> {
+public class RenderHummingbird extends CitadelMobRenderer<EntityHummingbird, ModelHummingbird> {
     private static final Identifier TEXTURE_0 = Identifier.parse("alexsmobs:textures/entity/hummingbird_0.png");
     private static final Identifier TEXTURE_1 = Identifier.parse("alexsmobs:textures/entity/hummingbird_1.png");
     private static final Identifier TEXTURE_2 = Identifier.parse("alexsmobs:textures/entity/hummingbird_2.png");

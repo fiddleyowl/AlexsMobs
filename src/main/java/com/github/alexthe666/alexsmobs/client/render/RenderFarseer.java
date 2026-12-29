@@ -2,18 +2,20 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelFarseer;
 import com.github.alexthe666.alexsmobs.entity.EntityFarseer;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -22,7 +24,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -31,7 +32,7 @@ import javax.annotation.Nullable;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
+public class RenderFarseer extends CitadelMobRenderer<EntityFarseer, ModelFarseer> {
     private static final Identifier TEXTURE = Identifier
             .parse("alexsmobs:textures/entity/farseer/farseer.png");
     private static final Identifier TEXTURE_ANGRY = Identifier
@@ -57,8 +58,8 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
         this.addLayer(new LayerOverlay());
     }
 
-    public boolean shouldRender(EntityFarseer livingEntityIn, Frustum camera, double camX, double camY, double camZ) {
-        if (super.shouldRender(livingEntityIn, camera, camX, camY, camZ)) {
+    public boolean shouldRender(EntityFarseer livingEntityIn, Frustum camera, double camX, double camY, double camZ, float partialTicks) {
+        if (super.shouldRender(livingEntityIn, camera, camX, camY, camZ, partialTicks)) {
             return true;
         } else {
             if (livingEntityIn.hasLaser()) {
@@ -82,18 +83,19 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
         return new Vec3(d0, d1, d2);
     }
 
-    public void render(EntityFarseer entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn,
-            MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(CitadelMobRenderer.State<EntityFarseer> state, PoseStack matrixStackIn, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        EntityFarseer entityIn = state.entity();
+        float partialTicks = state.partialTick;
+        int packedLightIn = state.lightCoords;
         if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
-                new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<EntityFarseer, ModelFarseer>(entityIn,
-                        this, partialTicks, matrixStackIn, bufferIn, packedLightIn)).isCanceled())
+                new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<>(state, this, partialTicks, matrixStackIn, bufferIn)).isCanceled())
             return;
         LivingEntity laserTarget = entityIn.getLaserTarget();
         float faceCameraAmount = entityIn.getFacingCameraAmount(partialTicks);
-        Quaternionf camera = this.entityRenderDispatcher.cameraOrientation();
+        Quaternionf camera = cameraState.orientation;
 
         matrixStackIn.pushPose();
-        this.model.attackTime = this.getAttackAnim(entityIn, partialTicks);
+        this.model.attackTime = entityIn.getSwingAnimation(partialTicks);
 
         boolean shouldSit = entityIn.isPassenger()
                 && (entityIn.getVehicle() != null && entityIn.getVehicle().shouldRiderSit());
@@ -133,12 +135,12 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
             }
         }
 
-        float f7 = this.getBob(entityIn, partialTicks);
+        float f7 = state.ageInTicks;
         if (faceCameraAmount != 0) {
             matrixStackIn.rotate(camera);
             matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F));
         }
-        this.setupRotations(entityIn, matrixStackIn, f7, f, partialTicks, partialTicks);
+        this.setupRotations(state, matrixStackIn, f, partialTicks);
         matrixStackIn.scale(-1.0F, -1.0F, 1.0F);
         this.scale(entityIn, matrixStackIn, partialTicks);
         matrixStackIn.translate(0.0D, -1.501F, 0.0D);
@@ -159,39 +161,30 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
         this.model.prepareMobModel(entityIn, f5, f8, partialTicks);
         this.model.setupAnim(entityIn, f5, f8, f7, f2, f6);
         Minecraft minecraft = Minecraft.getInstance();
-        boolean flag = this.isBodyVisible(entityIn);
+        boolean flag = this.isBodyVisible(state);
         boolean flag1 = !flag && !entityIn.isInvisibleTo(minecraft.player);
         boolean flag2 = minecraft.shouldEntityAppearGlowing(entityIn);
-        RenderType rendertype = this.getRenderType(entityIn, flag, flag1, flag2);
+        RenderType rendertype = this.getRenderType(state, flag, flag1, flag2);
         EYE_MODEL.setupAnim(entityIn, f5, f8, f7, f2, f6);
         SCARS_MODEL.setupAnim(entityIn, f5, f8, f7, f2, f6);
         AFTERIMAGE_MODEL.setupAnim(entityIn, f5, f8, f7, f2, f6);
         if (rendertype != null) {
             float portalLevel = entityIn.getFarseerOpacity(partialTicks);
             this.shadowRadius = 0.9F * portalLevel;
-            int i = getOverlayCoords(entityIn, this.getWhiteOverlayProgress(entityIn, partialTicks));
+            int i = getOverlayCoords(state, this.getWhiteOverlayProgress(state));
             this.renderFarseerModel(matrixStackIn, bufferIn, rendertype, partialTicks, packedLightIn, i,
                     flag1 ? 0.15F : Math.clamp(portalLevel, 0, 1), entityIn);
         }
         if (!entityIn.isSpectator()) {
             for (RenderLayer layerrenderer : this.layers) {
-                layerrenderer.render(matrixStackIn, bufferIn, packedLightIn, entityIn, f5, f8, partialTicks, f7, f2,
-                        f6);
+                layerrenderer.submit(matrixStackIn, bufferIn, packedLightIn, state, f2, f6);
             }
         }
 
         matrixStackIn.popPose();
-        RenderNameTagEvent renderNameplateEvent = new RenderNameTagEvent(entityIn, entityIn.getDisplayName(), this,
-                matrixStackIn, bufferIn, packedLightIn, partialTicks);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(renderNameplateEvent);
-        if (renderNameplateEvent.canRender().isTrue()
-                || (renderNameplateEvent.canRender().isDefault()
-                        && this.shouldShowName(entityIn))) {
-            this.renderNameTag(entityIn, renderNameplateEvent.getContent(), matrixStackIn, bufferIn, packedLightIn, partialTicks);
-        }
+        this.submitNameDisplay(state, matrixStackIn, bufferIn, cameraState);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
-                new net.neoforged.neoforge.client.event.RenderLivingEvent.Post<EntityFarseer, ModelFarseer>(entityIn,
-                        this, partialTicks, matrixStackIn, bufferIn, packedLightIn));
+                new net.neoforged.neoforge.client.event.RenderLivingEvent.Post<>(state, this, partialTicks, matrixStackIn, bufferIn));
 
         // emergence portal
         if (entityIn.getAnimation() == EntityFarseer.ANIMATION_EMERGE) {
@@ -205,7 +198,7 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
             int portalTexture = Math.clamp(entityIn.getPortalFrame(), 0, PORTAL_TEXTURES.length - 1);
             // In 1.21, merged vertex consumers with different formats can cause issues
             // Render using just the portal texture without the static overlay effect
-            VertexConsumer portalStatic = bufferIn.getBuffer(RenderTypes.entityTranslucent(PORTAL_TEXTURES[portalTexture]));
+            VertexConsumer portalStatic = GeometryBuffer.submit(bufferIn, RenderTypes.entityTranslucent(PORTAL_TEXTURES[portalTexture]));
             float portalAlpha = entityIn.getPortalOpacity(partialTicks);
             portalVertex(portalStatic, matrix4f, matrix3f, packedLightIn, 0.0F, 0, 0, 1, portalAlpha);
             portalVertex(portalStatic, matrix4f, matrix3f, packedLightIn, 1.0F, 0, 1, 1, portalAlpha);
@@ -231,7 +224,7 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
             double d4 = Math.sqrt(d0 * d0 + d2 * d2);
             float laserY = (float) (Mth.atan2(d2, d0) * (double) Mth.RAD_TO_DEG) - 90.0F;
             float laserX = (float) (-(Mth.atan2(d1, d4) * (double) Mth.RAD_TO_DEG));
-            VertexConsumer beamStatic = bufferIn.getBuffer(AMRenderTypes.getFarseerBeam());
+            VertexConsumer beamStatic = GeometryBuffer.submit(bufferIn, AMRenderTypes.getFarseerBeam());
             matrixStackIn.pushPose();
             matrixStackIn.translate(0, laserHeight, 0);
             matrixStackIn.rotate(Axis.YN.rotationDegrees(laserY));
@@ -261,12 +254,12 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
 
     }
 
-    private void renderFarseerModel(PoseStack matrixStackIn, MultiBufferSource source, RenderType defRenderType,
+    private void renderFarseerModel(PoseStack matrixStackIn, SubmitNodeCollector source, RenderType defRenderType,
             float partialTicks, int packedLightIn, int overlayColors, float alphaIn, EntityFarseer entityIn) {
         // In 1.21, merged vertex consumers with different formats can cause issues
         // Render using just the textures without the static overlay effect
         if (entityIn.hasLaser()) {
-            VertexConsumer staticyInsides = source.getBuffer(RenderTypes.entityTranslucent(TEXTURE_EYE));
+            VertexConsumer staticyInsides = GeometryBuffer.submit(source, RenderTypes.entityTranslucent(TEXTURE_EYE));
             EYE_MODEL.renderToBuffer(matrixStackIn, staticyInsides, packedLightIn, NO_OVERLAY, -1);
         }
         VertexConsumer consumer;
@@ -275,11 +268,11 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
         float afterimageSpeed = 0.3F;
         if (hurt > 0) {
             afterimageSpeed = Math.min(hurt / 20F, 1F) + 0.3F;
-            VertexConsumer staticyScars = source.getBuffer(RenderTypes.entityTranslucent(TEXTURE_SCARS));
+            VertexConsumer staticyScars = GeometryBuffer.submit(source, RenderTypes.entityTranslucent(TEXTURE_SCARS));
             SCARS_MODEL.renderToBuffer(matrixStackIn, staticyScars, packedLightIn, overlayColors,
                     AMColorUtil.packColor(1.0F, 1.0F, 1.0F, 0.3F));
         }
-        this.model.renderToBuffer(matrixStackIn, source.getBuffer(defRenderType), packedLightIn, overlayColors,
+        this.model.renderToBuffer(matrixStackIn, GeometryBuffer.submit(source, defRenderType), packedLightIn, overlayColors,
                 AMColorUtil.packColor(1.0F, 1.0F, 1.0F, alphaIn));
 
         matrixStackIn.pushPose();
@@ -303,12 +296,12 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
         matrixStackIn.scale(scale + 1F, scale + 1F, scale + 1F);
         matrixStackIn.pushPose();
         matrixStackIn.translate(redOffset.x, redOffset.y, redOffset.z);
-        AFTERIMAGE_MODEL.renderToBuffer(matrixStackIn, source.getBuffer(afterimage), 240, overlayColors,
+        AFTERIMAGE_MODEL.renderToBuffer(matrixStackIn, GeometryBuffer.submit(source, afterimage), 240, overlayColors,
                 AMColorUtil.packColor(1.0F, 0F, 0F, afterimageAlpha1));
         matrixStackIn.popPose();
         matrixStackIn.pushPose();
         matrixStackIn.translate(blueOffset.x, blueOffset.y, blueOffset.z);
-        AFTERIMAGE_MODEL.renderToBuffer(matrixStackIn, source.getBuffer(afterimage), 240, overlayColors,
+        AFTERIMAGE_MODEL.renderToBuffer(matrixStackIn, GeometryBuffer.submit(source, afterimage), 240, overlayColors,
                 AMColorUtil.packColor(0F, 0F, 1.0F, afterimageAlpha2));
         matrixStackIn.popPose();
         matrixStackIn.popPose();
@@ -358,11 +351,13 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
     }
 
     @Override
-    protected void setupRotations(EntityFarseer farseer, PoseStack matrixStackIn, float f1, float f2, float f3, float f4) {
+    protected void setupRotations(CitadelMobRenderer.State<EntityFarseer> state, PoseStack matrixStackIn, float f2, float f4) {
+        EntityFarseer farseer = state.entity();
+        float f3 = state.partialTick;
         float invCameraAmount = 1F
                 - farseer.getFacingCameraAmount(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
 
-        if (this.isShaking(farseer)) {
+        if (this.isShaking(state)) {
             f2 += (float) (Math.cos((double) farseer.tickCount * 3.25D) * Math.PI * (double) 0.4F);
         }
 
@@ -377,8 +372,8 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
                 f = 1.0F;
             }
 
-            matrixStackIn.rotate(Axis.YP.rotationDegrees(f * this.getFlipDegrees(farseer) * invCameraAmount));
-        } else if (isEntityUpsideDown(farseer)) {
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(f * this.getFlipDegrees() * invCameraAmount));
+        } else if (state.isUpsideDown) {
             matrixStackIn.translate(0.0D, (double) (farseer.getBbHeight() + 0.1F), 0.0D);
             matrixStackIn.rotate(Axis.ZP.rotationDegrees(180.0F));
         }
@@ -386,7 +381,8 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
     }
 
     @Nullable
-    protected RenderType getRenderType(EntityFarseer farseer, boolean normal, boolean invis, boolean outline) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<EntityFarseer> state, boolean normal, boolean invis, boolean outline) {
+        EntityFarseer farseer = state.entity();
         Identifier resourcelocation = this.getTextureLocation(farseer);
         if (invis || farseer.getAnimation() == EntityFarseer.ANIMATION_EMERGE) {
             return RenderTypes.entityTranslucentCull(resourcelocation);
@@ -401,19 +397,18 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
         return entity.isAngry() ? TEXTURE_ANGRY : TEXTURE;
     }
 
-    class LayerOverlay extends RenderLayer<EntityFarseer, ModelFarseer> {
+    class LayerOverlay extends RenderLayer<CitadelMobRenderer.State<EntityFarseer>, ModelFarseer> {
 
         public LayerOverlay() {
             super(RenderFarseer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn,
-                EntityFarseer entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks,
-                float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<EntityFarseer> state, float netHeadYaw, float headPitch) {
+            EntityFarseer entitylivingbaseIn = state.entity();
             if (entitylivingbaseIn.getAnimation() == EntityFarseer.ANIMATION_EMERGE) {
-                VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_CLAWS));
+                VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE_CLAWS));
                 this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn,
-                        LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
+                        LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
             }
 
         }

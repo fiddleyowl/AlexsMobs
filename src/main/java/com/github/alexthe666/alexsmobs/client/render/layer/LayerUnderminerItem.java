@@ -4,26 +4,29 @@ import com.github.alexthe666.alexsmobs.client.model.ModelUnderminerDwarf;
 import com.github.alexthe666.alexsmobs.client.render.RenderUnderminer;
 import com.github.alexthe666.alexsmobs.entity.EntityUnderminer;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
+import com.github.alexthe666.citadel.client.event.EventLivingRenderer;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-public class LayerUnderminerItem extends RenderLayer<EntityUnderminer, EntityModel<EntityUnderminer>> {
+public class LayerUnderminerItem extends RenderLayer<HumanoidRenderState, EntityModel<? super HumanoidRenderState>> {
 
     public LayerUnderminerItem(RenderUnderminer render) {
         super(render);
     }
 
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, EntityUnderminer entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+    @Override
+    public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, HumanoidRenderState state, float netHeadYaw, float headPitch) {
+        EntityUnderminer entitylivingbaseIn = (EntityUnderminer) state.getRenderData(EventLivingRenderer.ENTITY);
         if(!entitylivingbaseIn.isFullyHidden()){
             ItemStack itemstack = entitylivingbaseIn.getItemBySlot(EquipmentSlot.MAINHAND);
             if(RenderUnderminer.renderWithPickaxe){
@@ -39,23 +42,22 @@ public class LayerUnderminerItem extends RenderLayer<EntityUnderminer, EntityMod
             }else{
                 matrixStackIn.translate(0F,  0.2F, 0);
             }
-            translateToHand(entitylivingbaseIn.getMainArm(), matrixStackIn);
+            translateToHand(state, entitylivingbaseIn.getMainArm(), matrixStackIn);
             matrixStackIn.translate(f,  f1,  -0.15F);
 
             matrixStackIn.rotate(Axis.XP.rotationDegrees(-90));
             matrixStackIn.rotate(Axis.YP.rotationDegrees(180));
-            ItemInHandRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
-            renderer.renderItem(entitylivingbaseIn, itemstack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, matrixStackIn, bufferIn, packedLightIn);
+            CitadelMobRenderer.submitItem(entitylivingbaseIn, itemstack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, matrixStackIn, bufferIn, packedLightIn);
             matrixStackIn.popPose();
             matrixStackIn.popPose();
         }
     }
 
-    protected void translateToHand(HumanoidArm arm, PoseStack matrixStack) {
+    protected void translateToHand(HumanoidRenderState state, HumanoidArm arm, PoseStack matrixStack) {
         if(getParentModel() instanceof ModelUnderminerDwarf){
             ((ModelUnderminerDwarf)getParentModel()).translateToHand(arm, matrixStack);
         }else if(getParentModel() instanceof ArmedModel){
-            ((ArmedModel)getParentModel()).translateToHand(arm, matrixStack);
+            ((ArmedModel)getParentModel()).translateToHand(state, arm, matrixStack);
         }
     }
 }

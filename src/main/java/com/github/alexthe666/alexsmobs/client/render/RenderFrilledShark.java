@@ -2,17 +2,18 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelFrilledShark;
 import com.github.alexthe666.alexsmobs.entity.EntityFrilledShark;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.Identifier;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class RenderFrilledShark extends MobRenderer<EntityFrilledShark, ModelFrilledShark> {
+public class RenderFrilledShark extends CitadelMobRenderer<EntityFrilledShark, ModelFrilledShark> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/frilled_shark.png");
     private static final Identifier TEXTURE_DEPRESSURIZED = Identifier.parse("alexsmobs:textures/entity/frilled_shark_depressurized.png");
     private static final Identifier TEXTURE_KAIJU = Identifier.parse("alexsmobs:textures/entity/frilled_shark_kaiju.png");
@@ -32,15 +33,15 @@ public class RenderFrilledShark extends MobRenderer<EntityFrilledShark, ModelFri
         return entity.isKaiju() ? (entity.isDepressurized() ? TEXTURE_KAIJU_DEPRESSURIZED : TEXTURE_KAIJU) : (entity.isDepressurized() ? TEXTURE_DEPRESSURIZED : TEXTURE);
     }
 
-    static class TeethLayer extends RenderLayer<EntityFrilledShark, ModelFrilledShark> {
+    static class TeethLayer extends RenderLayer<CitadelMobRenderer.State<EntityFrilledShark>, ModelFrilledShark> {
 
 
         public TeethLayer(RenderFrilledShark render) {
             super(render);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource buffer, int packedLightIn, EntityFrilledShark entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            VertexConsumer glintBuilder = buffer.getBuffer(AMRenderTypes.getEyesFlickering(TEXTURE_TEETH, 240));
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector buffer, int packedLightIn, CitadelMobRenderer.State<EntityFrilledShark> state, float netHeadYaw, float headPitch) {
+            VertexConsumer glintBuilder = GeometryBuffer.submit(buffer, AMRenderTypes.getEyesFlickering(TEXTURE_TEETH, 240));
             this.getParentModel().renderToBuffer(matrixStackIn, glintBuilder, 240, NO_OVERLAY, -1);
 
         }

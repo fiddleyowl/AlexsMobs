@@ -6,15 +6,18 @@ import com.github.alexthe666.alexsmobs.client.render.AMColorUtil;
 import com.github.alexthe666.alexsmobs.client.render.AMRenderTypes;
 import com.github.alexthe666.alexsmobs.client.render.misc.VoidWormMetadataSection;
 import com.github.alexthe666.alexsmobs.entity.EntityVoidWormPart;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -22,16 +25,16 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.LivingEntity;
 
-public abstract class LayerVoidWormGlow<T extends LivingEntity> extends RenderLayer<T, EntityModel<T>> {
+public abstract class LayerVoidWormGlow<T extends LivingEntity> extends RenderLayer<CitadelMobRenderer.State<T>, EntityModel<EntityRenderState>> {
 
     private final ResourceManager resourceManager;
     private final Object2BooleanMap<Identifier> mcmetaData;
-    private EntityModel<T> layerModel;
+    private EntityModel<EntityRenderState> layerModel;
     private final EntityModel bodyModel = new ModelVoidWormBody(1.001F);
     private final EntityModel tailModel = new ModelVoidWormTail(1.001F);
 
-    public LayerVoidWormGlow(RenderLayerParent<T, EntityModel<T>> renderer, ResourceManager resourceManager,
-            EntityModel<T> layerModel) {
+    public LayerVoidWormGlow(RenderLayerParent<CitadelMobRenderer.State<T>, EntityModel<EntityRenderState>> renderer, ResourceManager resourceManager,
+            EntityModel<EntityRenderState> layerModel) {
         super(renderer);
         this.resourceManager = resourceManager;
         this.mcmetaData = new Object2BooleanOpenHashMap<>();
@@ -39,8 +42,8 @@ public abstract class LayerVoidWormGlow<T extends LivingEntity> extends RenderLa
     }
 
     @Override
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, T worm, float limbSwing,
-            float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<T> state, float netHeadYaw, float headPitch) {
+        T worm = state.entity();
         Identifier texture = getGlowTexture(worm);
         boolean special = isSpecialRenderer(texture);
 
@@ -49,13 +52,13 @@ public abstract class LayerVoidWormGlow<T extends LivingEntity> extends RenderLa
                 if (worm instanceof EntityVoidWormPart body) {
                     this.layerModel = body.isTail() ? tailModel : bodyModel;
                 }
-                this.layerModel.setupAnim(worm, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-                VertexConsumer consumer = AMRenderTypes.createMergedVertexConsumer(bufferIn.getBuffer(AMRenderTypes.VOID_WORM_PORTAL_OVERLAY), bufferIn.getBuffer(RenderTypes.entityCutout(texture)));
+                this.layerModel.setupAnim(state);
+                VertexConsumer consumer = AMRenderTypes.createMergedVertexConsumer(GeometryBuffer.submit(bufferIn, AMRenderTypes.VOID_WORM_PORTAL_OVERLAY), GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(texture)));
                 this.layerModel.renderToBuffer(matrixStackIn, consumer, 240, OverlayTexture.NO_OVERLAY, -1);
             } else {
                 float f = getAlpha(worm);
-                this.getParentModel().renderToBuffer(matrixStackIn, bufferIn.getBuffer(RenderTypes.eyes(texture)), 240,
-                        LivingEntityRenderer.getOverlayCoords(worm, 1.0F), AMColorUtil.packColor(1.0F, 1.0F, 1.0F, f));
+                this.getParentModel().renderToBuffer(matrixStackIn, GeometryBuffer.submit(bufferIn, RenderTypes.eyes(texture)), 240,
+                        LivingEntityRenderer.getOverlayCoords(state, 1.0F), AMColorUtil.packColor(1.0F, 1.0F, 1.0F, f));
             }
         }
     }

@@ -3,24 +3,29 @@ package com.github.alexthe666.alexsmobs.client.render.layer;
 import com.github.alexthe666.alexsmobs.client.model.ModelMimicube;
 import com.github.alexthe666.alexsmobs.client.render.RenderMimicube;
 import com.github.alexthe666.alexsmobs.entity.EntityMimicube;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
 
-public class LayerMimicubeHeldItem extends RenderLayer<EntityMimicube, ModelMimicube> {
+public class LayerMimicubeHeldItem extends RenderLayer<CitadelMobRenderer.State<EntityMimicube>, ModelMimicube> {
 
     public LayerMimicubeHeldItem(RenderMimicube render) {
         super(render);
     }
 
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, EntityMimicube entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<EntityMimicube> state, float netHeadYaw, float headPitch) {
+        EntityMimicube entitylivingbaseIn = state.entity();
+        float partialTicks = state.partialTick;
+        float ageInTicks = state.ageInTicks;
         ItemStack itemRight = entitylivingbaseIn.getMainHandItem();
         ItemStack itemLeft = entitylivingbaseIn.getOffhandItem();
         float rightSwap = Mth.lerp(partialTicks, entitylivingbaseIn.prevRightSwapProgress, entitylivingbaseIn.rightSwapProgress) * 0.2F;
@@ -42,7 +47,9 @@ public class LayerMimicubeHeldItem extends RenderLayer<EntityMimicube, ModelMimi
             matrixStackIn.rotate(Axis.ZP.rotationDegrees(-10));
             matrixStackIn.rotate(Axis.XP.rotationDegrees(360 * rightSwap));
             matrixStackIn.rotate(Axis.XP.rotationDegrees(-40 * attackprogress));
-            Minecraft.getInstance().getItemRenderer().renderStatic(itemRight, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, rightSwap > 0 ? (int) (-100 * rightSwap) : packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), matrixStackIn, bufferIn, entitylivingbaseIn.level(), 0);
+            ItemStackRenderState item = new ItemStackRenderState();
+            Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, itemRight, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entitylivingbaseIn.level(), null, 0);
+            item.submit(matrixStackIn, bufferIn, rightSwap > 0 ? (int) (-100 * rightSwap) : packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), state.outlineColor);
             matrixStackIn.popPose();
         }
         if (!itemLeft.isEmpty()) {
@@ -59,7 +66,9 @@ public class LayerMimicubeHeldItem extends RenderLayer<EntityMimicube, ModelMimi
             }
             matrixStackIn.rotate(Axis.ZP.rotationDegrees(10));
             matrixStackIn.rotate(Axis.XP.rotationDegrees(360 * leftSwap));
-            Minecraft.getInstance().getItemRenderer().renderStatic(itemLeft, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, leftSwap > 0 ? (int) (-100 * leftSwap) : packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), matrixStackIn, bufferIn, entitylivingbaseIn.level(), 0);
+            ItemStackRenderState item = new ItemStackRenderState();
+            Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, itemLeft, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entitylivingbaseIn.level(), null, 0);
+            item.submit(matrixStackIn, bufferIn, leftSwap > 0 ? (int) (-100 * leftSwap) : packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), state.outlineColor);
             matrixStackIn.popPose();
         }
     }

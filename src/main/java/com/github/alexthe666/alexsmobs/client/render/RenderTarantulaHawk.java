@@ -3,18 +3,19 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelTarantulaHawk;
 import com.github.alexthe666.alexsmobs.client.model.ModelTarantulaHawkBaby;
 import com.github.alexthe666.alexsmobs.entity.EntityTarantulaHawk;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nullable;
 
-public class RenderTarantulaHawk extends MobRenderer<EntityTarantulaHawk, EntityModel<EntityTarantulaHawk>> {
+public class RenderTarantulaHawk extends CitadelMobRenderer<EntityTarantulaHawk, EntityModel<EntityRenderState>> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/tarantula_hawk.png");
     private static final Identifier TEXTURE_ANGRY = Identifier.parse("alexsmobs:textures/entity/tarantula_hawk_angry.png");
     private static final Identifier TEXTURE_NETHER = Identifier.parse("alexsmobs:textures/entity/tarantula_hawk_nether.png");
@@ -37,13 +38,15 @@ public class RenderTarantulaHawk extends MobRenderer<EntityTarantulaHawk, Entity
         }
     }
 
-    protected boolean isShaking(EntityTarantulaHawk hawk) {
+    protected boolean isShaking(CitadelMobRenderer.State<EntityTarantulaHawk> state) {
+        EntityTarantulaHawk hawk = state.entity();
         return hawk.isScared();
     }
 
     @Nullable
     @Override
-    protected RenderType getRenderType(EntityTarantulaHawk hawk, boolean b0, boolean b1, boolean b2) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<EntityTarantulaHawk> state, boolean b0, boolean b1, boolean b2) {
+        EntityTarantulaHawk hawk = state.entity();
         Identifier resourcelocation = this.getTextureLocation(hawk);
         if (b1) {
             return RenderTypes.entityTranslucentCull(resourcelocation);

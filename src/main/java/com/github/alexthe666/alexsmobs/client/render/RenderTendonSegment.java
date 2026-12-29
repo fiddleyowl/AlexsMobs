@@ -5,18 +5,20 @@ import com.github.alexthe666.alexsmobs.client.model.ModelTendonClaw;
 import com.github.alexthe666.alexsmobs.entity.EntityTendonSegment;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -24,7 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
-public class RenderTendonSegment extends EntityRenderer<EntityTendonSegment> {
+public class RenderTendonSegment extends CitadelEntityRenderer<EntityTendonSegment> {
 
     private static final Identifier CLAW_TEXTURE = Identifier.parse("alexsmobs:textures/entity/tendon_whip_claw.png");
     private static final ModelTendonClaw CLAW_MODEL = new ModelTendonClaw();
@@ -34,14 +36,16 @@ public class RenderTendonSegment extends EntityRenderer<EntityTendonSegment> {
     }
 
     @Override
-    public boolean shouldRender(EntityTendonSegment entity, Frustum frustum, double x, double y, double z) {
+    public boolean shouldRender(EntityTendonSegment entity, Frustum frustum, double x, double y, double z, float partialTicks) {
         Entity next = entity.getFromEntity();
-        return next != null && frustum.isVisible(entity.getBoundingBox().minmax(next.getBoundingBox())) || super.shouldRender(entity, frustum, x, y, z);
+        return next != null && frustum.isVisible(entity.getBoundingBox().minmax(next.getBoundingBox())) || super.shouldRender(entity, frustum, x, y, z, partialTicks);
     }
 
     @Override
-    public void render(EntityTendonSegment entity, float yaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int light) {
-        super.render(entity, yaw, partialTicks, poseStack, buffer, light);
+    public void submit(CitadelEntityRenderer.State<EntityTendonSegment> state, PoseStack poseStack, SubmitNodeCollector buffer, CameraRenderState cameraState) {
+        EntityTendonSegment entity = state.entity;
+        float partialTicks = state.partialTick;
+        super.submit(state, poseStack, buffer, cameraState);
         poseStack.pushPose();
         Entity fromEntity = entity.getFromEntity();
         float x = (float)Mth.lerp(partialTicks, entity.xo, entity.getX());
@@ -57,7 +61,7 @@ public class RenderTendonSegment extends EntityRenderer<EntityTendonSegment> {
             Vec3 currentNeckButt = from;
             // In 1.21, merged vertex consumers with different formats can cause issues
             // Skip the glint effect and use the base texture only
-            VertexConsumer neckConsumer = buffer.getBuffer(RenderTypes.entityCutout(RenderMurmurBody.TEXTURE));
+            VertexConsumer neckConsumer = GeometryBuffer.submit(buffer, RenderTypes.entityCutout(RenderMurmurBody.TEXTURE));
             ModelMurmurNeck.THIN = true;
             double remainingDistance = to.distanceTo(from);
             while (segmentCount < RenderMurmurHead.MAX_NECK_SEGMENTS && remainingDistance > 0) {
@@ -74,7 +78,7 @@ public class RenderTendonSegment extends EntityRenderer<EntityTendonSegment> {
             ModelMurmurNeck.THIN = false;
             // In 1.21, merged vertex consumers with different formats can cause issues
             // Skip the glint effect and use the base texture only
-            VertexConsumer clawConsumer = buffer.getBuffer(RenderTypes.entityCutout(CLAW_TEXTURE));
+            VertexConsumer clawConsumer = GeometryBuffer.submit(buffer, RenderTypes.entityCutout(CLAW_TEXTURE));
             if(entity.hasClaw() || entity.isRetracting()){
                 poseStack.pushPose();
                 poseStack.translate(to.x, to.y, to.z);
@@ -95,7 +99,7 @@ public class RenderTendonSegment extends EntityRenderer<EntityTendonSegment> {
         float f3 = 0;
         if(mob instanceof Player && segment.isCreator(mob)){
             Player player = (Player) mob;
-            float f = player.getAttackAnim(partialTicks);
+            float f = player.getSwingAnimation(partialTicks);
             float f1 = Mth.sin(Mth.sqrt(f) * Mth.PI);
             float f2 = Mth.lerp(partialTicks, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
             int i = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
@@ -108,7 +112,7 @@ public class RenderTendonSegment extends EntityRenderer<EntityTendonSegment> {
             }
             if ((this.entityRenderDispatcher.options == null || this.entityRenderDispatcher.options.getCameraType().isFirstPerson()) && player == Minecraft.getInstance().player) {
                 double d7 = 960.0D / (double)this.entityRenderDispatcher.options.fov().get().intValue();
-                Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane((float) i * 0.6F, -1);
+                Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane(Minecraft.getInstance().options.fov().get()).getPointOnPlane((float) i * 0.6F, -1);
                 vec3 = vec3.scale(d7);
                 vec3 = vec3.yRot(f1 * 0.25F);
                 vec3 = vec3.xRot(-f1 * 0.35F);
@@ -135,8 +139,8 @@ public class RenderTendonSegment extends EntityRenderer<EntityTendonSegment> {
     private int getLightColor(Entity head, Vec3 vec3) {
         BlockPos blockpos = AMBlockPos.fromVec3(vec3);
         if(head.level().hasChunkAt(blockpos)){
-            int i = LevelRenderer.getLightColor(head.level(), blockpos);
-            int j = LevelRenderer.getLightColor(head.level(), blockpos.above());
+            int i = LightCoordsUtil.getLightCoords(head.level(), blockpos);
+            int j = LightCoordsUtil.getLightCoords(head.level(), blockpos.above());
             int k = i & 255;
             int l = j & 255;
             int i1 = i >> 16 & 255;

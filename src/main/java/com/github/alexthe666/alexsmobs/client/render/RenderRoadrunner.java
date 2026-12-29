@@ -2,11 +2,11 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelRoadrunner;
 import com.github.alexthe666.alexsmobs.entity.EntityRoadrunner;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderRoadrunner extends MobRenderer<EntityRoadrunner, ModelRoadrunner> {
+public class RenderRoadrunner extends CitadelMobRenderer<EntityRoadrunner, ModelRoadrunner> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/roadrunner.png");
     private static final Identifier TEXTURE_MEEP = Identifier.parse("alexsmobs:textures/entity/roadrunner_meep.png");
 

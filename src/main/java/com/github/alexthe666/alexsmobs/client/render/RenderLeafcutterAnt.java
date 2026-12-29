@@ -5,17 +5,17 @@ import com.github.alexthe666.alexsmobs.client.model.ModelLeafcutterAntQueen;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerLeafcutterAntLeaf;
 import com.github.alexthe666.alexsmobs.entity.EntityLeafcutterAnt;
 import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 
-public class RenderLeafcutterAnt extends MobRenderer<EntityLeafcutterAnt, AdvancedEntityModel<EntityLeafcutterAnt>> {
+public class RenderLeafcutterAnt extends CitadelMobRenderer<EntityLeafcutterAnt, AdvancedEntityModel<EntityLeafcutterAnt>> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/leafcutter_ant.png");
     private static final Identifier TEXTURE_QUEEN = Identifier.parse("alexsmobs:textures/entity/leafcutter_ant_queen.png");
     private static final Identifier TEXTURE_ANGRY = Identifier.parse("alexsmobs:textures/entity/leafcutter_ant_angry.png");
@@ -30,8 +30,10 @@ public class RenderLeafcutterAnt extends MobRenderer<EntityLeafcutterAnt, Advanc
 
 
     @Override
-    protected void setupRotations(EntityLeafcutterAnt entityLiving, PoseStack matrixStackIn, float ageInTicks, float rotationYaw, float partialTicks, float tickDelta) {
-        if (this.isShaking(entityLiving)) {
+    protected void setupRotations(CitadelMobRenderer.State<EntityLeafcutterAnt> state, PoseStack matrixStackIn, float rotationYaw, float tickDelta) {
+        EntityLeafcutterAnt entityLiving = state.entity();
+        float partialTicks = state.partialTick;
+        if (this.isShaking(state)) {
             rotationYaw += (float)(Math.cos((double)entityLiving.tickCount * 3.25D) * Math.PI * (double)0.4F);
         }
         float trans = entityLiving.isBaby() ? 0.25F : 0.5F;
@@ -91,7 +93,7 @@ public class RenderLeafcutterAnt extends MobRenderer<EntityLeafcutterAnt, Advanc
                 f = 1.0F;
             }
 
-            matrixStackIn.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
+            matrixStackIn.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees()));
         } else if (entityLiving.isAutoSpinAttack()) {
             matrixStackIn.rotate(Axis.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
             matrixStackIn.rotate(Axis.YP.rotationDegrees(((float)entityLiving.tickCount + partialTicks) * -75.0F));

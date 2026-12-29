@@ -3,22 +3,26 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelSeal;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerSealItem;
 import com.github.alexthe666.alexsmobs.entity.EntitySeal;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
-public class RenderSeal extends MobRenderer<EntitySeal, ModelSeal> {
+public class RenderSeal extends CitadelMobRenderer<EntitySeal, ModelSeal> {
     private static final Identifier TEXTURE_BROWN_0 = Identifier.parse("alexsmobs:textures/entity/seal/seal_brown_0.png");
     private static final Identifier TEXTURE_BROWN_1 = Identifier.parse("alexsmobs:textures/entity/seal/seal_brown_1.png");
     private static final Identifier TEXTURE_ARCTIC_0 = Identifier.parse("alexsmobs:textures/entity/seal/seal_arctic_0.png");
@@ -33,8 +37,8 @@ public class RenderSeal extends MobRenderer<EntitySeal, ModelSeal> {
         this.addLayer(new SealTearsLayer(this));
     }
 
-    protected boolean shouldShowName(EntitySeal seal) {
-        return super.shouldShowName(seal) || seal.isTearsEasterEgg();
+    protected boolean shouldShowName(EntitySeal seal, double distanceToCameraSq) {
+        return super.shouldShowName(seal, distanceToCameraSq) || seal.isTearsEasterEgg();
     }
 
     public Identifier getTextureLocation(EntitySeal entity) {
@@ -45,10 +49,15 @@ public class RenderSeal extends MobRenderer<EntitySeal, ModelSeal> {
     }
 
     @Override
-    protected void renderNameTag(EntitySeal seal, Component text, PoseStack poseStack, MultiBufferSource bufferSrc, int numberIn, float partialTicks) {
+    protected void submitNameDisplay(CitadelMobRenderer.State<EntitySeal> state, PoseStack poseStack, SubmitNodeCollector bufferSrc, CameraRenderState camera) {
+        EntitySeal seal = state.entity();
+        Component text = state.nameTag;
         if(seal.isTearsEasterEgg()){
             double d0 = this.entityRenderDispatcher.distanceToSqr(seal);
-            if (d0 < 4096) { // 64 blocks squared
+            if (d0 < 4096 && text != null) { // 64 blocks squared
+                if (NeoForge.EVENT_BUS.post(new RenderNameTagEvent.DoRender(state, text, this, poseStack, bufferSrc, camera, state.partialTick)).isCanceled()) {
+                    return;
+                }
                 boolean flag = !seal.isDiscrete();
                 float f = seal.getBbHeight() + 0.5F;
                 String[] split = text.getString(512).split(" ");
@@ -65,9 +74,8 @@ public class RenderSeal extends MobRenderer<EntitySeal, ModelSeal> {
 
                 poseStack.pushPose();
                 poseStack.translate(0.0D, (double)f, 0.0D);
-                poseStack.rotate(this.entityRenderDispatcher.cameraOrientation());
+                poseStack.rotate(camera.orientation);
                 poseStack.scale(-0.025F, -0.025F, 0.025F);
-                Matrix4f matrix4f = poseStack.last().pose();
                 float f1 = 1F;//Minecraft.getInstance().options.getBackgroundOpacity(1.25F);
                 int j = 0XFFFFFFFF;
                 Font font = this.getFont();
@@ -81,30 +89,31 @@ public class RenderSeal extends MobRenderer<EntitySeal, ModelSeal> {
                 for(String print : strings){
                     float f2 = (float)(-font.width(print) / 2);
                     poseStack.translate(0.0D, 0.0D, 0.1D);
-                    font.drawInBatch(widest, widestCenter, (float)i, j, false, matrix4f, bufferSrc, Font.DisplayMode.NORMAL, j, 240);
+                    bufferSrc.submitText(poseStack, widestCenter, (float)i, Component.literal(widest).getVisualOrderText(), false, Font.DisplayMode.NORMAL, 240, j, j, 0);
                     poseStack.translate(0.0D, 0.0D, -0.1D);
-                    font.drawInBatch(print, f2, (float)i, 1, false, matrix4f, bufferSrc, Font.DisplayMode.NORMAL, j, 240);
-                    font.drawInBatch(print, f2, (float)i, 0, false, matrix4f, bufferSrc, Font.DisplayMode.NORMAL, j, 240);
+                    bufferSrc.submitText(poseStack, f2, (float)i, Component.literal(print).getVisualOrderText(), false, Font.DisplayMode.NORMAL, 240, 1, j, 0);
+                    bufferSrc.submitText(poseStack, f2, (float)i, Component.literal(print).getVisualOrderText(), false, Font.DisplayMode.NORMAL, 240, 0, j, 0);
                     i += 10;
                 }
 
                 poseStack.popPose();
             }
         }else{
-            super.renderNameTag(seal, text, poseStack, bufferSrc, numberIn, partialTicks);
+            super.submitNameDisplay(state, poseStack, bufferSrc, camera);
         }
     }
 
-    static class SealTearsLayer extends RenderLayer<EntitySeal, ModelSeal> {
+    static class SealTearsLayer extends RenderLayer<CitadelMobRenderer.State<EntitySeal>, ModelSeal> {
 
         public SealTearsLayer(RenderSeal p_i50928_1_) {
             super(p_i50928_1_);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, EntitySeal entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<EntitySeal> state, float netHeadYaw, float headPitch) {
+            EntitySeal entitylivingbaseIn = state.entity();
             if(entitylivingbaseIn.isTearsEasterEgg()){
-                VertexConsumer lead = bufferIn.getBuffer(AMRenderTypes.entityCutoutNoCull(TEXTURE_TEARS));
-                this.getParentModel().renderToBuffer(matrixStackIn, lead, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0), -1);
+                VertexConsumer lead = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE_TEARS));
+                this.getParentModel().renderToBuffer(matrixStackIn, lead, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0), -1);
             }
         }
     }

@@ -1,28 +1,31 @@
 package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.entity.EntityHemolymph;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-public class RenderHemolymph extends EntityRenderer<EntityHemolymph> {
+public class RenderHemolymph extends CitadelEntityRenderer<EntityHemolymph> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/hemolymph.png");
 
     public RenderHemolymph(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn);
     }
 
-    public void render(EntityHemolymph p_225623_1_, float p_225623_2_, float p_225623_3_, PoseStack p_225623_4_,
-            MultiBufferSource p_225623_5_, int p_225623_6_) {
+    public void submit(CitadelEntityRenderer.State<EntityHemolymph> state, PoseStack p_225623_4_, SubmitNodeCollector p_225623_5_, CameraRenderState cameraState) {
+        EntityHemolymph p_225623_1_ = state.entity;
+        float p_225623_3_ = state.partialTick;
         p_225623_4_.pushPose();
         p_225623_4_.rotate(
                 Axis.YP.rotationDegrees(Mth.lerp(p_225623_3_, p_225623_1_.yRotO, p_225623_1_.getYRot()) - 90.0F));
@@ -36,7 +39,7 @@ public class RenderHemolymph extends EntityRenderer<EntityHemolymph> {
         p_225623_4_.rotate(Axis.XP.rotationDegrees(45.0F));
         p_225623_4_.scale(0.05625F, 0.05625F, 0.05625F);
         p_225623_4_.translate(-4.0D, 0.0D, 0.0D);
-        VertexConsumer lvt_18_2_ = p_225623_5_.getBuffer(RenderTypes.entityCutoutCull(this.getTextureLocation(p_225623_1_)));
+        VertexConsumer lvt_18_2_ = GeometryBuffer.submit(p_225623_5_, RenderTypes.entityCutoutCull(this.getTextureLocation(p_225623_1_)));
         PoseStack.Pose lvt_19_1_ = p_225623_4_.last();
         Matrix4f lvt_20_1_ = lvt_19_1_.pose();
         Matrix3f lvt_21_1_ = lvt_19_1_.normal();
@@ -58,7 +61,7 @@ public class RenderHemolymph extends EntityRenderer<EntityHemolymph> {
         }
 
         p_225623_4_.popPose();
-        super.render(p_225623_1_, p_225623_2_, p_225623_3_, p_225623_4_, p_225623_5_, p_225623_6_);
+        super.submit(state, p_225623_4_, p_225623_5_, cameraState);
     }
 
     public void drawVertex(Matrix4f p_229039_1_, Matrix3f p_229039_2_, VertexConsumer p_229039_3_, int p_229039_4_,

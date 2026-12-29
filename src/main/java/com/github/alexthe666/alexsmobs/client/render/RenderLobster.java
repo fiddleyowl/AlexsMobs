@@ -2,12 +2,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelLobster;
 import com.github.alexthe666.alexsmobs.entity.EntityLobster;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderLobster extends MobRenderer<EntityLobster, ModelLobster> {
+public class RenderLobster extends CitadelMobRenderer<EntityLobster, ModelLobster> {
     private static final Identifier TEXTURE_RED = Identifier.parse("alexsmobs:textures/entity/lobster_red.png");
     private static final Identifier TEXTURE_BLUE = Identifier.parse("alexsmobs:textures/entity/lobster_blue.png");
     private static final Identifier TEXTURE_YELLOW = Identifier.parse("alexsmobs:textures/entity/lobster_yellow.png");

@@ -2,12 +2,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelMudskipper;
 import com.github.alexthe666.alexsmobs.entity.EntityMudskipper;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderMudskipper extends MobRenderer<EntityMudskipper, ModelMudskipper> {
+public class RenderMudskipper extends CitadelMobRenderer<EntityMudskipper, ModelMudskipper> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/mudskipper.png");
     private static final Identifier TEXTURE_SPIT = Identifier.parse("alexsmobs:textures/entity/mudskipper_spit.png");
 

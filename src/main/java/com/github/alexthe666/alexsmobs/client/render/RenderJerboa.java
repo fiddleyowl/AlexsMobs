@@ -2,12 +2,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelJerboa;
 import com.github.alexthe666.alexsmobs.entity.EntityJerboa;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderJerboa extends MobRenderer<EntityJerboa, ModelJerboa> {
+public class RenderJerboa extends CitadelMobRenderer<EntityJerboa, ModelJerboa> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/jerboa.png");
     private static final Identifier TEXTURE_SLEEPING = Identifier.parse("alexsmobs:textures/entity/jerboa_sleeping.png");
 

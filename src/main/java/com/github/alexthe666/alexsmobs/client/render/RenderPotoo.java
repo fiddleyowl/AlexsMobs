@@ -3,6 +3,7 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelPotoo;
 import com.github.alexthe666.alexsmobs.entity.EntityPotoo;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.CameraType;
@@ -12,24 +13,23 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 
-public class RenderPotoo extends MobRenderer<EntityPotoo, ModelPotoo> {
+public class RenderPotoo extends CitadelMobRenderer<EntityPotoo, ModelPotoo> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/potoo.png");
 
     public RenderPotoo(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new ModelPotoo(), 0.35F);
     }
 
-    public boolean shouldRender(EntityPotoo bird, Frustum p_225626_2_, double p_225626_3_, double p_225626_5_, double p_225626_7_) {
+    public boolean shouldRender(EntityPotoo bird, Frustum p_225626_2_, double p_225626_3_, double p_225626_5_, double p_225626_7_, float partialTicks) {
         if( bird.isPassenger() && bird.getVehicle() instanceof Player && Minecraft.getInstance().player == bird.getVehicle() && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON){
             return false;
         }
-        return super.shouldRender(bird, p_225626_2_, p_225626_3_, p_225626_5_, p_225626_7_);
+        return super.shouldRender(bird, p_225626_2_, p_225626_3_, p_225626_5_, p_225626_7_, partialTicks);
     }
 
     protected void scale(EntityPotoo eagle, PoseStack matrixStackIn, float partialTickTime) {

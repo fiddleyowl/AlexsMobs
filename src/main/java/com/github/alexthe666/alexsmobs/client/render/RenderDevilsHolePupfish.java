@@ -2,12 +2,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelDevilsHolePupfish;
 import com.github.alexthe666.alexsmobs.entity.EntityDevilsHolePupfish;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderDevilsHolePupfish extends MobRenderer<EntityDevilsHolePupfish, ModelDevilsHolePupfish> {
+public class RenderDevilsHolePupfish extends CitadelMobRenderer<EntityDevilsHolePupfish, ModelDevilsHolePupfish> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/devils_hole_pupfish.png");
 
     public RenderDevilsHolePupfish(EntityRendererProvider.Context renderManagerIn) {

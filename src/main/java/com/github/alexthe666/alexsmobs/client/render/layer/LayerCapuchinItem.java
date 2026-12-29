@@ -4,12 +4,12 @@ import com.github.alexthe666.alexsmobs.client.model.ModelAncientDart;
 import com.github.alexthe666.alexsmobs.client.model.ModelCapuchinMonkey;
 import com.github.alexthe666.alexsmobs.client.render.RenderCapuchinMonkey;
 import com.github.alexthe666.alexsmobs.entity.EntityCapuchinMonkey;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-public class LayerCapuchinItem extends RenderLayer<EntityCapuchinMonkey, ModelCapuchinMonkey> {
+public class LayerCapuchinItem extends RenderLayer<CitadelMobRenderer.State<EntityCapuchinMonkey>, ModelCapuchinMonkey> {
 
     public static final Identifier DART_TEXTURE = Identifier.parse("alexsmobs:textures/entity/ancient_dart.png");
     public static final ModelAncientDart DART_MODEL = new ModelAncientDart();
@@ -26,7 +26,9 @@ public class LayerCapuchinItem extends RenderLayer<EntityCapuchinMonkey, ModelCa
         super(render);
     }
 
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, EntityCapuchinMonkey entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<EntityCapuchinMonkey> state, float netHeadYaw, float headPitch) {
+        EntityCapuchinMonkey entitylivingbaseIn = state.entity();
+        float partialTicks = state.partialTick;
         if(entitylivingbaseIn.hasDart()){
             matrixStackIn.pushPose();
             if(entitylivingbaseIn.isBaby()){
@@ -51,7 +53,7 @@ public class LayerCapuchinItem extends RenderLayer<EntityCapuchinMonkey, ModelCa
             matrixStackIn.scale(1.2F, 1.2F, 1.2F);
             matrixStackIn.pushPose();
             matrixStackIn.rotate(Axis.XP.rotationDegrees(f));
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(DART_MODEL.renderType(DART_TEXTURE));
+            VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, DART_MODEL.renderType(DART_TEXTURE));
             DART_MODEL.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
             matrixStackIn.popPose();
             matrixStackIn.popPose();
@@ -71,8 +73,7 @@ public class LayerCapuchinItem extends RenderLayer<EntityCapuchinMonkey, ModelCa
             }
             matrixStackIn.rotate(Axis.YP.rotationDegrees(-2.5F));
             matrixStackIn.rotate(Axis.XP.rotationDegrees(-90F));
-            ItemInHandRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
-            renderer.renderItem(entitylivingbaseIn, itemstack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn);
+            CitadelMobRenderer.submitItem(entitylivingbaseIn, itemstack, ItemDisplayContext.GROUND, matrixStackIn, bufferIn, packedLightIn);
             matrixStackIn.popPose();
         }
     }

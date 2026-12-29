@@ -4,18 +4,20 @@ import com.github.alexthe666.alexsmobs.client.model.ModelVoidWormBody;
 import com.github.alexthe666.alexsmobs.client.model.ModelVoidWormTail;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerVoidWormGlow;
 import com.github.alexthe666.alexsmobs.entity.EntityVoidWormPart;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 
-public class RenderVoidWormBody extends LivingEntityRenderer<EntityVoidWormPart, EntityModel<EntityVoidWormPart>> {
+public class RenderVoidWormBody extends LivingEntityRenderer<EntityVoidWormPart, CitadelMobRenderer.State<EntityVoidWormPart>, EntityModel<EntityRenderState>> {
     private static final Identifier TEXTURE_BODY = Identifier.parse("alexsmobs:textures/entity/void_worm/void_worm_body.png");
     private static final Identifier TEXTURE_BODY_HURT = Identifier.parse("alexsmobs:textures/entity/void_worm/void_worm_body_hurt.png");
     private static final Identifier TEXTURE_BODY_GLOW = Identifier.parse("alexsmobs:textures/entity/void_worm/void_worm_body_glow.png");
@@ -41,11 +43,18 @@ public class RenderVoidWormBody extends LivingEntityRenderer<EntityVoidWormPart,
         });
     }
 
-    public boolean shouldRender(EntityVoidWormPart worm, Frustum camera, double camX, double camY, double camZ) {
-        return worm.getPortalTicks() <= 0 && super.shouldRender(worm, camera, camX, camY, camZ);
+    @Override
+    public CitadelMobRenderer.State<EntityVoidWormPart> createRenderState() {
+        return new CitadelMobRenderer.State<>();
     }
 
-    public Identifier getTextureLocation(EntityVoidWormPart entity) {
+
+    public boolean shouldRender(EntityVoidWormPart worm, Frustum camera, double camX, double camY, double camZ, float partialTicks) {
+        return worm.getPortalTicks() <= 0 && super.shouldRender(worm, camera, camX, camY, camZ, partialTicks);
+    }
+
+    public Identifier getTextureLocation(CitadelMobRenderer.State<EntityVoidWormPart> state) {
+        EntityVoidWormPart entity = state.entity();
         if (entity.isHurt()) {
             return entity.isTail() ? TEXTURE_TAIL_HURT : TEXTURE_BODY_HURT;
         } else {
@@ -53,7 +62,9 @@ public class RenderVoidWormBody extends LivingEntityRenderer<EntityVoidWormPart,
         }
     }
 
-    protected void setupRotations(EntityVoidWormPart entityLiving, PoseStack matrixStackIn, float ageInTicks, float rotationYaw, float partialTicks, float tickDelta) {
+    protected void setupRotations(CitadelMobRenderer.State<EntityVoidWormPart> state, PoseStack matrixStackIn, float rotationYaw, float tickDelta) {
+        EntityVoidWormPart entityLiving = state.entity();
+        float partialTicks = state.partialTick;
         Pose pose = entityLiving.getPose();
         if (pose != Pose.SLEEPING) {
             matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F - entityLiving.getWormYaw(partialTicks)));
@@ -64,17 +75,18 @@ public class RenderVoidWormBody extends LivingEntityRenderer<EntityVoidWormPart,
             if (f > 1.0F) {
                 f = 1.0F;
             }
-            matrixStackIn.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
+            matrixStackIn.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees()));
         }
 
     }
 
-    protected void scale(EntityVoidWormPart entitylivingbaseIn, PoseStack matrixStackIn, float partialTickTime) {
+    protected void scale(CitadelMobRenderer.State<EntityVoidWormPart> state, PoseStack matrixStackIn) {
+        EntityVoidWormPart entitylivingbaseIn = state.entity();
         this.model = entitylivingbaseIn.isTail() ? tailModel : bodyModel;
         matrixStackIn.scale(entitylivingbaseIn.getWormScale(), entitylivingbaseIn.getWormScale(), entitylivingbaseIn.getWormScale());
     }
 
-    protected boolean shouldShowName(EntityVoidWormPart entity) {
-        return super.shouldShowName(entity) && (entity.shouldShowName() || entity.hasCustomName() && entity == this.entityRenderDispatcher.crosshairPickEntity);
+    protected boolean shouldShowName(EntityVoidWormPart entity, double distanceToCameraSq) {
+        return super.shouldShowName(entity, distanceToCameraSq) && (entity.shouldShowName() || entity.hasCustomName() && entity == this.entityRenderDispatcher.crosshairPickEntity);
     }
 }

@@ -1,20 +1,22 @@
 package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.entity.EntityCachalotEcho;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-public class RenderCachalotEcho extends EntityRenderer<EntityCachalotEcho> {
+public class RenderCachalotEcho extends CitadelEntityRenderer<EntityCachalotEcho> {
     private static final Identifier TEXTURE_0 = Identifier
             .parse("alexsmobs:textures/entity/cachalot/whale_echo_0.png");
     private static final Identifier TEXTURE_1 = Identifier
@@ -36,8 +38,9 @@ public class RenderCachalotEcho extends EntityRenderer<EntityCachalotEcho> {
         super(renderManagerIn);
     }
 
-    public void render(EntityCachalotEcho entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn,
-            MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(CitadelEntityRenderer.State<EntityCachalotEcho> state, PoseStack matrixStackIn, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        EntityCachalotEcho entityIn = state.entity;
+        float partialTicks = state.partialTick;
         matrixStackIn.pushPose();
         matrixStackIn.translate(0.0D, 0.25F, 0.0D);
         matrixStackIn
@@ -52,10 +55,10 @@ public class RenderCachalotEcho extends EntityRenderer<EntityCachalotEcho> {
             matrixStackIn.popPose();
         }
         matrixStackIn.popPose();
-        super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
+        super.submit(state, matrixStackIn, bufferIn, cameraState);
     }
 
-    private void renderArc(PoseStack matrixStackIn, MultiBufferSource bufferIn, int age, boolean fast, boolean green) {
+    private void renderArc(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int age, boolean fast, boolean green) {
         matrixStackIn.pushPose();
         Identifier res;
         if (fast) {
@@ -63,7 +66,7 @@ public class RenderCachalotEcho extends EntityRenderer<EntityCachalotEcho> {
         } else {
             res = getEntityTexture(age);
         }
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityCutout(res));
+        VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(res));
         PoseStack.Pose lvt_19_1_ = matrixStackIn.last();
         Matrix4f lvt_20_1_ = lvt_19_1_.pose();
         Matrix3f lvt_21_1_ = lvt_19_1_.normal();

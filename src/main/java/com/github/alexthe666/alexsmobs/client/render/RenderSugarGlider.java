@@ -2,6 +2,7 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelSugarGlider;
 import com.github.alexthe666.alexsmobs.entity.EntitySugarGlider;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
@@ -11,7 +12,6 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -19,7 +19,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import org.joml.Quaternionf;
 
-public class RenderSugarGlider extends MobRenderer<EntitySugarGlider, ModelSugarGlider> {
+public class RenderSugarGlider extends CitadelMobRenderer<EntitySugarGlider, ModelSugarGlider> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/sugar_glider.png");
 
     public RenderSugarGlider(EntityRendererProvider.Context renderManagerIn) {
@@ -31,12 +31,14 @@ public class RenderSugarGlider extends MobRenderer<EntitySugarGlider, ModelSugar
     }
 
     @Override
-    protected void setupRotations(EntitySugarGlider entityLiving, PoseStack matrixStackIn, float ageInTicks, float rotationYaw, float partialTicks, float tickDelta) {
+    protected void setupRotations(CitadelMobRenderer.State<EntitySugarGlider> state, PoseStack matrixStackIn, float rotationYaw, float tickDelta) {
+        EntitySugarGlider entityLiving = state.entity();
+        float partialTicks = state.partialTick;
         if(entityLiving.isPassenger()){
-            super.setupRotations(entityLiving, matrixStackIn, ageInTicks, rotationYaw, partialTicks, tickDelta);
+            super.setupRotations(state, matrixStackIn, rotationYaw, tickDelta);
             return;
         }
-        if (this.isShaking(entityLiving)) {
+        if (this.isShaking(state)) {
             rotationYaw += (float)(Math.cos((double)entityLiving.tickCount * 3.25D) * Math.PI * (double)0.4F);
         }
         float trans = entityLiving.isBaby() ? 0.2F : 0.4F;
@@ -76,7 +78,7 @@ public class RenderSugarGlider extends MobRenderer<EntitySugarGlider, ModelSugar
                 f = 1.0F;
             }
 
-            matrixStackIn.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
+            matrixStackIn.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees()));
         } else if (entityLiving.isAutoSpinAttack()) {
             matrixStackIn.rotate(Axis.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
             matrixStackIn.rotate(Axis.YP.rotationDegrees(((float)entityLiving.tickCount + partialTicks) * -75.0F));

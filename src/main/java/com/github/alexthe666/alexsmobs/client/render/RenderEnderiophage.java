@@ -2,20 +2,21 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelEnderiophage;
 import com.github.alexthe666.alexsmobs.entity.EntityEnderiophage;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nullable;
 
-public class RenderEnderiophage extends MobRenderer<EntityEnderiophage, ModelEnderiophage> {
+public class RenderEnderiophage extends CitadelMobRenderer<EntityEnderiophage, ModelEnderiophage> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/enderiophage.png");
     private static final Identifier TEXTURE_GLOW = Identifier.parse("alexsmobs:textures/entity/enderiophage_glow.png");
     private static final Identifier TEXTURE_OVERWORLD = Identifier.parse("alexsmobs:textures/entity/enderiophage_overworld.png");
@@ -30,7 +31,8 @@ public class RenderEnderiophage extends MobRenderer<EntityEnderiophage, ModelEnd
 
     @Nullable
     @Override
-    protected RenderType getRenderType(EntityEnderiophage p_230496_1_, boolean p_230496_2_, boolean p_230496_3_, boolean p_230496_4_) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<EntityEnderiophage> state, boolean p_230496_2_, boolean p_230496_3_, boolean p_230496_4_) {
+        EntityEnderiophage p_230496_1_ = state.entity();
         Identifier resourcelocation = this.getTextureLocation(p_230496_1_);
         if (p_230496_3_) {
             return RenderTypes.entityTranslucentCull(resourcelocation);
@@ -51,19 +53,19 @@ public class RenderEnderiophage extends MobRenderer<EntityEnderiophage, ModelEnd
         return entity.getVariant() == 2 ? TEXTURE_NETHER : entity.getVariant() == 1 ? TEXTURE_OVERWORLD : TEXTURE;
     }
 
-    static class EnderiophageEyesLayer extends EyesLayer<EntityEnderiophage, ModelEnderiophage> {
+    static class EnderiophageEyesLayer extends RenderLayer<CitadelMobRenderer.State<EntityEnderiophage>, ModelEnderiophage> {
 
         public EnderiophageEyesLayer(RenderEnderiophage p_i50928_1_) {
             super(p_i50928_1_);
         }
 
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, EntityEnderiophage entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(this.getRenderType(entitylivingbaseIn));
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<EntityEnderiophage> state, float netHeadYaw, float headPitch) {
+            EntityEnderiophage entitylivingbaseIn = state.entity();
+            VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, this.getRenderType(entitylivingbaseIn));
             this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, 15728640, OverlayTexture.NO_OVERLAY, -1);
         }
 
-        @Override
         public RenderType renderType() {
             return AMRenderTypes.getGhost(TEXTURE_GLOW);
         }

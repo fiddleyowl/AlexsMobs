@@ -2,12 +2,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelFroststalker;
 import com.github.alexthe666.alexsmobs.entity.EntityFroststalker;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderFroststalker extends MobRenderer<EntityFroststalker, ModelFroststalker> {
+public class RenderFroststalker extends CitadelMobRenderer<EntityFroststalker, ModelFroststalker> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/froststalker.png");
     private static final Identifier TEXTURE_NOSPIKES = Identifier.parse("alexsmobs:textures/entity/froststalker_nospikes.png");
 
@@ -22,8 +22,9 @@ public class RenderFroststalker extends MobRenderer<EntityFroststalker, ModelFro
         return entity.hasSpikes() ? TEXTURE : TEXTURE_NOSPIKES;
     }
 
-    protected boolean isShaking(EntityFroststalker entity) {
-        return entity.isInWaterRainOrBubble() && !entity.hasSpikes();
+    protected boolean isShaking(CitadelMobRenderer.State<EntityFroststalker> state) {
+        EntityFroststalker entity = state.entity();
+        return entity.isInWaterOrRain() && !entity.hasSpikes();
     }
 
 }

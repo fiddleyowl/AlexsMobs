@@ -3,16 +3,16 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelEndergrade;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerEndergradeSaddle;
 import com.github.alexthe666.alexsmobs.entity.EntityEndergrade;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nullable;
 
-public class RenderEndergrade extends MobRenderer<EntityEndergrade, ModelEndergrade> {
+public class RenderEndergrade extends CitadelMobRenderer<EntityEndergrade, ModelEndergrade> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/endergrade.png");
 
     public RenderEndergrade(EntityRendererProvider.Context renderManagerIn) {
@@ -22,7 +22,8 @@ public class RenderEndergrade extends MobRenderer<EntityEndergrade, ModelEndergr
 
     @Nullable
     @Override
-    protected RenderType getRenderType(EntityEndergrade p_230496_1_, boolean p_230496_2_, boolean p_230496_3_, boolean p_230496_4_) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<EntityEndergrade> state, boolean p_230496_2_, boolean p_230496_3_, boolean p_230496_4_) {
+        EntityEndergrade p_230496_1_ = state.entity();
         Identifier resourcelocation = this.getTextureLocation(p_230496_1_);
         if (p_230496_3_) {
             return RenderTypes.entityTranslucentCull(resourcelocation);

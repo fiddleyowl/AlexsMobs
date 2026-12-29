@@ -1,41 +1,43 @@
 package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.entity.EntityMudBall;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-public class RenderMudBall extends EntityRenderer<EntityMudBall> {
+public class RenderMudBall extends CitadelEntityRenderer<EntityMudBall> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/mud_ball.png");
 
     public RenderMudBall(EntityRendererProvider.Context p_173962_) {
         super(p_173962_);
     }
 
-    public void render(EntityMudBall entityMudBall, float f, float f2, PoseStack p_114083_, MultiBufferSource p_114084_,
-            int p_114085_) {
+    public void submit(CitadelEntityRenderer.State<EntityMudBall> state, PoseStack p_114083_, SubmitNodeCollector p_114084_, CameraRenderState cameraState) {
+        int p_114085_ = state.lightCoords;
         p_114083_.pushPose();
         p_114083_.scale(0.7F, 0.7F, 0.7F);
-        p_114083_.rotate(this.entityRenderDispatcher.cameraOrientation());
+        p_114083_.rotate(cameraState.orientation);
         p_114083_.rotate(Axis.YP.rotationDegrees(180.0F));
         PoseStack.Pose $$6 = p_114083_.last();
         Matrix4f $$7 = $$6.pose();
         Matrix3f $$8 = $$6.normal();
-        VertexConsumer $$9 = p_114084_.getBuffer(RenderTypes.entityCutout(TEXTURE));
+        VertexConsumer $$9 = GeometryBuffer.submit(p_114084_, RenderTypes.entityCutout(TEXTURE));
         vertex($$9, $$7, $$8, p_114085_, 0.0F, 0, 0, 1);
         vertex($$9, $$7, $$8, p_114085_, 1.0F, 0, 1, 1);
         vertex($$9, $$7, $$8, p_114085_, 1.0F, 1, 1, 0);
         vertex($$9, $$7, $$8, p_114085_, 0.0F, 1, 0, 0);
         p_114083_.popPose();
-        super.render(entityMudBall, f, f2, p_114083_, p_114084_, p_114085_);
+        super.submit(state, p_114083_, p_114084_, cameraState);
     }
 
     private static void vertex(VertexConsumer p_114090_, Matrix4f p_114091_, Matrix3f p_114092_, int p_114093_,

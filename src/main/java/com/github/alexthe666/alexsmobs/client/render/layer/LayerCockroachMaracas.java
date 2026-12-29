@@ -6,12 +6,12 @@ import com.github.alexthe666.alexsmobs.client.model.layered.ModelSombrero;
 import com.github.alexthe666.alexsmobs.client.render.RenderCockroach;
 import com.github.alexthe666.alexsmobs.entity.EntityCockroach;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -20,7 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-public class LayerCockroachMaracas extends RenderLayer<EntityCockroach, ModelCockroach> {
+public class LayerCockroachMaracas extends RenderLayer<CitadelMobRenderer.State<EntityCockroach>, ModelCockroach> {
 
     private final ItemStack stack;
     private final ModelSombrero sombrero;
@@ -33,9 +33,9 @@ public class LayerCockroachMaracas extends RenderLayer<EntityCockroach, ModelCoc
 
     }
 
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, EntityCockroach entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<EntityCockroach> state, float netHeadYaw, float headPitch) {
+        EntityCockroach entitylivingbaseIn = state.entity();
         if(entitylivingbaseIn.hasMaracas()){
-            ItemInHandRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
             matrixStackIn.pushPose();
             if (entitylivingbaseIn.isBaby()) {
                 matrixStackIn.scale(0.65F, 0.65F, 0.65F);
@@ -47,7 +47,7 @@ public class LayerCockroachMaracas extends RenderLayer<EntityCockroach, ModelCoc
             matrixStackIn.scale(1.4F, 1.4F, 1.4F);
             matrixStackIn.rotate(Axis.XP.rotationDegrees(-90F));
             matrixStackIn.rotate(Axis.ZP.rotationDegrees(60F));
-            renderer.renderItem(entitylivingbaseIn, stack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn);
+            CitadelMobRenderer.submitItem(entitylivingbaseIn, stack, ItemDisplayContext.GROUND, matrixStackIn, bufferIn, packedLightIn);
             matrixStackIn.popPose();
             matrixStackIn.pushPose();
             translateToHand(1, matrixStackIn);
@@ -55,7 +55,7 @@ public class LayerCockroachMaracas extends RenderLayer<EntityCockroach, ModelCoc
             matrixStackIn.scale(1.4F, 1.4F, 1.4F);
             matrixStackIn.rotate(Axis.XP.rotationDegrees(90F));
             matrixStackIn.rotate(Axis.ZP.rotationDegrees(-120F));
-            renderer.renderItem(entitylivingbaseIn, stack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn);
+            CitadelMobRenderer.submitItem(entitylivingbaseIn, stack, ItemDisplayContext.GROUND, matrixStackIn, bufferIn, packedLightIn);
             matrixStackIn.popPose();
             matrixStackIn.pushPose();
             translateToHand(2, matrixStackIn);
@@ -63,7 +63,7 @@ public class LayerCockroachMaracas extends RenderLayer<EntityCockroach, ModelCoc
             matrixStackIn.scale(1.4F, 1.4F, 1.4F);
             matrixStackIn.rotate(Axis.XP.rotationDegrees(-90F));
             matrixStackIn.rotate(Axis.ZP.rotationDegrees(60F));
-            renderer.renderItem(entitylivingbaseIn, stack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn);
+            CitadelMobRenderer.submitItem(entitylivingbaseIn, stack, ItemDisplayContext.GROUND, matrixStackIn, bufferIn, packedLightIn);
             matrixStackIn.popPose();
             matrixStackIn.pushPose();
             translateToHand(3, matrixStackIn);
@@ -71,7 +71,7 @@ public class LayerCockroachMaracas extends RenderLayer<EntityCockroach, ModelCoc
             matrixStackIn.scale(1.4F, 1.4F, 1.4F);
             matrixStackIn.rotate(Axis.XP.rotationDegrees(90F));
             matrixStackIn.rotate(Axis.ZP.rotationDegrees(-120F));
-            renderer.renderItem(entitylivingbaseIn, stack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn);
+            CitadelMobRenderer.submitItem(entitylivingbaseIn, stack, ItemDisplayContext.GROUND, matrixStackIn, bufferIn, packedLightIn);
             matrixStackIn.popPose();
             if(!entitylivingbaseIn.isHeadless()){
                 matrixStackIn.pushPose();
@@ -80,8 +80,8 @@ public class LayerCockroachMaracas extends RenderLayer<EntityCockroach, ModelCoc
                 matrixStackIn.translate(0F, entitylivingbaseIn.danceProgress * 0.045F, entitylivingbaseIn.danceProgress * -0.09F);
                 matrixStackIn.scale(0.8F, 0.8F, 0.8F);
                 matrixStackIn.rotate(Axis.XP.rotationDegrees(60F * entitylivingbaseIn.danceProgress * 0.2F));
-                VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityCutout(SOMBRERO_TEX));
-                sombrero.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
+                VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(SOMBRERO_TEX));
+                sombrero.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
                 matrixStackIn.popPose();
             }
             matrixStackIn.popPose();

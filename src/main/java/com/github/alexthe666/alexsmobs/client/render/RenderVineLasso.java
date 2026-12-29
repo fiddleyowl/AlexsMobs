@@ -2,18 +2,20 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.entity.EntityVineLasso;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -23,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-public class RenderVineLasso extends EntityRenderer<EntityVineLasso> {
+public class RenderVineLasso extends CitadelEntityRenderer<EntityVineLasso> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/vine_lasso.png");
 
     private static final float VINES_COLOR_R = 96F / 255F;
@@ -37,8 +39,10 @@ public class RenderVineLasso extends EntityRenderer<EntityVineLasso> {
         super(renderManagerIn);
     }
 
-    public void render(EntityVineLasso entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn,
-            MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(CitadelEntityRenderer.State<EntityVineLasso> state, PoseStack matrixStackIn, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        EntityVineLasso entityIn = state.entity;
+        float partialTicks = state.partialTick;
+        int packedLightIn = state.lightCoords;
         matrixStackIn.pushPose();
         matrixStackIn.translate(0.0D, 0.25F, 0.0D);
         matrixStackIn
@@ -51,7 +55,7 @@ public class RenderVineLasso extends EntityRenderer<EntityVineLasso> {
         matrixStackIn.popPose();
 
         matrixStackIn.popPose();
-        super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
+        super.submit(state, matrixStackIn, bufferIn, cameraState);
         LivingEntity holder = Minecraft.getInstance().player;
         if (holder != null) {
             double d0 = Mth.lerp(partialTicks, entityIn.xOld, entityIn.getX());
@@ -65,9 +69,9 @@ public class RenderVineLasso extends EntityRenderer<EntityVineLasso> {
         }
     }
 
-    private void renderCircle(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
+    private void renderCircle(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn) {
         matrixStackIn.pushPose();
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE));
+        VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE));
         PoseStack.Pose lvt_19_1_ = matrixStackIn.last();
         Matrix4f lvt_20_1_ = lvt_19_1_.pose();
         Matrix3f lvt_21_1_ = lvt_19_1_.normal();
@@ -79,7 +83,7 @@ public class RenderVineLasso extends EntityRenderer<EntityVineLasso> {
     }
 
     public static <E extends Entity> void renderVine(Entity mob, float partialTick, PoseStack p_115464_,
-            MultiBufferSource p_115465_, LivingEntity player, boolean left, float zOffset) {
+            SubmitNodeCollector p_115465_, LivingEntity player, boolean left, float zOffset) {
         p_115464_.pushPose();
         float bodyRot = mob instanceof LivingEntity ? ((LivingEntity) mob).yBodyRot : mob.getYRot();
         float bodyRot0 = mob instanceof LivingEntity ? ((LivingEntity) mob).yBodyRotO : mob.yRotO;
@@ -95,7 +99,7 @@ public class RenderVineLasso extends EntityRenderer<EntityVineLasso> {
         float f = (float) (vec3.x - d3);
         float f1 = (float) (vec3.y - d4);
         float f2 = (float) (vec3.z - d5);
-        VertexConsumer vertexconsumer = p_115465_.getBuffer(RenderTypes.leash());
+        VertexConsumer vertexconsumer = GeometryBuffer.submit(p_115465_, RenderTypes.leash());
         Matrix4f matrix4f = p_115464_.last().pose();
         float f4 = (float) (Mth.fastInvSqrt(f * f + f2 * f2) * 0.025F / 2.0F);
         float f5 = f2 * f4;
@@ -156,7 +160,7 @@ public class RenderVineLasso extends EntityRenderer<EntityVineLasso> {
         float f = (float) p_174321_ / 24.0F;
         int i = (int) Mth.lerp(f, (float) p_174313_, (float) p_174314_);
         int j = (int) Mth.lerp(f, (float) p_174315_, (float) p_174316_);
-        int k = LightTexture.pack(i, j);
+        int k = LightCoordsUtil.pack(i, j);
         float f2 = VINES_COLOR_R;
         float f3 = VINES_COLOR_G;
         float f4 = VINES_COLOR_B;

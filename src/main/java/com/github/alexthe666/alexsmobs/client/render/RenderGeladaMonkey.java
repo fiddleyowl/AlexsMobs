@@ -2,12 +2,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelGeladaMonkey;
 import com.github.alexthe666.alexsmobs.entity.EntityGeladaMonkey;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderGeladaMonkey extends MobRenderer<EntityGeladaMonkey, ModelGeladaMonkey> {
+public class RenderGeladaMonkey extends CitadelMobRenderer<EntityGeladaMonkey, ModelGeladaMonkey> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/gelada_monkey.png");
     private static final Identifier TEXTURE_ANGRY = Identifier.parse("alexsmobs:textures/entity/gelada_monkey_angry.png");
     private static final Identifier TEXTURE_LEADER = Identifier.parse("alexsmobs:textures/entity/gelada_monkey_leader.png");

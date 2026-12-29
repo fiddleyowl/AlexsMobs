@@ -2,13 +2,13 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelSkelewag;
 import com.github.alexthe666.alexsmobs.entity.EntitySkelewag;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 
-public class RenderSkelewag extends MobRenderer<EntitySkelewag, ModelSkelewag> {
+public class RenderSkelewag extends CitadelMobRenderer<EntitySkelewag, ModelSkelewag> {
     private static final Identifier TEXTURE_0 = Identifier.parse("alexsmobs:textures/entity/skelewag_0.png");
     private static final Identifier TEXTURE_1 = Identifier.parse("alexsmobs:textures/entity/skelewag_1.png");
 

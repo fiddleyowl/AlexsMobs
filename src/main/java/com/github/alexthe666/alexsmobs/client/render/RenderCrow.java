@@ -3,12 +3,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelCrow;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerCrowItem;
 import com.github.alexthe666.alexsmobs.entity.EntityCrow;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderCrow extends MobRenderer<EntityCrow, ModelCrow> {
+public class RenderCrow extends CitadelMobRenderer<EntityCrow, ModelCrow> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/crow.png");
 
     public RenderCrow(EntityRendererProvider.Context renderManagerIn) {

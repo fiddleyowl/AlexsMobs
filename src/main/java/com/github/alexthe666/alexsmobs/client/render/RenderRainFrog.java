@@ -2,12 +2,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 
 import com.github.alexthe666.alexsmobs.client.model.ModelRainFrog;
 import com.github.alexthe666.alexsmobs.entity.EntityRainFrog;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderRainFrog extends MobRenderer<EntityRainFrog, ModelRainFrog> {
+public class RenderRainFrog extends CitadelMobRenderer<EntityRainFrog, ModelRainFrog> {
     private static final Identifier TEXTURE_0 = Identifier.parse("alexsmobs:textures/entity/rain_frog_0.png");
     private static final Identifier TEXTURE_1 = Identifier.parse("alexsmobs:textures/entity/rain_frog_1.png");
     private static final Identifier TEXTURE_2 = Identifier.parse("alexsmobs:textures/entity/rain_frog_2.png");

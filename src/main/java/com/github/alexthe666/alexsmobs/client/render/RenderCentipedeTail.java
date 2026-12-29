@@ -3,30 +3,32 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelCaveCentipede;
 import com.github.alexthe666.alexsmobs.entity.EntityCentipedeTail;
 import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 
-public class RenderCentipedeTail extends MobRenderer<EntityCentipedeTail, AdvancedEntityModel<EntityCentipedeTail>> {
+public class RenderCentipedeTail extends CitadelMobRenderer<EntityCentipedeTail, AdvancedEntityModel<EntityCentipedeTail>> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/cave_centipede.png");
 
     public RenderCentipedeTail(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new ModelCaveCentipede<>(2), 0.5F);
     }
 
-    protected float getFlipDegrees(EntityCentipedeTail centipede) {
+    protected float getFlipDegrees() {
         return 180.0F;
     }
 
     @Override
-    protected void setupRotations(EntityCentipedeTail entity, PoseStack stack, float pitchIn, float yawIn, float partialTickTime, float tickDelta) {
+    protected void setupRotations(CitadelMobRenderer.State<EntityCentipedeTail> state, PoseStack stack, float yawIn, float tickDelta) {
+        EntityCentipedeTail entity = state.entity();
+        float partialTickTime = state.partialTick;
         float newYaw = entity.yHeadRot;
-        if (this.isShaking(entity)) {
+        if (this.isShaking(state)) {
             newYaw += (float) (Math.cos((double) entity.tickCount * 3.25D) * Math.PI * (double) 0.4F);
         }
 
@@ -44,7 +46,7 @@ public class RenderCentipedeTail extends MobRenderer<EntityCentipedeTail, Advanc
             }
 
             stack.translate(0, f * 1.15F, 0);
-            stack.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entity)));
+            stack.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees()));
         } else if (entity.hasCustomName()) {
             String s = ChatFormatting.stripFormatting(entity.getName().getString());
             if (("Dinnerbone".equals(s) || "Grumm".equals(s))) {

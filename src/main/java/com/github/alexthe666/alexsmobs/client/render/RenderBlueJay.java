@@ -4,20 +4,21 @@ import com.github.alexthe666.alexsmobs.client.model.ModelBlueJay;
 import com.github.alexthe666.alexsmobs.client.model.ModelRaccoon;
 import com.github.alexthe666.alexsmobs.entity.EntityBlueJay;
 import com.github.alexthe666.alexsmobs.entity.EntityRaccoon;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
-public class RenderBlueJay extends MobRenderer<EntityBlueJay, ModelBlueJay> {
+public class RenderBlueJay extends CitadelMobRenderer<EntityBlueJay, ModelBlueJay> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/blue_jay.png");
     private static final Identifier TEXTURE_SHINY = Identifier
             .parse("alexsmobs:textures/entity/blue_jay_shiny.png");
@@ -54,20 +55,20 @@ public class RenderBlueJay extends MobRenderer<EntityBlueJay, ModelBlueJay> {
         return TEXTURE;
     }
 
-    class LayerShiny extends RenderLayer<EntityBlueJay, ModelBlueJay> {
+    class LayerShiny extends RenderLayer<CitadelMobRenderer.State<EntityBlueJay>, ModelBlueJay> {
 
         public LayerShiny() {
             super(RenderBlueJay.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn,
-                EntityBlueJay entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks,
-                float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<EntityBlueJay> state, float netHeadYaw, float headPitch) {
+            EntityBlueJay entitylivingbaseIn = state.entity();
+            float ageInTicks = state.ageInTicks;
             if (entitylivingbaseIn.getFeedTime() > 0) {
-                VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityTranslucent(TEXTURE_SHINY));
+                VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.entityTranslucent(TEXTURE_SHINY));
                 float alpha = (float) (1F + Math.sin(ageInTicks * 0.3F)) * 0.1F + 0.8F;
                 this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn,
-                        LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F),
+                        LivingEntityRenderer.getOverlayCoords(state, 0.0F),
                         AMColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
             }
         }

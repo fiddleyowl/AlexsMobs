@@ -3,12 +3,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelSoulVulture;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerSoulVultureGlow;
 import com.github.alexthe666.alexsmobs.entity.EntitySoulVulture;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderSoulVulture extends MobRenderer<EntitySoulVulture, ModelSoulVulture> {
+public class RenderSoulVulture extends CitadelMobRenderer<EntitySoulVulture, ModelSoulVulture> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/soul_vulture/soul_vulture.png");
 
     public RenderSoulVulture(EntityRendererProvider.Context renderManagerIn) {

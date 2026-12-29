@@ -3,12 +3,12 @@ package com.github.alexthe666.alexsmobs.client.render;
 import com.github.alexthe666.alexsmobs.client.model.ModelAnaconda;
 import com.github.alexthe666.alexsmobs.entity.EntityAnaconda;
 import com.github.alexthe666.alexsmobs.entity.util.AnacondaPartIndex;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderAnaconda extends MobRenderer<EntityAnaconda, ModelAnaconda<EntityAnaconda>> {
+public class RenderAnaconda extends CitadelMobRenderer<EntityAnaconda, ModelAnaconda<EntityAnaconda>> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/anaconda.png");
     private static final Identifier TEXTURE_SHEDDING = Identifier.parse("alexsmobs:textures/entity/anaconda_shedding.png");
     private static final Identifier TEXTURE_YELLOW = Identifier.parse("alexsmobs:textures/entity/anaconda_yellow.png");

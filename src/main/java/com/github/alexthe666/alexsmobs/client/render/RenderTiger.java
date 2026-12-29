@@ -4,31 +4,32 @@ import com.github.alexthe666.alexsmobs.client.model.ModelTiger;
 import com.github.alexthe666.alexsmobs.client.render.layer.LayerTigerEyes;
 import com.github.alexthe666.alexsmobs.entity.EntityTiger;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import org.joml.Matrix4f;
 
 import javax.annotation.Nullable;
 
-public class RenderTiger extends MobRenderer<EntityTiger, ModelTiger> {
+public class RenderTiger extends CitadelMobRenderer<EntityTiger, ModelTiger> {
     private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/tiger/tiger.png");
     private static final Identifier TEXTURE_ANGRY = Identifier
             .parse("alexsmobs:textures/entity/tiger/tiger_angry.png");
@@ -49,14 +50,15 @@ public class RenderTiger extends MobRenderer<EntityTiger, ModelTiger> {
     protected void scale(EntityTiger entitylivingbaseIn, PoseStack matrixStackIn, float partialTickTime) {
     }
 
-    public void render(EntityTiger entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn,
-            MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(CitadelMobRenderer.State<EntityTiger> state, PoseStack matrixStackIn, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        EntityTiger entityIn = state.entity();
+        float partialTicks = state.partialTick;
+        int packedLightIn = state.lightCoords;
         if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS
-                .post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<EntityTiger, ModelTiger>(entityIn,
-                        this, partialTicks, matrixStackIn, bufferIn, packedLightIn)).isCanceled())
+                .post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<>(state, this, partialTicks, matrixStackIn, bufferIn)).isCanceled())
             return;
         matrixStackIn.pushPose();
-        this.model.attackTime = this.getAttackAnim(entityIn, partialTicks);
+        this.model.attackTime = entityIn.getSwingAnimation(partialTicks);
 
         boolean shouldSit = entityIn.isPassenger()
                 && (entityIn.getVehicle() != null && entityIn.getVehicle().shouldRiderSit());
@@ -96,8 +98,8 @@ public class RenderTiger extends MobRenderer<EntityTiger, ModelTiger> {
             }
         }
 
-        float f7 = this.getBob(entityIn, partialTicks);
-        this.setupRotations(entityIn, matrixStackIn, f7, f, partialTicks, 1.0F);
+        float f7 = state.ageInTicks;
+        this.setupRotations(state, matrixStackIn, f, 1.0F);
         matrixStackIn.scale(-1.0F, -1.0F, 1.0F);
         this.scale(entityIn, matrixStackIn, partialTicks);
         matrixStackIn.translate(0.0D, -1.501F, 0.0D);
@@ -118,24 +120,23 @@ public class RenderTiger extends MobRenderer<EntityTiger, ModelTiger> {
         this.model.prepareMobModel(entityIn, f5, f8, partialTicks);
         this.model.setupAnim(entityIn, f5, f8, f7, f2, f6);
         Minecraft minecraft = Minecraft.getInstance();
-        boolean flag = this.isBodyVisible(entityIn);
+        boolean flag = this.isBodyVisible(state);
         boolean flag1 = !flag && !entityIn.isInvisibleTo(minecraft.player);
         boolean flag2 = minecraft.shouldEntityAppearGlowing(entityIn);
-        RenderType rendertype = this.getRenderType(entityIn, flag, flag1, flag2);
+        RenderType rendertype = this.getRenderType(state, flag, flag1, flag2);
         if (rendertype != null) {
             float stealthLevel = entityIn.prevStealthProgress
                     + (entityIn.stealthProgress - entityIn.prevStealthProgress) * partialTicks;
             this.shadowRadius = 0.6F * (1 - stealthLevel * 0.1F);
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(rendertype);
-            int i = getOverlayCoords(entityIn, this.getWhiteOverlayProgress(entityIn, partialTicks));
+            VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, rendertype);
+            int i = getOverlayCoords(state, this.getWhiteOverlayProgress(state));
             this.model.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, i,
                     AMColorUtil.packColor(1.0F, 1.0F, 1.0F, flag1 ? 0.15F : Math.clamp(1 - stealthLevel * 0.1F, 0, 1)));
         }
 
         if (!entityIn.isSpectator()) {
             for (RenderLayer layerrenderer : this.layers) {
-                layerrenderer.render(matrixStackIn, bufferIn, packedLightIn, entityIn, f5, f8, partialTicks, f7, f2,
-                        f6);
+                layerrenderer.submit(matrixStackIn, bufferIn, packedLightIn, state, f2, f6);
             }
         }
 
@@ -144,21 +145,13 @@ public class RenderTiger extends MobRenderer<EntityTiger, ModelTiger> {
         if (entity != null) {
             this.renderLeash(entityIn, partialTicks, matrixStackIn, bufferIn, entity);
         }
-        RenderNameTagEvent renderNameplateEvent = new RenderNameTagEvent(entityIn, entityIn.getDisplayName(), this,
-                matrixStackIn, bufferIn, packedLightIn, partialTicks);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(renderNameplateEvent);
-        if (renderNameplateEvent.canRender().isTrue()
-                || (renderNameplateEvent.canRender().isDefault()
-                        && this.shouldShowName(entityIn))) {
-            this.renderNameTag(entityIn, renderNameplateEvent.getContent(), matrixStackIn, bufferIn, packedLightIn, partialTicks);
-        }
+        this.submitNameDisplay(state, matrixStackIn, bufferIn, cameraState);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS
-                .post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Post<EntityTiger, ModelTiger>(entityIn,
-                        this, partialTicks, matrixStackIn, bufferIn, packedLightIn));
+                .post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Post<>(state, this, partialTicks, matrixStackIn, bufferIn));
     }
 
     private <E extends Entity> void renderLeash(EntityTiger tiger, float p_115463_, PoseStack p_115464_,
-            MultiBufferSource p_115465_, E p_115466_) {
+            SubmitNodeCollector p_115465_, E p_115466_) {
         p_115464_.pushPose();
         Vec3 vec3 = p_115466_.getRopeHoldPosition(p_115463_);
         double d0 = (double) (Mth.lerp(p_115463_, tiger.yBodyRot, tiger.yBodyRotO) * Mth.DEG_TO_RAD) + (Math.PI / 2D);
@@ -173,7 +166,7 @@ public class RenderTiger extends MobRenderer<EntityTiger, ModelTiger> {
         float f1 = (float) (vec3.y - d4);
         float f2 = (float) (vec3.z - d5);
         float f3 = 0.025F;
-        VertexConsumer vertexconsumer = p_115465_.getBuffer(RenderTypes.leash());
+        VertexConsumer vertexconsumer = GeometryBuffer.submit(p_115465_, RenderTypes.leash());
         Matrix4f matrix4f = p_115464_.last().pose();
         float f4 = (float) (Mth.fastInvSqrt(f * f + f2 * f2) * 0.025F / 2.0F);
         float f5 = f2 * f4;
@@ -206,7 +199,7 @@ public class RenderTiger extends MobRenderer<EntityTiger, ModelTiger> {
         float f = (float) p_174321_ / 24.0F;
         int i = (int) Mth.lerp(f, (float) p_174313_, (float) p_174314_);
         int j = (int) Mth.lerp(f, (float) p_174315_, (float) p_174316_);
-        int k = LightTexture.pack(i, j);
+        int k = LightCoordsUtil.pack(i, j);
         float f1 = p_174321_ % 2 == (p_174322_ ? 1 : 0) ? 0.7F : 1.0F;
         float f2 = 0.5F * f1;
         float f3 = 0.4F * f1;
@@ -226,12 +219,13 @@ public class RenderTiger extends MobRenderer<EntityTiger, ModelTiger> {
 
     @Nullable
     @Override
-    protected RenderType getRenderType(EntityTiger tiger, boolean b0, boolean b1, boolean b2) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<EntityTiger> state, boolean b0, boolean b1, boolean b2) {
+        EntityTiger tiger = state.entity();
         if (tiger.isStealth()) {
             Identifier resourcelocation = this.getTextureLocation(tiger);
             return RenderTypes.entityTranslucentCull(resourcelocation);
         } else {
-            return super.getRenderType(tiger, b0, b1, b2);
+            return super.getRenderType(state, b0, b1, b2);
         }
     }
 
