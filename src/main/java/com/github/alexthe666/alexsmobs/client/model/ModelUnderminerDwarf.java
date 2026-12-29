@@ -226,7 +226,7 @@ public class ModelUnderminerDwarf extends AdvancedEntityModel<EntityUnderminer> 
                 this.rightArm.rotateAngleX = this.rightArm.rotateAngleX * 0.5F - ((float)Math.PI / 10F);
                 this.rightArm.rotateAngleY = 0.0F;
                 break;
-            case THROW_SPEAR:
+            case THROW_TRIDENT:
                 this.rightArm.rotateAngleX = this.rightArm.rotateAngleX * 0.5F - Mth.PI;
                 this.rightArm.rotateAngleY = 0.0F;
                 break;
@@ -263,7 +263,7 @@ public class ModelUnderminerDwarf extends AdvancedEntityModel<EntityUnderminer> 
                 this.leftArm.rotateAngleX = this.leftArm.rotateAngleX * 0.5F - ((float)Math.PI / 10F);
                 this.leftArm.rotateAngleY = 0.0F;
                 break;
-            case THROW_SPEAR:
+            case THROW_TRIDENT:
                 this.leftArm.rotateAngleX = this.leftArm.rotateAngleX * 0.5F - Mth.PI;
                 this.leftArm.rotateAngleY = 0.0F;
                 break;
@@ -345,6 +345,6 @@ public class ModelUnderminerDwarf extends AdvancedEntityModel<EntityUnderminer> 
 
     private HumanoidArm getAttackArm(EntityUnderminer p_102857_) {
         HumanoidArm humanoidarm = p_102857_.getMainArm();
-        return p_102857_.swingingArm == InteractionHand.MAIN_HAND ? humanoidarm : humanoidarm.getOpposite();
+        return p_102857_.getCurrentSwing() == null ? humanoidarm : p_102857_.getCurrentSwing().hand().asArm(humanoidarm);
     }
 }

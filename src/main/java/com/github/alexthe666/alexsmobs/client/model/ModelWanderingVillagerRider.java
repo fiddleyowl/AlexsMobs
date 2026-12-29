@@ -1,8 +1,10 @@
 package com.github.alexthe666.alexsmobs.client.model;
 
+import com.github.alexthe666.citadel.client.event.EventLivingRenderer;
 import net.minecraft.client.model.npc.VillagerModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.client.renderer.entity.state.VillagerRenderState;
+import net.minecraft.world.entity.LivingEntity;
 
 public class ModelWanderingVillagerRider extends VillagerModel {
     private ModelPart rightLegRider;
@@ -16,9 +18,10 @@ public class ModelWanderingVillagerRider extends VillagerModel {
     }
 
     @Override
-    public void setupAnim(Entity entity, float f, float f1, float f2, float f3, float f4) {
-        super.setupAnim(entity, f, f1, f2, f3, f4);
-     if(riding){
+    public void setupAnim(VillagerRenderState state) {
+        super.setupAnim(state);
+        LivingEntity entity = state.getRenderData(EventLivingRenderer.ENTITY);
+        if(entity != null && entity.isPassenger() && entity.getVehicle().shouldRiderSit()){
             this.rightLegRider.xRot = -1.4137167F;
             this.rightLegRider.yRot = 0.31415927F;
             this.rightLegRider.zRot = 0.07853982F;

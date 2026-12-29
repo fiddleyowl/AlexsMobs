@@ -18,6 +18,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -57,6 +58,8 @@ public class EntityMurmurHead extends Monster implements FlyingAnimal {
     public double zHair;
     public float angerProgress;
     public float prevAngerProgress;
+    public float walkDist;
+    public float walkDistO;
     private boolean prevLaunched = false;
 
     protected EntityMurmurHead(EntityType type, Level level) {
@@ -198,7 +201,16 @@ public class EntityMurmurHead extends Monster implements FlyingAnimal {
 
     // getStandingEyeHeight removed in 1.21 - eye height now defined in EntityDimensions
 
+    @Override
+    public void recordMovement(MoverType moverType, Vec3 movement) {
+        super.recordMovement(moverType, movement);
+        if (!this.noPhysics && this.getMovementEmission().emitsAnything() && !this.isPassenger()) {
+            this.walkDist += (float)movement.horizontalDistance() * 0.6F;
+        }
+    }
+
     public void tick(){
+        this.walkDistO = this.walkDist;
         super.tick();
         this.yHeadRot = Math.clamp(this.yHeadRot, this.yBodyRot - 70, this.yBodyRot + 70);
         this.prevAngerProgress = angerProgress;
