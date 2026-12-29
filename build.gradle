@@ -32,6 +32,9 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     version = project.neo_version
+    // The local Citadel jar applies its model access transformer at runtime only.
+    accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg',
+            '../Citadel/src/main/resources/META-INF/accesstransformer.cfg')
 
     runs {
         client {
