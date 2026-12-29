@@ -3,11 +3,12 @@ package com.github.alexthe666.alexsmobs.block;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,7 +30,7 @@ public class BlockEndPirateSail extends Block {
     protected static final VoxelShape NS_AABB = Block.box(0.0D, 0.0D, 7.0D, 16.0D, 16.0D, 9.0D);
 
     public BlockEndPirateSail(boolean spectre) {
-        super(Properties.of().mapColor(MapColor.COLOR_BLUE).noOcclusion().emissiveRendering((a, b, c) -> true).sound(BlockSoundSets.WOOL).lightLevel((state) -> 5).requiresCorrectToolForDrops().strength(0.4F));
+        super(Properties.of().mapColor(MapColor.COLOR_BLUE).noOcclusion().emissiveRendering(a -> true).sound(BlockSoundSets.WOOL).lightLevel((state) -> 5).requiresCorrectToolForDrops().strength(0.4F));
         this.registerDefaultState(this.stateDefinition.any().setValue(EASTORWEST, Boolean.valueOf(false)).setValue(SAIL, SailType.SINGLE));
     }
 
@@ -63,7 +64,7 @@ public class BlockEndPirateSail extends Block {
         return axisState.setValue(SAIL, getSailTypeFor(axisState, downState, upState));
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state2, LevelAccessor levelreader, BlockPos blockpos, BlockPos pos2) {
+    public BlockState updateShape(BlockState state, LevelReader levelreader, ScheduledTickAccess ticks, BlockPos blockpos, Direction direction, BlockPos pos2, BlockState state2, RandomSource random) {
         BlockPos u = blockpos.above();
         BlockPos d = blockpos.below();
         BlockState upState = levelreader.getBlockState(u);

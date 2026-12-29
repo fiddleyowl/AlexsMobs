@@ -28,8 +28,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -47,7 +48,7 @@ public class BlockTransmutationTable extends BaseEntityBlock implements AMSpecia
     }
 
     private static final Component CONTAINER_TITLE = Component.translatable("alexsmobs.container.transmutation_table");
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     private static final VoxelShape BASE_AABB = Block.box(1, 0, 1, 15, 5, 15);
     private static final VoxelShape ARMS_NS = Block.box(1, 5, 5.5F, 15, 16, 10.5F);
     private static final VoxelShape ARMS_EW = Block.box(5.5F, 5, 1, 10.5F, 16, 15);
@@ -55,7 +56,7 @@ public class BlockTransmutationTable extends BaseEntityBlock implements AMSpecia
     private static final VoxelShape EW_AABB = Shapes.or(BASE_AABB, ARMS_EW);
 
     public BlockTransmutationTable() {
-        super(Properties.of().pushReaction(PushReaction.BLOCK).mapColor(DyeColor.BLACK).noOcclusion().lightLevel((block) -> 2).emissiveRendering((block, world, pos) -> true).sound(BlockSoundSets.STONE).strength(1F).requiresCorrectToolForDrops());
+        super(Properties.of().pushReaction(PushReaction.IMMOVEABLE).mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.BLACK)).noOcclusion().lightLevel((block) -> 2).emissiveRendering(block -> true).sound(BlockSoundSets.STONE).strength(1F).requiresCorrectToolForDrops());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 

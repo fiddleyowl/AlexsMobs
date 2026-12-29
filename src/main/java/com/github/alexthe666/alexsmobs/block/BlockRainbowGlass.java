@@ -2,11 +2,12 @@ package com.github.alexthe666.alexsmobs.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -25,7 +26,7 @@ public class BlockRainbowGlass extends TransparentBlock {
     public static final BooleanProperty SOUTH = BooleanProperty.create("south");
 
     protected BlockRainbowGlass() {
-        super(Properties.of().mapColor(MapColor.COLOR_PURPLE).friction(0.97F).strength(0.2F).lightLevel((i) -> 11).sound(BlockSoundSets.GLASS).noOcclusion().isValidSpawn(BlockRainbowGlass::noOption).isRedstoneConductor(BlockRainbowGlass::noOption).isSuffocating(BlockRainbowGlass::noOption).isViewBlocking(BlockRainbowGlass::noOption).emissiveRendering(BlockRainbowGlass::yes));
+        super(Properties.of().mapColor(MapColor.COLOR_PURPLE).friction(0.97F).strength(0.2F).lightLevel((i) -> 11).sound(BlockSoundSets.GLASS).noOcclusion().isValidSpawn(BlockRainbowGlass::noOption).isRedstoneConductor(BlockRainbowGlass::noOption).isSuffocating(BlockRainbowGlass::noOption).isViewBlocking((state, level, pos, box) -> false).emissiveRendering(BlockRainbowGlass::yes));
         this.registerDefaultState(this.stateDefinition.any().setValue(UP, Boolean.valueOf(false))
                 .setValue(DOWN, Boolean.valueOf(false))
                 .setValue(EAST, Boolean.valueOf(false))
@@ -56,7 +57,7 @@ public class BlockRainbowGlass extends TransparentBlock {
         return defaultBlockState().setValue(NORTH, northState.is(this)).setValue(NORTH, northState.is(this)).setValue(EAST, eastState.is(this)).setValue(SOUTH, southState.is(this)).setValue(WEST, westState.is(this)).setValue(UP, upState.is(this)).setValue(DOWN, downState.is(this));
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state2, LevelAccessor levelreader, BlockPos blockpos, BlockPos pos2) {
+    public BlockState updateShape(BlockState state, LevelReader levelreader, ScheduledTickAccess ticks, BlockPos blockpos, Direction direction, BlockPos pos2, BlockState state2, RandomSource random) {
         BlockPos n = blockpos.north();
         BlockPos e = blockpos.east();
         BlockPos s = blockpos.south();
@@ -76,7 +77,7 @@ public class BlockRainbowGlass extends TransparentBlock {
         return (boolean)false;
     }
 
-    private static Boolean yes(BlockState p_50806_, BlockGetter p_50807_, BlockPos p_50808_) {
+    private static Boolean yes(BlockState p_50806_) {
         return (boolean)false;
     }
 

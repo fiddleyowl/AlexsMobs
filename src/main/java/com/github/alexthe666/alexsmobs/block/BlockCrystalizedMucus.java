@@ -7,6 +7,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -26,7 +28,7 @@ public class BlockCrystalizedMucus extends TransparentBlock {
     private static final int TICK_DELAY = 1;
 
     protected BlockCrystalizedMucus() {
-        super(Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.1F).sound(BlockSoundSets.GLASS).noOcclusion().isSuffocating((s, s1, s2) -> false).isViewBlocking((s, s1, s2) -> false));
+        super(Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.1F).sound(BlockSoundSets.GLASS).noOcclusion().isSuffocating((s, s1, s2) -> false).isViewBlocking((s, s1, s2, box) -> false));
         this.registerDefaultState(this.stateDefinition.any().setValue(DISTANCE, Integer.valueOf(7)).setValue(PERSISTENT, Boolean.valueOf(false)));
     }
 
@@ -53,10 +55,10 @@ public class BlockCrystalizedMucus extends TransparentBlock {
         return 1;
     }
 
-    public BlockState updateShape(BlockState p_54440_, Direction p_54441_, BlockState p_54442_, LevelAccessor p_54443_, BlockPos p_54444_, BlockPos p_54445_) {
+    public BlockState updateShape(BlockState p_54440_, LevelReader p_54443_, ScheduledTickAccess ticks, BlockPos p_54444_, Direction p_54441_, BlockPos p_54445_, BlockState p_54442_, RandomSource random) {
         int i = getDistanceAt(p_54442_) + 1;
         if (i != 1 || p_54440_.getValue(DISTANCE) != i) {
-            p_54443_.scheduleTick(p_54444_, this, 1);
+            ticks.scheduleTick(p_54444_, this, 1);
         }
 
         return p_54440_;

@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -101,7 +103,7 @@ public class BlockEndPirateAnchor extends BaseEntityBlock implements AMSpecialRe
         return state.getValue(PIECE) == PieceType.CHAIN;
     }
 
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (entity instanceof LivingEntity && state.getValue(PIECE) == PieceType.CHAIN) {
             LivingEntity livingEntity = (LivingEntity)entity;
             if (livingEntity.horizontalCollision && !livingEntity.isInWater()) {
@@ -120,7 +122,7 @@ public class BlockEndPirateAnchor extends BaseEntityBlock implements AMSpecialRe
     }
 
 
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos p_52780_, boolean p_52781_) {
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, Orientation orientation, boolean p_52781_) {
         if (state.getValue(PIECE) == PieceType.ANCHOR_SIDE) {
             for (int i = -2; i <= 2; i++) {
                 for (int j = -3; j <= 3; j++) {

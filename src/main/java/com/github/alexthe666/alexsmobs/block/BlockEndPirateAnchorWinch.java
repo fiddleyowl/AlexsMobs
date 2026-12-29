@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -76,7 +77,7 @@ public class BlockEndPirateAnchorWinch extends BaseEntityBlock implements AMSpec
         }
     }
 
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos p_52780_, boolean p_52781_) {
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, Orientation orientation, boolean p_52781_) {
         boolean flag = level.hasNeighborSignal(pos);
         if(level.getBlockEntity(pos) instanceof TileEntityEndPirateAnchorWinch winch){
             if(flag != state.getValue(POWERED)){

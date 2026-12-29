@@ -3,6 +3,7 @@ package com.github.alexthe666.alexsmobs.block;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -28,7 +29,7 @@ public class BlockBananaPeel extends BushBlock {
         super(BlockBehaviour.Properties.of().dynamicShape().sound(BlockSoundSets.WET_GRASS).noCollision().requiresCorrectToolForDrops().strength(0.2F).friction(0.9999999999F));
     }
 
-    public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn) {
+    public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
     }
 
     protected boolean mayPlaceOn(BlockState state, BlockGetter worldIn, BlockPos pos) {
