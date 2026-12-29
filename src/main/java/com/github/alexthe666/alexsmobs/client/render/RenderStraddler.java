@@ -6,15 +6,15 @@ import com.github.alexthe666.alexsmobs.entity.EntityStraddler;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class RenderStraddler extends MobRenderer<EntityStraddler, ModelStraddler> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.parse("alexsmobs:textures/entity/straddler.png");
+    private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/straddler.png");
     private static final ModelStradpole STRADPOLE_MODEL = new ModelStradpole();
 
     public RenderStraddler(EntityRendererProvider.Context renderManagerIn) {
@@ -26,7 +26,7 @@ public class RenderStraddler extends MobRenderer<EntityStraddler, ModelStraddler
         matrixStackIn.scale(1.2F, 1.2F, 1.2F);
     }
 
-    public ResourceLocation getTextureLocation(EntityStraddler entity) {
+    public Identifier getTextureLocation(EntityStraddler entity) {
         return TEXTURE;
     }
 

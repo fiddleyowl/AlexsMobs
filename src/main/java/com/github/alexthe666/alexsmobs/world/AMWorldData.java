@@ -176,8 +176,8 @@ public class AMWorldData extends SavedData {
 
     public int getWaterHeight(NoiseBasedChunkGenerator generator, RandomState rand, int x, int z, LevelHeightAccessor level) {
         if(generator instanceof NoiseBasedChunkGeneratorAccessor accessor){
-            return accessor.invokeIterateNoiseColumn(level, rand, x, z, null, (state) -> !state.isAir()).orElse(level.getMinBuildHeight());
+            return accessor.invokeIterateNoiseColumn(level, rand, x, z, null, (state) -> !state.isAir()).orElse(level.getMinY());
         }
-        return level.getMinBuildHeight();
+        return level.getMinY();
     }
 }

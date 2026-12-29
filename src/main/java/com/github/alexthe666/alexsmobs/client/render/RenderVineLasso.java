@@ -8,12 +8,12 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -24,7 +24,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 public class RenderVineLasso extends EntityRenderer<EntityVineLasso> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.parse("alexsmobs:textures/entity/vine_lasso.png");
+    private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/vine_lasso.png");
 
     private static final float VINES_COLOR_R = 96F / 255F;
     private static final float VINES_COLOR_G = 143F / 255F;
@@ -176,7 +176,7 @@ public class RenderVineLasso extends EntityRenderer<EntityVineLasso> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityVineLasso entity) {
+    public Identifier getTextureLocation(EntityVineLasso entity) {
         return TEXTURE;
     }
 

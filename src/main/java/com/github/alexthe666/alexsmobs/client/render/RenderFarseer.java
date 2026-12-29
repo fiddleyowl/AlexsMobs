@@ -5,17 +5,17 @@ import com.github.alexthe666.alexsmobs.entity.EntityFarseer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
@@ -31,21 +31,21 @@ import javax.annotation.Nullable;
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
 public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
-    private static final ResourceLocation TEXTURE = ResourceLocation
+    private static final Identifier TEXTURE = Identifier
             .parse("alexsmobs:textures/entity/farseer/farseer.png");
-    private static final ResourceLocation TEXTURE_ANGRY = ResourceLocation
+    private static final Identifier TEXTURE_ANGRY = Identifier
             .parse("alexsmobs:textures/entity/farseer/farseer_angry.png");
-    private static final ResourceLocation TEXTURE_CLAWS = ResourceLocation
+    private static final Identifier TEXTURE_CLAWS = Identifier
             .parse("alexsmobs:textures/entity/farseer/farseer_claws.png");
-    private static final ResourceLocation TEXTURE_EYE = ResourceLocation
+    private static final Identifier TEXTURE_EYE = Identifier
             .parse("alexsmobs:textures/entity/farseer/farseer_eye.png");
-    private static final ResourceLocation TEXTURE_SCARS = ResourceLocation
+    private static final Identifier TEXTURE_SCARS = Identifier
             .parse("alexsmobs:textures/entity/farseer/farseer_scars.png");
-    private static final ResourceLocation[] PORTAL_TEXTURES = new ResourceLocation[] {
-            ResourceLocation.parse("alexsmobs:textures/entity/farseer/portal_0.png"),
-            ResourceLocation.parse("alexsmobs:textures/entity/farseer/portal_1.png"),
-            ResourceLocation.parse("alexsmobs:textures/entity/farseer/portal_2.png"),
-            ResourceLocation.parse("alexsmobs:textures/entity/farseer/portal_3.png") };
+    private static final Identifier[] PORTAL_TEXTURES = new Identifier[] {
+            Identifier.parse("alexsmobs:textures/entity/farseer/portal_0.png"),
+            Identifier.parse("alexsmobs:textures/entity/farseer/portal_1.png"),
+            Identifier.parse("alexsmobs:textures/entity/farseer/portal_2.png"),
+            Identifier.parse("alexsmobs:textures/entity/farseer/portal_3.png") };
     private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0D) / 2.0D);
     private static final ModelFarseer EYE_MODEL = new ModelFarseer(0.1f);
     private static final ModelFarseer SCARS_MODEL = new ModelFarseer(0.05f);
@@ -359,7 +359,7 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
     @Override
     protected void setupRotations(EntityFarseer farseer, PoseStack matrixStackIn, float f1, float f2, float f3, float f4) {
         float invCameraAmount = 1F
-                - farseer.getFacingCameraAmount(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+                - farseer.getFacingCameraAmount(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
 
         if (this.isShaking(farseer)) {
             f2 += (float) (Math.cos((double) farseer.tickCount * 3.25D) * Math.PI * (double) 0.4F);
@@ -386,7 +386,7 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
 
     @Nullable
     protected RenderType getRenderType(EntityFarseer farseer, boolean normal, boolean invis, boolean outline) {
-        ResourceLocation resourcelocation = this.getTextureLocation(farseer);
+        Identifier resourcelocation = this.getTextureLocation(farseer);
         if (invis || farseer.getAnimation() == EntityFarseer.ANIMATION_EMERGE) {
             return RenderType.itemEntityTranslucentCull(resourcelocation);
         } else if (normal) {
@@ -396,7 +396,7 @@ public class RenderFarseer extends MobRenderer<EntityFarseer, ModelFarseer> {
         }
     }
 
-    public ResourceLocation getTextureLocation(EntityFarseer entity) {
+    public Identifier getTextureLocation(EntityFarseer entity) {
         return entity.isAngry() ? TEXTURE_ANGRY : TEXTURE;
     }
 

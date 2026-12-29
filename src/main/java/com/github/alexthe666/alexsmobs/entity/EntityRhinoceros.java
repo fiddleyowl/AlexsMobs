@@ -23,7 +23,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -129,7 +129,7 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
         return new AdvancedPathNavigateNoTeleport(this, worldIn, true);
     }
 
-    public boolean checkSpawnRules(LevelAccessor worldIn, MobSpawnType spawnReasonIn) {
+    public boolean checkSpawnRules(LevelAccessor worldIn, EntitySpawnReason spawnReasonIn) {
         return AMEntityRegistry.rollSpawn(AMConfig.rhinocerosSpawnRolls, this.getRandom(), spawnReasonIn);
     }
 
@@ -252,7 +252,7 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
     }
 
     public Holder<MobEffect> getPotionEffectHolder() {
-        return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(this.getAppliedPotionId())));
+        return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(this.getAppliedPotionId())));
     }
 
     public int getPotionDuration() {
@@ -456,7 +456,7 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
         }else{
             if(potion.getEffects().size() >= 1){
                 MobEffectInstance first = potion.getEffects().get(0);
-                ResourceLocation loc = BuiltInRegistries.MOB_EFFECT.getKey(first.getEffect().value());
+                Identifier loc = BuiltInRegistries.MOB_EFFECT.getKey(first.getEffect().value());
                 if(loc != null){
                     this.setAppliedPotionId(loc.toString());
                     this.setPotionLevel(first.getAmplifier());

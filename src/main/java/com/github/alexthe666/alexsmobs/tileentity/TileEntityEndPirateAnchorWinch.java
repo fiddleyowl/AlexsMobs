@@ -46,7 +46,7 @@ public class TileEntityEndPirateAnchorWinch extends BlockEntity {
 
     private int calcChainLength(boolean goBelowAnchor) {
         BlockPos down = this.getBlockPos().below();
-        while (level != null && down.getY() > level.getMinBuildHeight() && !isAnchorTop(level, down) && (isEmptyBlock(down) || isAnchorChain(level, down))) {
+        while (level != null && down.getY() > level.getMinY() && !isAnchorTop(level, down) && (isEmptyBlock(down) || isAnchorChain(level, down))) {
             down = down.below();
         }
         int i = 0;
@@ -65,7 +65,7 @@ public class TileEntityEndPirateAnchorWinch extends BlockEntity {
     }
 
     private int keepMovingBelowAnchor(BlockPos below) {
-        while (below.getY() > level.getMinBuildHeight() && isEmptyBlock(below)) {
+        while (below.getY() > level.getMinY() && isEmptyBlock(below)) {
             below = below.below();
         }
         return below.getY();

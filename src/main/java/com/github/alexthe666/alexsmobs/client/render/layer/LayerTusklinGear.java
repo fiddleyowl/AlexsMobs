@@ -6,15 +6,15 @@ import com.github.alexthe666.alexsmobs.entity.EntityTusklin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class LayerTusklinGear extends RenderLayer<EntityTusklin, ModelTusklin> {
-    private static final ResourceLocation TEXTURE_SADDLE = ResourceLocation.parse("alexsmobs:textures/entity/tusklin_saddle.png");
-    private static final ResourceLocation TEXTURE_SHOES = ResourceLocation.parse("alexsmobs:textures/entity/tusklin_hooves.png");
+    private static final Identifier TEXTURE_SADDLE = Identifier.parse("alexsmobs:textures/entity/tusklin_saddle.png");
+    private static final Identifier TEXTURE_SHOES = Identifier.parse("alexsmobs:textures/entity/tusklin_hooves.png");
 
     public LayerTusklinGear(RenderTusklin render) {
         super(render);

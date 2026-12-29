@@ -98,11 +98,11 @@ public class EntityBunfungus extends PathfinderMob implements IAnimatedEntity {
         return false;
     }
 
-    public static boolean canBunfungusSpawn(EntityType type, LevelAccessor worldIn, MobSpawnType reason, BlockPos pos, RandomSource randomIn) {
+    public static boolean canBunfungusSpawn(EntityType type, LevelAccessor worldIn, EntitySpawnReason reason, BlockPos pos, RandomSource randomIn) {
         return worldIn.getBlockState(pos.below()).canOcclude();
     }
 
-    public boolean checkSpawnRules(LevelAccessor worldIn, MobSpawnType spawnReasonIn) {
+    public boolean checkSpawnRules(LevelAccessor worldIn, EntitySpawnReason spawnReasonIn) {
         return AMEntityRegistry.rollSpawn(AMConfig.mungusSpawnRolls, this.getRandom(), spawnReasonIn);
     }
 
@@ -262,7 +262,7 @@ public class EntityBunfungus extends PathfinderMob implements IAnimatedEntity {
                 if (!stack.isEmpty()) {
                     stack.shrink(1);
                     this.setCarroted(true);
-                    this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 1000));
+                    this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 1000));
                     this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 1000, 1));
                     this.heal(8);
                 }

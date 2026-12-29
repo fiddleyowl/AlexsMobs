@@ -9,14 +9,14 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
 public class RenderVoidWormShot extends EntityRenderer<EntityVoidWormShot> {
-    private static final ResourceLocation TEXTURE = ResourceLocation
+    private static final Identifier TEXTURE = Identifier
             .parse("alexsmobs:textures/entity/void_worm/void_worm_shot.png");
     private static final ModelVoidWormShot MODEL = new ModelVoidWormShot();
 
@@ -25,7 +25,7 @@ public class RenderVoidWormShot extends EntityRenderer<EntityVoidWormShot> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityVoidWormShot entity) {
+    public Identifier getTextureLocation(EntityVoidWormShot entity) {
         return TEXTURE;
     }
 

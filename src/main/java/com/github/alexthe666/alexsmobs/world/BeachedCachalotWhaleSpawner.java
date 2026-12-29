@@ -7,8 +7,8 @@ import com.github.alexthe666.alexsmobs.entity.EntityCachalotWhale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
@@ -78,7 +78,7 @@ public class BeachedCachalotWhaleSpawner {
                 BlockPos upPos = new BlockPos(blockpos2.getX(), blockpos2.getY() + 2, blockpos2.getZ());
                 EntityCachalotWhale whale = AMEntityRegistry.CACHALOT_WHALE.get().create(world);
                 whale.moveTo(upPos.getX() + 0.5D, upPos.getY() + 0.5D, upPos.getZ() + 0.5D, random.nextFloat() * 360 - 180F, 0);
-                whale.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), MobSpawnType.SPAWNER, null);
+                whale.finalizeSpawn(world, world.getCurrentDifficultyAt(upPos), EntitySpawnReason.SPAWNER, null);
                 whale.setBeached(true);
                 AMWorldData worldinfo = AMWorldData.get(world);
                 worldinfo.setBeachedCachalotID(whale.getUUID());
@@ -102,7 +102,7 @@ public class BeachedCachalotWhaleSpawner {
             BlockPos blockpos1 = new BlockPos(j, l, k);
             // In 1.21+, check spawn position manually instead of using NaturalSpawner.isSpawnPositionOk
             BlockState blockState = this.world.getBlockState(blockpos1.below());
-            boolean isValidSpawn = blockState.isValidSpawn(this.world, blockpos1.below(), EntityType.WANDERING_TRADER);
+            boolean isValidSpawn = blockState.isValidSpawn(this.world, blockpos1.below(), EntityTypes.WANDERING_TRADER);
             if (AMWorldRegistry.testBiome(BiomeConfig.cachalot_whale_beached_spawns, world.getBiome(blockpos1)) && isValidSpawn) {
                 blockpos = blockpos1;
                 break;

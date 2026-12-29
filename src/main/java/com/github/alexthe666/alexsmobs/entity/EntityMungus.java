@@ -23,7 +23,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -100,13 +100,13 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 15D).add(Attributes.MOVEMENT_SPEED, 0.25F);
     }
 
-    public static boolean canMungusSpawn(EntityType type, LevelAccessor worldIn, MobSpawnType reason, BlockPos pos, RandomSource randomIn) {
+    public static boolean canMungusSpawn(EntityType type, LevelAccessor worldIn, EntitySpawnReason reason, BlockPos pos, RandomSource randomIn) {
         return worldIn.getBlockState(pos.below()).canOcclude();
     }
 
     public static BlockState getMushroomBlockstate(Item item) {
         if (item instanceof BlockItem) {
-            ResourceLocation name = BuiltInRegistries.ITEM.getKey(item);
+            Identifier name = BuiltInRegistries.ITEM.getKey(item);
             if (name != null && MUSHROOM_TO_BIOME.containsKey(name.toString())) {
                 return ((BlockItem) item).getBlock().defaultBlockState();
             }
@@ -140,7 +140,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
         return AMSoundRegistry.MUNGUS_HURT.get();
     }
 
-    public boolean checkSpawnRules(LevelAccessor worldIn, MobSpawnType spawnReasonIn) {
+    public boolean checkSpawnRules(LevelAccessor worldIn, EntitySpawnReason spawnReasonIn) {
         return AMEntityRegistry.rollSpawn(AMConfig.mungusSpawnRolls, this.getRandom(), spawnReasonIn);
     }
 
@@ -235,7 +235,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
             if (this.getMushroomState() != null) {
                 String mushroomKey = BuiltInRegistries.BLOCK.getKey(this.getMushroomState().getBlock()).toString();
                 if (MUSHROOM_TO_BLOCK.containsKey(mushroomKey)) {
-                    Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(MUSHROOM_TO_BLOCK.get(mushroomKey)));
+                    Block block = BuiltInRegistries.BLOCK.get(Identifier.parse(MUSHROOM_TO_BLOCK.get(mushroomKey)));
                     if (block != null) {
                         transformState = block.defaultBlockState();
                         if (block == Blocks.WARPED_NYLIUM) {
@@ -286,10 +286,10 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
         if (state == null) {
             return null;
         }
-        ResourceLocation blockRegName = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        Identifier blockRegName = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         if (blockRegName != null && MUSHROOM_TO_BIOME.containsKey(blockRegName.toString())) {
             String str = MUSHROOM_TO_BIOME.get(blockRegName.toString());
-            Biome biome = registry.getOptional(ResourceLocation.parse(str)).orElse(null);
+            Biome biome = registry.getOptional(Identifier.parse(str)).orElse(null);
             ResourceKey<Biome> resourceKey = registry.getResourceKey(biome).orElse(null);
             return registry.getHolder(resourceKey).orElse(null);
         }
@@ -297,7 +297,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
     }
 
     private PalettedContainerRO<Holder<Biome>> getChunkBiomes(LevelChunk chunk) {
-        int i = QuartPos.fromBlock(chunk.getMinBuildHeight());
+        int i = QuartPos.fromBlock(chunk.getMinY());
         int k = i + QuartPos.fromBlock(chunk.getHeight()) - 1;
         int l = Mth.clamp(QuartPos.fromBlock((int) this.getY()), i, k);
         int j = chunk.getSectionIndex(QuartPos.toBlock(l));
@@ -306,7 +306,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
     }
 
     private void setChunkBiomes(LevelChunk chunk, PalettedContainer<Holder<Biome>> container) {
-        int i = QuartPos.fromBlock(chunk.getMinBuildHeight());
+        int i = QuartPos.fromBlock(chunk.getMinY());
         int k = i + QuartPos.fromBlock(chunk.getHeight()) - 1;
         int l = Mth.clamp(QuartPos.fromBlock((int) this.getY()), i, k);
         int j = chunk.getSectionIndex(QuartPos.toBlock(l));
@@ -334,7 +334,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
             }
             setChunkBiomes(chunk, container);
             if (!this.level().isClientSide) {
-                //AlexsMobs.sendMSGToAll(new MessageMungusBiomeChange(this.getId(), pos.getX(), pos.getZ(), biome.unwrapKey().map(k -> k.location()).orElse(null).toString()));
+                //AlexsMobs.sendMSGToAll(new MessageMungusBiomeChange(this.getId(), pos.getX(), pos.getZ(), biome.unwrapKey().map(k -> k.identifier()).orElse(null).toString()));
             }
         } else {
             if (biome == null) {
@@ -349,7 +349,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
                     }
                 }
                 setChunkBiomes(chunk, container);
-                ResourceLocation biomeKey = biome.unwrapKey().map(k -> k.location()).orElse(null);
+                Identifier biomeKey = biome.unwrapKey().map(k -> k.identifier()).orElse(null);
                 if(biomeKey != null){
                     AlexsMobs.sendMSGToAll(new MessageMungusBiomeChange(this.getId(), pos.getX(), pos.getZ(), biomeKey.toString()));
                 }
@@ -543,7 +543,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
     }
 
     @Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, MobSpawnType reason, @Nullable SpawnGroupData spawnDataIn) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, EntitySpawnReason reason, @Nullable SpawnGroupData spawnDataIn) {
         this.entityData.set(ALT_ORDER_MUSHROOMS, random.nextBoolean());
         this.setMushroomCount(random.nextInt(2));
         setMushroomState(random.nextBoolean() ? Blocks.BROWN_MUSHROOM.defaultBlockState() : Blocks.RED_MUSHROOM.defaultBlockState());

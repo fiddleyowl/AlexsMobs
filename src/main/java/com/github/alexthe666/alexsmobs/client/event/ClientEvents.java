@@ -45,14 +45,14 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.LiquidBlockRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -60,7 +60,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.EntityHitResult;
@@ -75,7 +75,7 @@ import net.neoforged.neoforge.common.NeoForge;
 @OnlyIn(Dist.CLIENT)
 public class ClientEvents {
 
-    private static final ResourceLocation ROCKY_CHESTPLATE_TEXTURE = ResourceLocation.fromNamespaceAndPath("alexsmobs",
+    private static final Identifier ROCKY_CHESTPLATE_TEXTURE = Identifier.fromNamespaceAndPath("alexsmobs",
             "textures/armor/rocky_chestplate.png");
     private static final ModelRockyChestplateRolling ROCKY_CHESTPLATE_MODEL = new ModelRockyChestplateRolling();
 
@@ -104,7 +104,7 @@ public class ClientEvents {
             float endG = (float) (toColor >> 8 & 255) / 255.0F;
             float endB = (float) (toColor & 255) / 255.0F;
             float f = (float) (Math.cos(0.4F * (event.getEntityIn().tickCount
-                    + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false))) + 1.0F) * 0.5F;
+                    + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false))) + 1.0F) * 0.5F;
             float r = (endR - startR) * f + startR;
             float g = (endG - startG) * f + startG;
             float b = (endB - startB) * f + startB;
@@ -124,7 +124,7 @@ public class ClientEvents {
                 MobEffectInstance instance = Minecraft.getInstance().player.getEffect(AMEffectRegistry.POWER_DOWN);
                 EffectPowerDown powerDown = (EffectPowerDown) instance.getEffect();
                 int duration = instance.getDuration();
-                float partialTicks = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+                float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
                 float f = (Math.min(powerDown.getActiveTime(), duration) + partialTicks) * 0.1F;
                 event.setBrightness(0);
                 // Event allowed by default;
@@ -161,7 +161,7 @@ public class ClientEvents {
                 MobEffectInstance instance = Minecraft.getInstance().player.getEffect(AMEffectRegistry.POWER_DOWN);
                 EffectPowerDown powerDown = (EffectPowerDown) instance.getEffect().value();
                 int duration = instance.getDuration();
-                float partialTicks = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+                float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
                 float f = Math.min(20, (Math.min(powerDown.getActiveTime() + partialTicks, duration + partialTicks)))
                         * 0.05F;
                 event.setNearPlaneDistance(-8.0F);
@@ -205,7 +205,7 @@ public class ClientEvents {
             return;
         }
         if (event.getEntity() instanceof WanderingTrader
-                && event.getEntity().getType() == EntityType.WANDERING_TRADER) {
+                && event.getEntity().getType() == EntityTypes.WANDERING_TRADER) {
             if (event.getEntity().getVehicle() instanceof EntityElephant) {
                 // Swap model to sitting villager when riding elephant
                 // Uses Access Transformer to access protected 'model' field in LivingEntityRenderer
@@ -281,7 +281,7 @@ public class ClientEvents {
     @OnlyIn(Dist.CLIENT)
     public void onPoseHand(EventPosePlayerHand event) {
         LivingEntity player = (LivingEntity) event.getEntityIn();
-        float f = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float f = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         boolean leftHand = false;
         boolean usingLasso = player.isUsingItem() && player.getUseItem().is(AMItemRegistry.VINE_LASSO.get());
         if (player.getItemInHand(InteractionHand.MAIN_HAND).getItem() == AMItemRegistry.VINE_LASSO.get()) {
@@ -393,7 +393,7 @@ public class ClientEvents {
         if (Minecraft.getInstance().getCameraEntity() instanceof EntityBaldEagle
                 && event.getEntity() == Minecraft.getInstance().player) {
             if (Minecraft.getInstance().hasSingleplayerServer()) {
-                event.setCanRender(net.neoforged.neoforge.common.util.TriState.FALSE);
+                event.setCanRender(net.minecraft.util.TriState.FALSE);
             }
         }
     }
@@ -424,7 +424,7 @@ public class ClientEvents {
                             && Minecraft.getInstance().player
                                     .getEyeHeight() < Minecraft.getInstance().player.getBbHeight() * 0.45F) {
                         Minecraft.getInstance().gameRenderer
-                                .loadEffect(ResourceLocation.withDefaultNamespace("shaders/post/flip.json"));
+                                .loadEffect(Identifier.withDefaultNamespace("shaders/post/flip.json"));
                     } else if (Minecraft.getInstance().gameRenderer.currentEffect() != null
                             && Minecraft.getInstance().gameRenderer.currentEffect().getName()
                                     .equals("minecraft:shaders/post/flip.json")) {
@@ -475,7 +475,7 @@ public class ClientEvents {
         if (Minecraft.getInstance().player.getEffect(AMEffectRegistry.EARTHQUAKE) != null
                 && !Minecraft.getInstance().isPaused()) {
             int duration = Minecraft.getInstance().player.getEffect(AMEffectRegistry.EARTHQUAKE).getDuration();
-            float f = (Math.min(10, duration) + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false))
+            float f = (Math.min(10, duration) + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false))
                     * 0.1F;
             float intensity = (float) (f * Minecraft.getInstance().options.screenEffectScale().get());
             RandomSource rng = Minecraft.getInstance().player.getRandom();

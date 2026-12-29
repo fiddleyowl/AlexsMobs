@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
@@ -33,14 +33,14 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public class RenderUnderminer extends MobRenderer<EntityUnderminer, EntityModel<EntityUnderminer>> {
-    private static final ResourceLocation TEXTURE_DWARF = ResourceLocation
+    private static final Identifier TEXTURE_DWARF = Identifier
             .parse("alexsmobs:textures/entity/underminer_dwarf.png");
-    private static final ResourceLocation TEXTURE_0 = ResourceLocation
+    private static final Identifier TEXTURE_0 = Identifier
             .parse("alexsmobs:textures/entity/underminer_0.png");
-    private static final ResourceLocation TEXTURE_1 = ResourceLocation
+    private static final Identifier TEXTURE_1 = Identifier
             .parse("alexsmobs:textures/entity/underminer_1.png");
-    public static final List<ResourceLocation> BREAKING_LOCATIONS = IntStream.range(0, 10)
-            .mapToObj((destroyStage) -> ResourceLocation
+    public static final List<Identifier> BREAKING_LOCATIONS = IntStream.range(0, 10)
+            .mapToObj((destroyStage) -> Identifier
                     .parse("alexsmobs:textures/block/ghostly_pickaxe/destroy_stage_" + destroyStage + ".png"))
             .collect(Collectors.toList());
     private static final ModelUnderminerDwarf DWARF_MODEL = new ModelUnderminerDwarf();
@@ -206,11 +206,11 @@ public class RenderUnderminer extends MobRenderer<EntityUnderminer, EntityModel<
                     bufferIn.getBuffer(DESTROY_TYPES.get(progress)), posestack$pose,
                     1.0F);
 
-            net.neoforged.neoforge.client.model.data.ModelData modelData = entityIn.level().getModelDataManager()
+            net.neoforged.neoforge.model.data.ModelData modelData = entityIn.level().getModelDataManager()
                     .getAt(miningPos);
             Minecraft.getInstance().getBlockRenderer().renderBreakingTexture(entityIn.level().getBlockState(miningPos),
                     miningPos, entityIn.level(), matrixStackIn, vertexconsumer1,
-                    modelData == null ? net.neoforged.neoforge.client.model.data.ModelData.EMPTY : modelData);
+                    modelData == null ? net.neoforged.neoforge.model.data.ModelData.EMPTY : modelData);
             matrixStackIn.popPose();
         }
     }
@@ -225,11 +225,11 @@ public class RenderUnderminer extends MobRenderer<EntityUnderminer, EntityModel<
 
     @Nullable
     protected RenderType getRenderType(EntityUnderminer farseer, boolean normal, boolean invis, boolean outline) {
-        ResourceLocation resourcelocation = this.getTextureLocation(farseer);
+        Identifier resourcelocation = this.getTextureLocation(farseer);
         return outline ? RenderType.outline(resourcelocation) : AMRenderTypes.getUnderminer(resourcelocation);
     }
 
-    public ResourceLocation getTextureLocation(EntityUnderminer entity) {
+    public Identifier getTextureLocation(EntityUnderminer entity) {
         return entity.isDwarf() ? TEXTURE_DWARF : entity.getVariant() == 0 ? TEXTURE_0 : TEXTURE_1;
     }
 

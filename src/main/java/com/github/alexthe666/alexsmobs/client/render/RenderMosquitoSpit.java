@@ -4,18 +4,18 @@ import com.github.alexthe666.alexsmobs.entity.EntityMosquitoSpit;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.model.LlamaSpitModel;
+import net.minecraft.client.model.animal.llama.LlamaSpitModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.projectile.LlamaSpit;
 
 public class RenderMosquitoSpit extends EntityRenderer<EntityMosquitoSpit> {
-    private static final ResourceLocation SPIT_TEXTURE = ResourceLocation
+    private static final Identifier SPIT_TEXTURE = Identifier
             .parse("alexsmobs:textures/entity/mosquito_spit.png");
     private final LlamaSpitModel<LlamaSpit> model;
 
@@ -40,7 +40,7 @@ public class RenderMosquitoSpit extends EntityRenderer<EntityMosquitoSpit> {
     /**
      * Returns the location of an entity's texture.
      */
-    public ResourceLocation getTextureLocation(EntityMosquitoSpit entity) {
+    public Identifier getTextureLocation(EntityMosquitoSpit entity) {
         return SPIT_TEXTURE;
     }
 }

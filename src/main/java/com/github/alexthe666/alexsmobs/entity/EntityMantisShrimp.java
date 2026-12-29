@@ -34,7 +34,7 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
-import net.minecraft.world.entity.animal.AbstractFish;
+import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
@@ -120,10 +120,10 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
     //killEntity
     public void awardKillScore(Entity entity, int score, DamageSource src) {
         if(entity instanceof LivingEntity living){
-            if(living.getType() == EntityType.SHULKER){
+            if(living.getType() == EntityTypes.SHULKER){
                 CompoundTag fishNbt = new CompoundTag();
                 living.addAdditionalSaveData(fishNbt);
-                fishNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.location().toString());
+                fishNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.identifier().toString());
                 living.readAdditionalSaveData(fishNbt);
                 living.spawnAtLocation(Items.SHULKER_SHELL);
             }
@@ -131,7 +131,7 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
         super.awardKillScore(entity, score, src);
     }
 
-    public static boolean canMantisShrimpSpawn(EntityType type, LevelAccessor worldIn, MobSpawnType reason, BlockPos pos, RandomSource randomIn) {
+    public static boolean canMantisShrimpSpawn(EntityType type, LevelAccessor worldIn, EntitySpawnReason reason, BlockPos pos, RandomSource randomIn) {
         BlockPos downPos = pos;
         while (downPos.getY() > 1 && !worldIn.getFluidState(downPos).isEmpty()) {
             downPos = downPos.below();
@@ -152,7 +152,7 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
         return !this.isTame();
     }
 
-    public boolean checkSpawnRules(LevelAccessor worldIn, MobSpawnType spawnReasonIn) {
+    public boolean checkSpawnRules(LevelAccessor worldIn, EntitySpawnReason spawnReasonIn) {
         return AMEntityRegistry.rollSpawn(AMConfig.mantisShrimpSpawnRolls, this.getRandom(), spawnReasonIn);
     }
 
@@ -433,7 +433,7 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
                     AbstractFish fish = (AbstractFish) this.getTarget();
                     CompoundTag fishNbt = new CompoundTag();
                     fish.addAdditionalSaveData(fishNbt);
-                    fishNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.location().toString());
+                    fishNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.identifier().toString());
                     fish.readAdditionalSaveData(fishNbt);
                 }
                 this.getTarget().knockback(1.7F, this.getX() - this.getTarget().getX(), this.getZ() - this.getTarget().getZ());
@@ -554,9 +554,9 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
     }
 
     @Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, MobSpawnType reason, @Nullable SpawnGroupData spawnDataIn) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, EntitySpawnReason reason, @Nullable SpawnGroupData spawnDataIn) {
         int i;
-        if(reason == MobSpawnType.SPAWN_EGG){
+        if(reason == EntitySpawnReason.SPAWN_ITEM_USE){
             i = this.getRandom().nextInt(4);
         }else if(worldIn.getBiome(this.blockPosition()).is(AMTagRegistry.SPAWNS_WHITE_MANTIS_SHRIMP)){
             i = 3;

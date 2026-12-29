@@ -12,13 +12,13 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 public class RenderSunbird extends MobRenderer<EntitySunbird, ModelSunbird> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.parse("alexsmobs:textures/entity/sunbird.png");
-    private static final ResourceLocation TEXTURE_GLOW = ResourceLocation
+    private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/sunbird.png");
+    private static final Identifier TEXTURE_GLOW = Identifier
             .parse("alexsmobs:textures/entity/sunbird_glow.png");
 
     public RenderSunbird(EntityRendererProvider.Context renderManagerIn) {
@@ -71,7 +71,7 @@ public class RenderSunbird extends MobRenderer<EntitySunbird, ModelSunbird> {
         return 15;
     }
 
-    public ResourceLocation getTextureLocation(EntitySunbird entity) {
+    public Identifier getTextureLocation(EntitySunbird entity) {
         return TEXTURE;
     }
 

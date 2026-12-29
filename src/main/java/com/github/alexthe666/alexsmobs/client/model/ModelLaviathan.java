@@ -173,7 +173,7 @@ public class ModelLaviathan extends AdvancedEntityModel<EntityLaviathan> {
             biteProgress = entity.biteProgress;
             headYaw = 0F; // Keep head still
         } else {
-            float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+            float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
             float hh1 = entity.prevHeadHeight;
             float hh2 = entity.getHeadHeight();
             rawHeadHeight = (hh1 + (hh2 - hh1) * partialTick) / 3F;

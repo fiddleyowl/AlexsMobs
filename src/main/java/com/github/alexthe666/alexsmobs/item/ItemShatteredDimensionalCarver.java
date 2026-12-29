@@ -27,7 +27,7 @@ public class ItemShatteredDimensionalCarver extends ItemDimensionalCarver {
         portal.exitDimension = worldIn.dimension();
         BlockPos playerPos = player.blockPosition();
         if (dir == Direction.DOWN) {
-            portal.setDestination(new BlockPos(playerPos.getX(), worldIn.getMinBuildHeight() + 1, playerPos.getZ()));
+            portal.setDestination(new BlockPos(playerPos.getX(), worldIn.getMinY() + 1, playerPos.getZ()));
         } else if (dir == Direction.UP) {
             portal.setDestination(new BlockPos(playerPos.getX(), worldIn.getMaxBuildHeight() - 1, playerPos.getZ()));
         }else{

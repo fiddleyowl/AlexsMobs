@@ -6,13 +6,13 @@ import com.github.alexthe666.alexsmobs.entity.EntityEndergrade;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class LayerEndergradeSaddle extends RenderLayer<EntityEndergrade, ModelEndergrade> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.parse("alexsmobs:textures/entity/endergrade_saddle.png");
+    private static final Identifier TEXTURE = Identifier.parse("alexsmobs:textures/entity/endergrade_saddle.png");
 
     public LayerEndergradeSaddle(RenderEndergrade renderGrizzlyBear) {
         super(renderGrizzlyBear);
