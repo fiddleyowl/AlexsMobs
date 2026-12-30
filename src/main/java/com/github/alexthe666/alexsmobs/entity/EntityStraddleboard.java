@@ -3,6 +3,7 @@ package com.github.alexthe666.alexsmobs.entity;
 import com.github.alexthe666.alexsmobs.enchantment.AMEnchantmentRegistry;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
+import com.github.alexthe666.citadel.server.entity.RiderInput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.BlockUtil;
 import net.minecraft.core.BlockPos;
@@ -257,7 +258,8 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
                     this.fallDistance = 1.0F;
                 }
 
-                float slow = player.zza < 0 ? 0 : player.zza * 0.115F;
+                float forward = RiderInput.forward(player);
+                float slow = forward < 0 ? 0 : forward * 0.115F;
 
                 float threshold = 3F;
                 boolean flag = false;
@@ -343,7 +345,13 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
         return getControllingPlayer();
     }
 
-    @Nullable
+    // The server moves the board even when a player is riding it. Clients interpolate its position.
+    @Override
+    public boolean isClientAuthoritative() {
+        return false;
+    }
+
+    @Override
     protected boolean isLocalClientAuthoritative() {
         return false;
     }

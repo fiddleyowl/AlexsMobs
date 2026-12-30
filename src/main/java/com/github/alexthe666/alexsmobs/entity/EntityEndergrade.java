@@ -9,6 +9,7 @@ import com.github.alexthe666.alexsmobs.entity.util.Maths;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
+import com.github.alexthe666.citadel.server.entity.RiderInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -316,14 +317,15 @@ public class EntityEndergrade extends Animal {
     }
 
     protected Vec3 getRiddenInput(Player player, Vec3 deltaIn) {
-        if (player.zza != 0) {
+        float forward = RiderInput.forward(player);
+        if (forward != 0) {
             this.setSprinting(true);
             Vec3 lookVec = player.getLookAngle();
-            if (player.zza < 0) {
+            if (forward < 0) {
                 lookVec = lookVec.yRot(Mth.PI);
             }
             double y = lookVec.y * 0.35F;
-            return new Vec3(player.xxa, y, player.zza);
+            return new Vec3(RiderInput.sideways(player), y, forward);
         } else {
             this.setSprinting(false);
         }
@@ -331,7 +333,7 @@ public class EntityEndergrade extends Animal {
     }
     protected void tickRidden(Player player, Vec3 vec3) {
         super.tickRidden(player, vec3);
-        if(player.zza != 0 || player.xxa != 0){
+        if(RiderInput.isMoving(player)){
             this.setRot(player.getYRot(), player.getXRot() * 0.25F);
             this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
             this.getNavigation().stop();

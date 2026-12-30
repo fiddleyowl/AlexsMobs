@@ -11,6 +11,7 @@ import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
+import com.github.alexthe666.citadel.server.entity.RiderInput;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -337,7 +338,7 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
     }
     protected void tickRidden(Player player, Vec3 vec3) {
         super.tickRidden(player, vec3);
-        if(player.zza != 0 || player.xxa != 0){
+        if(RiderInput.isMoving(player)){
             this.setRot(player.getYRot(), player.getXRot() * 0.25F);
             this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
             this.getNavigation().stop();

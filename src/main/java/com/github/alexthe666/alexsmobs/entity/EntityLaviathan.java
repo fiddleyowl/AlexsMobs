@@ -10,6 +10,7 @@ import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import com.github.alexthe666.citadel.server.entity.IMultipartEntity;
+import com.github.alexthe666.citadel.server.entity.RiderInput;
 import com.google.common.collect.Sets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -446,8 +447,9 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic,
     }
 
     protected Vec3 getRiddenInput(Player player, Vec3 deltaIn) {
-        if (player.zza != 0) {
-            float f = player.zza < 0.0F ? 0.5F : 1.0F;
+        float forward = RiderInput.forward(player);
+        if (forward != 0) {
+            float f = forward < 0.0F ? 0.5F : 1.0F;
             Vec3 lookVec = player.getLookAngle();
             float y = (float) lookVec.y * 0.1F;
             float waterAt = (float) EntityLaviathan.this.getMaxFluidHeight();
@@ -460,7 +462,7 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic,
             if (horizontalCollision) {
                 y += 0.4F;
             }
-            Vec3 vec3 = new Vec3(player.xxa * 0.25F, y, player.zza * (shouldSwim() ? 0.75F : 0.25F) * f);
+            Vec3 vec3 = new Vec3(RiderInput.sideways(player) * 0.25F, y, forward * (shouldSwim() ? 0.75F : 0.25F) * f);
             this.setSprinting(true);
             return vec3;
         } else {
