@@ -260,7 +260,7 @@ public class EntitySugarGlider extends TamableAnimal implements IFollower {
         boolean flag = false;
         if (this.getAttachmentFacing() != Direction.DOWN) {
             if (!this.horizontalCollision && this.getAttachmentFacing() != Direction.UP) {
-                Vec3 vec = Vec3.atLowerCornerOf(this.getAttachmentFacing().getNormal());
+                Vec3 vec = Vec3.atLowerCornerOf(this.getAttachmentFacing().getUnitVec3i());
                 this.setDeltaMovement(vector3d.add(vec.normalize().multiply(0.1F, 0.1F, 0.1F)));
             }
             if (!this.onGround() && vector3d.y < 0.0D) {
