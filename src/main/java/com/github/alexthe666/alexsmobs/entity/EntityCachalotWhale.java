@@ -441,8 +441,8 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
         if (this.isBeached()) {
             this.whaleSpeedMod = 0;
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.5, 1F, 0.5));
-            if (EntityFluidHelper.isInWaterOrBubble(this)) {
-                Player entity = ((ServerLevel) this.level()).getNearestPlayer(REWARD_PLAYER_PREDICATE, this);
+            if (EntityFluidHelper.isInWaterOrBubble(this) && this.level() instanceof ServerLevel serverLevel) {
+                Player entity = serverLevel.getNearestPlayer(REWARD_PLAYER_PREDICATE, this);
                 if (this.getLastHurtByMob() != entity) {
                     rewardPlayer = entity;
                 }
