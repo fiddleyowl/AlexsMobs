@@ -77,6 +77,7 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
     private static final EntityDataAccessor<Boolean> SNOWY = SynchedEntityData.defineId(EntityGrizzlyBear.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> APRIL_FOOLS_MODE = SynchedEntityData.defineId(EntityGrizzlyBear.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> COMMAND = SynchedEntityData.defineId(EntityGrizzlyBear.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> ANGER_TIME = SynchedEntityData.defineId(EntityGrizzlyBear.class, EntityDataSerializers.LONG);
     private static final UniformInt angerLogic = TimeUtil.rangeOfSeconds(20, 39);
     public float prevStandProgress;
     public float prevSitProgress;
@@ -90,7 +91,6 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
     private int sittingTime = 0;
     private int maxSitTime = 75;
     private int eatingTime = 0;
-    private long angerEndTime;
     private EntityReference<LivingEntity> angerTarget;
     private int honeyedTime;
     @Nullable
@@ -179,11 +179,11 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
     }
 
     public long getPersistentAngerEndTime() {
-        return this.angerEndTime;
+        return this.entityData.get(ANGER_TIME);
     }
 
     public void setPersistentAngerEndTime(long endTime) {
-        this.angerEndTime = endTime;
+        this.entityData.set(ANGER_TIME, endTime);
     }
 
     @Nullable
@@ -611,6 +611,7 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
         builder.define(EATING, false);
         builder.define(APRIL_FOOLS_MODE, 0);
         builder.define(COMMAND, 0);
+        builder.define(ANGER_TIME, -1L);
     }
 
     public boolean isEating() {
