@@ -6,55 +6,39 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
-import org.jetbrains.annotations.NotNull;
+import net.neoforged.neoforge.common.loot.LootModifier;
 
-import java.util.function.Predicate;
+import java.util.Optional;
 
-public class BlossomLootModifier implements IGlobalLootModifier {
+public class BlossomLootModifier extends LootModifier {
 
     public static final MapCodec<BlossomLootModifier> CODEC =
             RecordCodecBuilder.mapCodec(inst ->
-                    inst.group(
-                                    LOOT_CONDITIONS_CODEC.fieldOf("conditions").forGetter(lm -> lm.conditions)
-                            )
+                    codecStart(inst)
                             .apply(inst, BlossomLootModifier::new));
 
-    private final LootItemCondition[] conditions;
-
-    private final Predicate<LootContext> orConditions;
-
-    public BlossomLootModifier(LootItemCondition[] conditionsIn) {
-        this.conditions = conditionsIn;
-        this.orConditions = (context) -> {
-            for (LootItemCondition condition : conditionsIn) {
-                if (condition.test(context)) return true;
-            }
-            return false;
-        };
+    public BlossomLootModifier(Optional<Holder<LootItemCondition>> condition, int priority) {
+        super(condition, priority);
     }
 
-    @NotNull
     @Override
-    public ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        return this.orConditions.test(context) ? this.doApply(generatedLoot, context) : generatedLoot;
-    }
-
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
         if (AMConfig.acaciaBlossomsDropFromLeaves) {
-            ItemStack ctxTool = context.getParamOrNull(LootContextParams.TOOL);
+            ItemInstance ctxTool = context.getOptional(LootContextParams.TOOL);
             RandomSource random = context.getRandom();
             if (ctxTool != null) {
                 int silkTouch = ctxTool.getEnchantmentLevel(context.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH));
-                if (silkTouch > 0 || ctxTool.getItem() instanceof ShearsItem) {
+                if (silkTouch > 0 || ctxTool.typeHolder().value() instanceof ShearsItem) {
                     return generatedLoot;
                 }
             }
@@ -69,7 +53,7 @@ public class BlossomLootModifier implements IGlobalLootModifier {
     }
 
     @Override
-    public MapCodec<? extends IGlobalLootModifier> codec() {
+    public MapCodec<BlossomLootModifier> codec() {
         return CODEC;
     }
 }

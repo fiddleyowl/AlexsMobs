@@ -19,15 +19,17 @@ import java.util.List;
 
 public class CapsidRecipe {
     private final NonNullList<Ingredient> ingredients;
+    private final List<Object> orderedIngredients;
     // Store tags separately for direct matching (since Ingredient.of(TagKey) doesn't work correctly at load time)
     private final List<TagKey<Item>> tagIngredients;
     private final List<Item> itemIngredients;
     private ItemStack result = ItemStack.EMPTY;
     private int time = 0;
 
-    public CapsidRecipe(NonNullList<Ingredient> ingredients, List<TagKey<Item>> tagIngredients, List<Item> itemIngredients, ItemStack result, int time) {
+    public CapsidRecipe(NonNullList<Ingredient> ingredients, List<Object> orderedIngredients, List<TagKey<Item>> tagIngredients, List<Item> itemIngredients, ItemStack result, int time) {
         this.result = result;
         this.ingredients = ingredients;
+        this.orderedIngredients = orderedIngredients;
         this.tagIngredients = tagIngredients;
         this.itemIngredients = itemIngredients;
         this.time = time;
@@ -36,6 +38,7 @@ public class CapsidRecipe {
     // Container class to hold parsed ingredient data
     private static class ParsedIngredients {
         NonNullList<Ingredient> ingredients = NonNullList.create();
+        List<Object> orderedIngredients = new ArrayList<>();
         List<TagKey<Item>> tags = new ArrayList<>();
         List<Item> items = new ArrayList<>();
     }
@@ -54,21 +57,24 @@ public class CapsidRecipe {
                         Identifier tagLoc = Identifier.parse(obj.get("tag").getAsString());
                         TagKey<Item> tagKey = TagKey.create(Registries.ITEM, tagLoc);
                         result.tags.add(tagKey);
-                        result.ingredients.add(Ingredient.EMPTY); // Placeholder
+                        result.orderedIngredients.add(tagKey);
                         continue;
                     } else if (obj.has("item")) {
                         Identifier itemLoc = Identifier.parse(obj.get("item").getAsString());
-                        Item item = BuiltInRegistries.ITEM.get(itemLoc);
+                        Item item = BuiltInRegistries.ITEM.getOptional(itemLoc).orElse(null);
                         result.items.add(item);
-                        result.ingredients.add(Ingredient.of(item));
+                        Ingredient itemIngredient = Ingredient.of(item);
+                        result.ingredients.add(itemIngredient);
+                        result.orderedIngredients.add(itemIngredient);
                         continue;
                     }
                 }
                 
                 // Fallback to codec parsing
-                Ingredient ingredient = Ingredient.CODEC.parse(JsonOps.INSTANCE, element).result().orElse(Ingredient.EMPTY);
-                if (!ingredient.isEmpty()) {
+                Ingredient ingredient = Ingredient.CODEC.parse(JsonOps.INSTANCE, element).result().orElse(null);
+                if (ingredient != null && !ingredient.isEmpty()) {
                     result.ingredients.add(ingredient);
+                    result.orderedIngredients.add(ingredient);
                 } else {
                     AlexsMobs.LOGGER.error("Failed to parse ingredient at index {} in recipe: Result was empty. JSON: {}", i, element);
                 }
@@ -84,7 +90,15 @@ public class CapsidRecipe {
     }
 
     public NonNullList<Ingredient> getIngredients() {
-        return ingredients;
+        NonNullList<Ingredient> displayIngredients = NonNullList.create();
+        for (Object entry : orderedIngredients) {
+            if (entry instanceof TagKey<?> tagKey) {
+                displayIngredients.add(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow((TagKey<Item>) tagKey)));
+            } else if (entry instanceof Ingredient ingredient) {
+                displayIngredients.add(ingredient);
+            }
+        }
+        return displayIngredients;
     }
 
     public int getTime() {
@@ -146,7 +160,7 @@ public class CapsidRecipe {
                 result = ItemStack.CODEC.parse(JsonOps.INSTANCE, resultObj).result().orElse(ItemStack.EMPTY);
             }
             ParsedIngredients parsed = readIngredients(JsonUtils.getJsonArray(jsonobject, "ingredients"));
-            return new CapsidRecipe(parsed.ingredients, parsed.tags, parsed.items, result, time);
+            return new CapsidRecipe(parsed.ingredients, parsed.orderedIngredients, parsed.tags, parsed.items, result, time);
         }
 
     }

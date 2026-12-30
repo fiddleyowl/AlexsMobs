@@ -79,6 +79,7 @@ public class AlexsMobs {
         AMMenuRegistry.DEF_REG.register(modEventBus);
         AMRecipeRegistry.DEF_REG.register(modEventBus);
         AMLootRegistry.DEF_REG.register(modEventBus);
+        AMLootRegistry.LOOT_CONDITION_DEF_REG.register(modEventBus);
         AMBannerRegistry.DEF_REG.register(modEventBus);
         AMCreativeTabRegistry.DEF_REG.register(modEventBus);
         AMAdvancementTriggerRegistry.DEF_REG.register(modEventBus);

@@ -17,8 +17,6 @@ import com.github.alexthe666.alexsmobs.item.ItemGhostlyPickaxe;
 import com.github.alexthe666.alexsmobs.message.MessageSwingArm;
 import com.github.alexthe666.alexsmobs.misc.AMAdvancementTriggerRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
-import com.github.alexthe666.alexsmobs.misc.EmeraldsForItemsTrade;
-import com.github.alexthe666.alexsmobs.misc.ItemsForEmeraldsTrade;
 import com.github.alexthe666.alexsmobs.world.AMWorldData;
 import com.github.alexthe666.alexsmobs.world.BeachedCachalotWhaleSpawner;
 import com.github.alexthe666.alexsmobs.mixin.AbstractArrowAccessor;
@@ -42,6 +40,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -65,8 +64,6 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.spider.Spider;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -74,6 +71,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
@@ -89,7 +87,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
@@ -100,10 +98,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
-import net.neoforged.neoforge.event.village.WandererTradesEvent;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import org.antlr.v4.runtime.misc.Triple;
+import org.apache.commons.lang3.tuple.Triple;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -132,17 +127,16 @@ public class ServerEvents {
 
             if (!teleportPlayers.isEmpty()) {
                 for (final var triple : teleportPlayers) {
-                    ServerPlayer player = triple.a;
-                    ServerLevel endpointWorld = triple.b;
-                    BlockPos endpoint = triple.c;
+                    ServerPlayer player = triple.getLeft();
+                    ServerLevel endpointWorld = triple.getMiddle();
+                    BlockPos endpoint = triple.getRight();
                     final int heightFromMap = endpointWorld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                             endpoint.getX(), endpoint.getZ());
                     endpoint = new BlockPos(endpoint.getX(), Math.max(heightFromMap, endpoint.getY()), endpoint.getZ());
                     player.teleportTo(endpointWorld, endpoint.getX() + 0.5D, endpoint.getY() + 0.5D,
-                            endpoint.getZ() + 0.5D, player.getYRot(), player.getXRot());
+                            endpoint.getZ() + 0.5D, Set.of(), player.getYRot(), player.getXRot(), true);
                     ChunkPos chunkpos = ChunkPos.containing(endpoint);
-                    endpointWorld.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkpos, 1,
-                            player.getId());
+                    endpointWorld.getChunkSource().addTicketWithRadius(TicketType.PORTAL, chunkpos, 1);
                     player.connection.send(new ClientboundSetExperiencePacket(player.experienceProgress,
                             player.totalExperience, player.experienceLevel));
 
@@ -206,16 +200,16 @@ public class ServerEvents {
             CompoundTag playerData = event.getEntity().getPersistentData();
             CompoundTag data = playerData.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
             if (data != null && !data.getBooleanOr("alexsmobs_has_book", false)) {
-                ItemHandlerHelper.giveItemToPlayer(event.getEntity(),
-                        new ItemStack(AMItemRegistry.ANIMAL_DICTIONARY.get()));
+                event.getEntity().getInventory().placeItemBackInInventory(
+                        new ItemStack(AMItemRegistry.ANIMAL_DICTIONARY.get()), Prediction.SERVER_ONLY);
                 final boolean isAlex = Objects.equals(event.getEntity().getUUID(), ALEX_UUID);
                 if (isAlex || Objects.equals(event.getEntity().getUUID(), CARRO_UUID)) {
-                    ItemHandlerHelper.giveItemToPlayer(event.getEntity(),
-                            new ItemStack(AMItemRegistry.BEAR_DUST.get()));
+                    event.getEntity().getInventory().placeItemBackInInventory(
+                            new ItemStack(AMItemRegistry.BEAR_DUST.get()), Prediction.SERVER_ONLY);
                 }
                 if (isAlex) {
-                    ItemHandlerHelper.giveItemToPlayer(event.getEntity(),
-                            new ItemStack(AMItemRegistry.NOVELTY_HAT.get()));
+                    event.getEntity().getInventory().placeItemBackInInventory(
+                            new ItemStack(AMItemRegistry.NOVELTY_HAT.get()), Prediction.SERVER_ONLY);
                 }
                 data.putBoolean("alexsmobs_has_book", true);
                 playerData.put(Player.PERSISTED_NBT_TAG, data);
@@ -320,48 +314,11 @@ public class ServerEvents {
     }
 
     @SubscribeEvent
-    public static void onTradeSetup(VillagerTradesEvent event) {
-        if (event.getType() == VillagerProfession.FISHERMAN) {
-            VillagerTrades.ItemListing ambergrisTrade = new EmeraldsForItemsTrade(AMItemRegistry.AMBERGRIS.get(), 20, 3,
-                    4);
-            final var list = event.getTrades().get(2);
-            list.add(ambergrisTrade);
-            event.getTrades().put(2, list);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onWanderingTradeSetup(WandererTradesEvent event) {
-        if (AMConfig.wanderingTraderOffers) {
-            List<VillagerTrades.ItemListing> genericTrades = event.getGenericTrades();
-            List<VillagerTrades.ItemListing> rareTrades = event.getRareTrades();
-            genericTrades.add(new ItemsForEmeraldsTrade(AMItemRegistry.ANIMAL_DICTIONARY.get(), 4, 1, 2, 1));
-            genericTrades.add(new ItemsForEmeraldsTrade(AMItemRegistry.ACACIA_BLOSSOM.get(), 3, 2, 2, 1));
-            if (AMConfig.cockroachSpawnWeight > 0) {
-                genericTrades.add(new ItemsForEmeraldsTrade(AMItemRegistry.COCKROACH_OOTHECA.get(), 2, 1, 2, 1));
-            }
-            if (AMConfig.blobfishSpawnWeight > 0) {
-                genericTrades.add(new ItemsForEmeraldsTrade(AMItemRegistry.BLOBFISH_BUCKET.get(), 4, 1, 3, 1));
-            }
-            if (AMConfig.crocodileSpawnWeight > 0) {
-                genericTrades.add(new ItemsForEmeraldsTrade(AMBlockRegistry.CROCODILE_EGG.get().asItem(), 6, 1, 2, 1));
-            }
-            genericTrades.add(new ItemsForEmeraldsTrade(AMItemRegistry.BEAR_FUR.get(), 1, 1, 2, 1));
-            genericTrades.add(new ItemsForEmeraldsTrade(AMItemRegistry.CROCODILE_SCUTE.get(), 5, 1, 2, 1));
-            genericTrades.add(new ItemsForEmeraldsTrade(AMItemRegistry.ROADRUNNER_FEATHER.get(), 1, 2, 2, 2));
-            genericTrades.add(new ItemsForEmeraldsTrade(AMItemRegistry.MOSQUITO_LARVA.get(), 1, 3, 5, 1));
-            rareTrades.add(new ItemsForEmeraldsTrade(AMItemRegistry.SOMBRERO.get(), 20, 1, 1, 1));
-            rareTrades.add(new ItemsForEmeraldsTrade(AMBlockRegistry.BANANA_PEEL.get(), 1, 2, 1, 1));
-            rareTrades.add(new ItemsForEmeraldsTrade(AMItemRegistry.BLOOD_SAC.get(), 5, 2, 3, 1));
-        }
-    }
-
-    @SubscribeEvent
     public static void onUseItem(PlayerInteractEvent.RightClickItem event) {
         final var player = event.getEntity();
         if (event.getItemStack().getItem() == Items.WHEAT && player.getVehicle() instanceof EntityElephant elephant) {
             if (elephant.triggerCharge(event.getItemStack())) {
-                player.swing(event.getHand());
+                player.swing(event.getHand(), SwingAnimation.DEFAULT, false);
                 if (!player.isCreative()) {
                     event.getItemStack().shrink(1);
                 }
@@ -383,7 +340,7 @@ public class ServerEvents {
                                 player.spawnAtLocation(dropLevel, new ItemStack(AMItemRegistry.LAVA_BOTTLE.get()));
                             }
                         }
-                        player.swing(event.getHand());
+                        player.swing(event.getHand(), SwingAnimation.DEFAULT, false);
                         if (!player.isCreative()) {
                             event.getItemStack().shrink(1);
                         }
@@ -433,14 +390,15 @@ public class ServerEvents {
                 }
                 ItemStack wetSponge = new ItemStack(Items.WET_SPONGE);
                 if (!event.getEntity().addItem(wetSponge)) {
-                    event.getEntity().drop(wetSponge, true);
+                    event.getEntity().drop(wetSponge, true, Prediction.PREDICTED);
                 }
             }
             if (living instanceof Rabbit rabbit && event.getItemStack().getItem() == AMItemRegistry.MUNGAL_SPORES.get()
                     && AMConfig.bunfungusTransformation) {
                 final var random = ThreadLocalRandom.current();
                 if (!event.getEntity().level().isClientSide() && random.nextFloat() < 0.15F) {
-                    final EntityBunfungus bunfungus = rabbit.convertTo(AMEntityRegistry.BUNFUNGUS.get(), true);
+                    final EntityBunfungus bunfungus = rabbit.convertTo(AMEntityRegistry.BUNFUNGUS.get(),
+                            ConversionParams.single(rabbit, true, false), EntitySpawnReason.CONVERSION, null);
                     if (bunfungus != null) {
                         event.getEntity().level().addFreshEntity(bunfungus);
                         bunfungus.setTransformsIn(EntityBunfungus.MAX_TRANSFORM_TIME);
@@ -471,14 +429,14 @@ public class ServerEvents {
             stack = event.getEntity().getItemBySlot(EquipmentSlot.MAINHAND);
         }
         if (RainbowUtil.getRainbowType(event.getEntity()) > 0 && (stack.is(Items.SPONGE))) {
-            event.getEntity().swing(InteractionHand.MAIN_HAND);
+            event.getEntity().swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
             RainbowUtil.setRainbowType(event.getEntity(), 0);
             if (!event.getEntity().isCreative()) {
                 stack.shrink(1);
             }
             ItemStack wetSponge = new ItemStack(Items.WET_SPONGE);
             if (!event.getEntity().addItem(wetSponge)) {
-                event.getEntity().drop(wetSponge, true);
+                event.getEntity().drop(wetSponge, true, Prediction.PREDICTED);
             }
         }
     }
@@ -486,7 +444,7 @@ public class ServerEvents {
     @SubscribeEvent
     public static void onUseItemOnBlock(PlayerInteractEvent.RightClickBlock event) {
         if (AlexsMobs.isAprilFools() && event.getItemStack().is(Items.STICK)
-                && !event.getEntity().getCooldowns().isOnCooldown(Items.STICK)) {
+                && !event.getEntity().getCooldowns().isOnCooldown(event.getItemStack())) {
             BlockState state = event.getEntity().level().getBlockState(event.getPos());
             boolean flag = false;
             if (state.is(Blocks.SAND)) {
@@ -501,8 +459,8 @@ public class ServerEvents {
             if (flag) {
                 event.setCanceled(true);
                 event.getEntity().gameEvent(GameEvent.BLOCK_PLACE);
-                event.getEntity().playSound(SoundEvents.SAND_BREAK, 1, 1);
-                event.getEntity().getCooldowns().addCooldown(Items.STICK, 30);
+                event.getEntity().playSound(SoundEvents.SAND.breakSound().orElseThrow(), 1, 1);
+                event.getEntity().getCooldowns().addCooldown(event.getItemStack(), 30);
                 event.setCancellationResult(InteractionResult.SUCCESS);
             }
         }
@@ -550,7 +508,7 @@ public class ServerEvents {
                         elephant.setChested(true);
                         if (!event.getLevel().isClientSide()) {
                             trader.level().addFreshEntity(elephant);
-                            trader.startRiding(elephant, true);
+                            trader.startRiding(elephant, true, true);
                         }
                         elephant.addElephantLoot(null, RAND.nextInt());
                     }
@@ -839,7 +797,7 @@ public class ServerEvents {
                     if (flag) {
                         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
                             EquipmentSlot slot = event.getEntity().getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
-                            event.getEntity().getUseItem().hurtAndBreak(1, serverPlayer.serverLevel(), serverPlayer,
+                            event.getEntity().getUseItem().hurtAndBreak(1, serverPlayer.level(), serverPlayer,
                                     item -> serverPlayer.onEquippedItemBroken(item, slot));
                         }
                     }
@@ -858,9 +816,10 @@ public class ServerEvents {
     }
 
     @SubscribeEvent
-    public static void onAddReloadListener(AddReloadListenerEvent event) {
+    public static void onAddReloadListener(AddServerReloadListenersEvent event) {
         AlexsMobs.LOGGER.info("Adding datapack listener capsid_recipes");
-        event.addListener(AlexsMobs.PROXY.getCapsidRecipeManager());
+        event.addListener(net.minecraft.resources.Identifier.fromNamespaceAndPath(AlexsMobs.MODID, "capsid_recipes"),
+                AlexsMobs.PROXY.getCapsidRecipeManager());
     }
 
     // Bald Eagle kill challenge - TamableAnimal gives kill credit to owner, not the pet
@@ -877,4 +836,3 @@ public class ServerEvents {
     }
 
 }
-
