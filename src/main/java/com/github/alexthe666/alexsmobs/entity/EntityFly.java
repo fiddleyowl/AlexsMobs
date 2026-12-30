@@ -27,7 +27,6 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.AirAndWaterRandomPos;
 import net.minecraft.world.entity.ai.util.HoverRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.player.Player;
@@ -51,7 +50,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.stream.Stream;
 
-public class EntityFly extends Animal implements FlyingAnimal {
+public class EntityFly extends Animal {
 
     private int conversionTime = 0;
     private static final EntityDataAccessor<Boolean> NO_DESPAWN = SynchedEntityData.defineId(EntityFly.class, EntityDataSerializers.BOOLEAN);
@@ -59,10 +58,10 @@ public class EntityFly extends Animal implements FlyingAnimal {
     protected EntityFly(EntityType<? extends Animal> type, Level worldIn) {
         super(type, worldIn);
         this.moveControl = new FlyingMoveControl(this, 20, true);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.WATER_BORDER, 16.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
+        this.setPathfindingMalus(PathType.AVOID_IN_AIR, -1.0F);
         this.setPathfindingMalus(PathType.FENCE, -1.0F);
     }
 
@@ -148,7 +147,7 @@ public class EntityFly extends Animal implements FlyingAnimal {
 
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(2, new TemptGoal(this, 1.25D, Ingredient.fromValues(Stream.of(new Ingredient.TagValue(AMTagRegistry.FLY_BREEDABLES), new Ingredient.TagValue(AMTagRegistry.FLY_FOODSTUFFS))), false));
+        this.goalSelector.addGoal(2, new TemptGoal(this, 1.25D, stack -> stack.is(AMTagRegistry.FLY_BREEDABLES) || stack.is(AMTagRegistry.FLY_FOODSTUFFS), false));
         this.goalSelector.addGoal(3, new FollowParentGoal(this, 1.25D));
         this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Spider.class, 6.0F, 1.0D, 1.2D));
         this.goalSelector.addGoal(4, new AnnoyZombieGoal());
@@ -164,7 +163,6 @@ public class EntityFly extends Animal implements FlyingAnimal {
         };
         flyingpathnavigator.setCanOpenDoors(false);
         flyingpathnavigator.setCanFloat(false);
-        flyingpathnavigator.setCanPassDoors(true);
         return flyingpathnavigator;
     }
 
@@ -176,7 +174,7 @@ public class EntityFly extends Animal implements FlyingAnimal {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
         fallDistance = 0;
     }
 
@@ -196,7 +194,7 @@ public class EntityFly extends Animal implements FlyingAnimal {
                 EntityCrimsonMosquito mosquito = AMEntityRegistry.CRIMSON_MOSQUITO.get().create(level(), EntitySpawnReason.CONVERSION);
                 mosquito.copyPosition(this);
                 if(!this.level().isClientSide()){
-                    mosquito.finalizeSpawn((ServerLevelAccessor)level(), level().getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.CONVERSION, null);
+                    mosquito.finalizeSpawn((ServerLevelAccessor)level(), ((ServerLevelAccessor) level()).getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.CONVERSION, null);
                 }
                 level().addFreshEntity(mosquito);
                 mosquito.onSpawnFromFly();
@@ -244,8 +242,12 @@ public class EntityFly extends Animal implements FlyingAnimal {
         return fly;
     }
 
-    @Override
     public boolean isFlying() {
+        return true;
+    }
+
+    @Override
+    protected boolean omnidirectionalAirMover() {
         return true;
     }
 

@@ -17,8 +17,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.BlockItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -33,7 +34,7 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
+import net.minecraft.world.entity.animal.feline.CatSoundVariants;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -60,7 +61,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
-public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAnimal {
+public class EntityFlutter extends TamableAnimal implements IFollower {
 
     private static final EntityDataAccessor<Float> FLUTTER_PITCH = SynchedEntityData.defineId(EntityFlutter.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(EntityFlutter.class, EntityDataSerializers.BOOLEAN);
@@ -124,7 +125,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
         super.registerGoals();
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new FlyAwayFromTarget(this));
-        this.goalSelector.addGoal(2, new TameableAITempt(this, 1.1D, Ingredient.of(AMTagRegistry.FLUTTER_BREEDABLES), false) {
+        this.goalSelector.addGoal(2, new TameableAITempt(this, 1.1D, stack -> stack.is(AMTagRegistry.FLUTTER_BREEDABLES), false) {
             @Override
             public boolean shouldFollowAM(LivingEntity le) {
                 return EntityFlutter.this.canEatFlower(le.getMainHandItem()) || EntityFlutter.this.canEatFlower(le.getOffhandItem()) || super.shouldFollowAM(le);
@@ -155,7 +156,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     @Override
@@ -189,6 +190,11 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
 
     public boolean isFlying() {
         return this.entityData.get(FLYING);
+    }
+
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
     }
 
     public void setFlying(boolean flying) {
@@ -408,20 +414,20 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
                 this.level().broadcastEntityEvent(this, (byte) 6);
             }
             return InteractionResult.SUCCESS;
-        } else if (!isTame() && itemstack.is(ItemTags.FLOWERS)) {
+        } else if (!isTame() && itemstack.is(BlockItemTags.FLOWERS.item())) {
             this.gameEvent(GameEvent.ENTITY_INTERACT);
             this.playSound(AMSoundRegistry.FLUTTER_NO.get(), this.getSoundVolume(), this.getVoicePitch());
             this.entityData.set(SHAKING_HEAD_TICKS, 20);
         }
-        if (isTame() && itemstack.is(ItemTags.FLOWERS) && this.getHealth() < this.getMaxHealth()) {
+        if (isTame() && itemstack.is(BlockItemTags.FLOWERS.item()) && this.getHealth() < this.getMaxHealth()) {
             this.usePlayerItem(player, hand, itemstack);
             this.gameEvent(GameEvent.EAT);
-            this.playSound(SoundEvents.CAT_EAT, this.getSoundVolume(), this.getVoicePitch());
+            SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().eatSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
             this.heal(5);
             return InteractionResult.SUCCESS;
         }
         InteractionResult interactionresult = itemstack.interactLivingEntity(player, this, hand);
-        if (interactionresult != InteractionResult.SUCCESS && type != InteractionResult.SUCCESS && isTame() && isOwnedBy(player) && !isFood(itemstack) && !itemstack.is(ItemTags.FLOWERS)) {
+        if (interactionresult != InteractionResult.SUCCESS && type != InteractionResult.SUCCESS && isTame() && isOwnedBy(player) && !isFood(itemstack) && !itemstack.is(BlockItemTags.FLOWERS.item())) {
             if (item == Items.FLOWER_POT && !this.isPotted()) {
                 this.setPotted(true);
                 return InteractionResult.SUCCESS;
@@ -434,7 +440,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
             } else if(this.isPotted() && player.isShiftKeyDown()){
                 ItemStack fish = getFishBucket();
                 if (!player.addItem(fish)) {
-                    player.drop(fish, false);
+                    player.drop(fish, false, Prediction.PREDICTED);
                 }
                 this.remove(RemovalReason.DISCARDED);
                 return InteractionResult.SUCCESS;
@@ -490,7 +496,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
         }
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (this.isTame()) {
             LivingEntity livingentity = this.getOwner();
             if (entityIn == livingentity) {
@@ -503,7 +509,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
                 return livingentity.isAlliedTo(entityIn);
             }
         }
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     public void addAdditionalSaveData(ValueOutput compound) {
@@ -629,7 +635,7 @@ public class EntityFlutter extends TamableAnimal implements IFollower, FlyingAni
     }
 
     public boolean canEatFlower(ItemStack stack) {
-        return !hasEatenFlower(stack) && stack.is(ItemTags.FLOWERS);
+        return !hasEatenFlower(stack) && stack.is(BlockItemTags.FLOWERS.item());
     }
 
     private void setupShooting() {

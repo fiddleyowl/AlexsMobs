@@ -49,7 +49,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -130,14 +130,14 @@ public class EntityAnaconda extends Animal implements ISemiAquatic {
         this.goalSelector.addGoal(2, new AIMelee());
         this.goalSelector.addGoal(3, new AnimalAIFindWater(this));
         this.goalSelector.addGoal(3, new AnimalAILeaveWater(this));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.25D, Ingredient.of(AMTagRegistry.ANACONDA_FOODSTUFFS), false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.25D, stack -> stack.is(AMTagRegistry.ANACONDA_FOODSTUFFS), false));
         this.goalSelector.addGoal(5, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(6, new FollowParentGoal(this, 1.1D));
         this.goalSelector.addGoal(7, new AnimalAIWanderRanged(this, 60, 1.0D, 14, 7));
         this.goalSelector.addGoal(8, new SemiAquaticAIRandomSwimming(this, 1.5D, 7));
         this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 25F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal(this, LivingEntity.class, 200, false, false, AMEntityRegistry.buildPredicateFromTag(AMTagRegistry.ANACONDA_TARGETS)));
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal(this, LivingEntity.class, 200, false, false, (entity, level) -> entity.isAlive() && entity.is(AMTagRegistry.ANACONDA_TARGETS)));
         this.targetSelector.addGoal(2, new EntityAINearestTarget3D(this, Player.class, 110, false, true, null) {
             public boolean canUse() {
                 return !isBaby() && passiveFor == 0 && level().getDifficulty() != Difficulty.PEACEFUL && !EntityAnaconda.this.isInLove() && super.canUse();
@@ -429,7 +429,7 @@ public class EntityAnaconda extends Animal implements ISemiAquatic {
         return Mth.wrapDegrees(d0 + d1 * partialTicks);
     }
 
-    public float getScale() {
+    protected float sanitizeScale(float scale) {
         return this.isBaby() ? 0.75F : 1.0F;
     }
 
@@ -474,7 +474,7 @@ public class EntityAnaconda extends Animal implements ISemiAquatic {
     private float calcPartRotation(int i) {
         final float f = 1 - (this.strangleProgress * 0.2F);
         final float strangleIntensity = (float) (Math.clamp(strangleTimer * 3, 0, 100F) * (1.0F + 0.2F * Math.sin(0.15F * strangleTimer)));
-        return (float) (40 * -Math.sin(this.walkDist * 3 - (i))) * f + this.strangleProgress * 0.2F * i * strangleIntensity;
+        return (float) (40 * -Math.sin(this.moveDist * 3 - (i))) * f + this.strangleProgress * 0.2F * i * strangleIntensity;
     }
 
     @Nullable
@@ -532,7 +532,7 @@ public class EntityAnaconda extends Animal implements ISemiAquatic {
         if(entity instanceof LivingEntity living){
             final TagValueOutput emptyNbt = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, living.registryAccess());
             ((LivingEntityAccessor) living).alexsmobs$addAdditionalSaveData(emptyNbt);
-            emptyNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.identifier().toString());
+            emptyNbt.putString("DeathLootTable", LootTable.EMPTY.getLootTableId().toString());
             ((LivingEntityAccessor) living).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, living.registryAccess(), emptyNbt.buildResult()));
 
             if (this.getChild() instanceof EntityAnacondaPart)

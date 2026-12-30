@@ -19,11 +19,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -54,9 +55,9 @@ public class EntityBoneSerpentPart extends LivingEntity implements IHurtableMult
         this.offsetY = offsetY;
     }
 
-    public boolean startRiding(Entity entityIn) {
-        if(!(entityIn instanceof AbstractMinecart || entityIn instanceof Boat)){
-            return super.startRiding(entityIn);
+    public boolean startRiding(Entity entityToRide, boolean force, boolean sendEventAndTriggers) {
+        if(!(entityToRide instanceof AbstractMinecart || entityToRide instanceof AbstractBoat)){
+            return super.startRiding(entityToRide, force, sendEventAndTriggers);
         }
         return false;
     }
@@ -165,11 +166,6 @@ public class EntityBoneSerpentPart extends LivingEntity implements IHurtableMult
     }
 
     @Override
-    public boolean is(net.minecraft.world.entity.Entity entity) {
-        return this == entity || this.getParent() == entity;
-    }
-
-    @Override
     public boolean isPickable() {
         return true;
     }
@@ -187,10 +183,10 @@ public class EntityBoneSerpentPart extends LivingEntity implements IHurtableMult
         }
     }
 
-    public InteractionResult interact(Player player, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 vec3) {
         Entity parent = getParent();
 
-        return parent != null ? parent.interact(player, hand) : InteractionResult.PASS;
+        return parent != null ? parent.interact(player, hand, vec3) : InteractionResult.PASS;
     }
 
     @Override
@@ -201,11 +197,6 @@ public class EntityBoneSerpentPart extends LivingEntity implements IHurtableMult
             AlexsMobs.sendMSGToAll(new MessageHurtMultipart(this.getId(), parent.getId(), damage * this.damageMultiplier));
         }
         return prev;
-    }
-
-    @Override
-    public Iterable<ItemStack> getArmorSlots() {
-        return ImmutableList.of();
     }
 
     @Override

@@ -125,7 +125,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
         this.goalSelector.addGoal(3, new AITackle());
         this.goalSelector.addGoal(4, new AILandOnGlove());
         this.goalSelector.addGoal(5, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(6, new TemptGoal(this, 1.1D, Ingredient.fromValues(Stream.of(new Ingredient.TagValue(AMTagRegistry.BALD_EAGLE_TAMEABLES), new Ingredient.TagValue(AMTagRegistry.BALD_EAGLE_FOODSTUFFS))), false));
+        this.goalSelector.addGoal(6, new TemptGoal(this, 1.1D, stack -> stack.is(AMTagRegistry.BALD_EAGLE_TAMEABLES) || stack.is(AMTagRegistry.BALD_EAGLE_FOODSTUFFS), false));
         this.goalSelector.addGoal(7, new AIWanderIdle());
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0F) {
             @Override
@@ -166,7 +166,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
         return AMEntityRegistry.rollSpawn(AMConfig.baldEagleSpawnRolls, this.getRandom(), spawnReasonIn);
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (this.isTame()) {
             LivingEntity livingentity = this.getOwner();
             if (entityIn == livingentity) {
@@ -180,7 +180,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
             }
         }
 
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     public boolean isFood(ItemStack stack) {
@@ -394,7 +394,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                 boardingCooldown = 30;
                 this.setLaunched(false);
                 this.ejectPassengers();
-                this.startRiding(player, true);
+                this.startRiding(player, true, true);
                 if (!this.level().isClientSide()) {
                     AlexsMobs.sendMSGToAll(new MessageMosquitoMountPlayer(this.getId(), player.getId()));
                 }
@@ -628,7 +628,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public Vec3 getBlockInViewAway(Vec3 fleePos, float radiusAdd) {
@@ -1158,7 +1158,7 @@ public class EntityBaldEagle extends TamableAnimal implements IFollower, IFalcon
                                 living.yBodyRot = eagle.yBodyRot + 90F;
                             }
                             target.setPos(eagle.getX() + extraX, eagle.getY() - 0.4F + target.getBbHeight() * 0.45F, eagle.getZ() + extraZ);
-                            target.startRiding(eagle, true);
+                            target.startRiding(eagle, true, true);
                         } else {
                             target.hurt(eagle.damageSources().mobAttack(eagle), 5);
                             eagle.setFlying(false);

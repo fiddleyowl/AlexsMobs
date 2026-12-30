@@ -11,9 +11,11 @@ import com.github.alexthe666.alexsmobs.misc.AMTagRegistry;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import com.github.alexthe666.citadel.server.entity.IMultipartEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
@@ -37,7 +39,8 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -148,7 +151,7 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
         if (this.canDespawn()) {
             this.despawnDelay = this.despawnDelay - 1;
             if (this.despawnDelay <= 0) {
-                this.dropLeash(true, false);
+                this.removeLeash();
                 this.remove(RemovalReason.DISCARDED);
             }
         }
@@ -240,7 +243,7 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new AIBreathe());
-        this.goalSelector.addGoal(1, new TryFindWaterGoal(this));
+        this.goalSelector.addGoal(1, new TryFindLiquidGoal(this, FluidTags.WATER));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(3, new AnimalAIFollowParentRanged(this, 1.1F, 32, 10));
         this.goalSelector.addGoal(4, new AnimalAIRandomSwimming(this, 0.6D, 10, 24, true) {
@@ -250,7 +253,7 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
         });
         this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 20.0F));
-        this.goalSelector.addGoal(7, new FollowBoatGoal(this));
+        this.goalSelector.addGoal(7, new FollowPlayerRiddenEntityGoal(this, AbstractBoat.class));
         this.targetSelector.addGoal(1, (new AnimalAIHurtByTargetNotBaby(this).setAlertOthers()));
         this.targetSelector.addGoal(2, new EntityAINearestTarget3D(this, LivingEntity.class, 30, false, true, AMEntityRegistry.buildPredicateFromTag(AMTagRegistry.CACHALOT_WHALE_TARGETS)) {
             public boolean canUse() {
@@ -263,8 +266,8 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
         return new WaterBoundPathNavigation(this, worldIn);
     }
 
-    public void customServerAiStep() {
-        super.customServerAiStep();
+    public void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         breakBlock();
     }
 
@@ -441,7 +444,7 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
             this.whaleSpeedMod = 0;
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.5, 1F, 0.5));
             if (EntityFluidHelper.isInWaterOrBubble(this)) {
-                Player entity = this.level().getNearestPlayer(REWARD_PLAYER_PREDICATE, this);
+                Player entity = ((ServerLevel) this.level()).getNearestPlayer(REWARD_PLAYER_PREDICATE, this);
                 if (this.getLastHurtByMob() != entity) {
                     rewardPlayer = entity;
                 }
@@ -690,9 +693,9 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
                                         target.hurt(this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
                                     }
                                     this.setCharging(false);
-                                    if (target.getVehicle() instanceof final Boat boat) {
+                                    if (target.getVehicle() instanceof final AbstractBoat boat) {
                                         for (int i = 0; i < 3; ++i) {
-                                            this.spawnAtLocation(dropLevel, boat.getVariant().getPlanks());
+                                            this.spawnAtLocation(dropLevel, this.getBoatPlanks(boat));
                                         }
                                         for (int j = 0; j < 2; ++j) {
                                             this.spawnAtLocation(dropLevel, Items.STICK);
@@ -760,8 +763,26 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
         }
     }
 
+    private Item getBoatPlanks(AbstractBoat boat) {
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(boat.getPickResult().getItem());
+        if (itemId != null) {
+            String wood = itemId.getPath();
+            for (String suffix : new String[]{"_chest_boat", "_chest_raft", "_boat", "_raft"}) {
+                if (wood.endsWith(suffix)) {
+                    wood = wood.substring(0, wood.length() - suffix.length());
+                    break;
+                }
+            }
+            Item planks = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(itemId.getNamespace(), wood + "_planks"));
+            if (planks != null) {
+                return planks;
+            }
+        }
+        return Items.OAK_PLANKS;
+    }
+
     private boolean isSleepTime() {
-        final long time = level().getDayTime();
+        final long time = level().getOverworldClockTime();
         return time > 18000 && time < 22812 && EntityFluidHelper.isInWaterOrBubble(this);
     }
 

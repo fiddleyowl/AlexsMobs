@@ -106,7 +106,7 @@ public class EntityBananaSlug extends Animal {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     protected void onInsideBlock(BlockState state) {
@@ -160,7 +160,7 @@ public class EntityBananaSlug extends Animal {
 
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new TemptGoal(this, 1.0D, Ingredient.of(AMTagRegistry.BANANA_SLUG_BREEDABLES), false));
+        this.goalSelector.addGoal(2, new TemptGoal(this, 1.0D, stack -> stack.is(AMTagRegistry.BANANA_SLUG_BREEDABLES), false));
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new AnimalAIWanderRanged(this, 40, 1.0D, 10, 7));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 5.0F));
@@ -309,7 +309,7 @@ public class EntityBananaSlug extends Animal {
     public void calculateEntityAnimation( boolean flying) {
         float f1 = (float)Mth.length(this.getX() - this.xo, 0.5F * (this.getY() - this.yo), this.getZ() - this.zo);
         float f2 = Math.min(f1 * 16.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Nullable

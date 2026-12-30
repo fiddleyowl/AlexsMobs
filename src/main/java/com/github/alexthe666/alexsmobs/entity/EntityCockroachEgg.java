@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
@@ -23,11 +24,11 @@ public class EntityCockroachEgg extends ThrowableItemProjectile {
     }
 
     public EntityCockroachEgg(Level worldIn, LivingEntity throwerIn) {
-        super(AMEntityRegistry.COCKROACH_EGG.get(), throwerIn, worldIn);
+        super(AMEntityRegistry.COCKROACH_EGG.get(), throwerIn, worldIn, new ItemStack(AMItemRegistry.COCKROACH_OOTHECA.get()));
     }
 
     public EntityCockroachEgg(Level worldIn, double x, double y, double z) {
-        super(AMEntityRegistry.COCKROACH_EGG.get(), x, y, z, worldIn);
+        super(AMEntityRegistry.COCKROACH_EGG.get(), x, y, z, worldIn, new ItemStack(AMItemRegistry.COCKROACH_OOTHECA.get()));
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -49,7 +50,7 @@ public class EntityCockroachEgg extends ThrowableItemProjectile {
                 final EntityCockroach croc = AMEntityRegistry.COCKROACH.get().create(this.level(), EntitySpawnReason.TRIGGERED);
                 croc.setAge(-24000);
                 croc.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-                croc.finalizeSpawn((ServerLevel)level(), level().getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.TRIGGERED, (SpawnGroupData)null);
+                croc.finalizeSpawn((ServerLevel)level(), ((ServerLevel) level()).getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.TRIGGERED, (SpawnGroupData)null);
                 croc.setHomeTo(this.blockPosition(), 20);
                 this.level().addFreshEntity(croc);
             }

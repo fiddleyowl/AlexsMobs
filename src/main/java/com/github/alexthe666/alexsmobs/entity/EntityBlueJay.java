@@ -95,10 +95,10 @@ public class EntityBlueJay extends Animal implements ITargetsDroppedItems{
 
     protected EntityBlueJay(EntityType<? extends Animal> animal, Level level) {
         super(animal, level);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.WATER_BORDER, 16.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
+        this.setPathfindingMalus(PathType.AVOID_IN_AIR, -1.0F);
         this.setPathfindingMalus(PathType.FENCE, -1.0F);
         switchNavigator(false);
     }
@@ -109,7 +109,7 @@ public class EntityBlueJay extends Animal implements ITargetsDroppedItems{
         this.goalSelector.addGoal(1, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(2, new BlueJayAIMelee(this));
         this.goalSelector.addGoal(3, new FollowParentGoal(this, 1D));
-        this.goalSelector.addGoal(4, new FlyingAITempt(this, 1.0D, Ingredient.of(AMTagRegistry.BLUE_JAY_FOODSTUFFS), false));
+        this.goalSelector.addGoal(4, new FlyingAITempt(this, 1.0D, stack -> stack.is(AMTagRegistry.BLUE_JAY_FOODSTUFFS), false));
         this.goalSelector.addGoal(5, new AIFollowFeederOrRaccoon());
         this.goalSelector.addGoal(6, new AIFlyIdle());
         this.goalSelector.addGoal(7, new AIScatter());
@@ -146,7 +146,7 @@ public class EntityBlueJay extends Animal implements ITargetsDroppedItems{
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     @Override
@@ -351,7 +351,7 @@ public class EntityBlueJay extends Animal implements ITargetsDroppedItems{
         return position;
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if(this.getRaccoonUUID() != null){
             if(entityIn instanceof EntityRaccoon && this.getRaccoonUUID().equals(entityIn.getUUID())) {
                 return true;
@@ -362,7 +362,7 @@ public class EntityBlueJay extends Animal implements ITargetsDroppedItems{
                 }
             }
         }
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     public Vec3 getBlockGrounding(Vec3 fleePos) {
@@ -930,7 +930,7 @@ public class EntityBlueJay extends Animal implements ITargetsDroppedItems{
                     EntityBlueJay.this.getMoveControl().setWantedPosition(this.following.getX(), this.following.getY(), this.following.getZ(), 1);
                 }
                 if(dist < 1F && raccoon.getPassengers().isEmpty()){
-                    EntityBlueJay.this.startRiding(raccoon, false);
+                    EntityBlueJay.this.startRiding(raccoon, false, true);
                 }
             }
         }

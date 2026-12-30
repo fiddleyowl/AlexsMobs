@@ -29,7 +29,7 @@ import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
+import net.minecraft.world.entity.animal.feline.CatSoundVariants;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -51,7 +51,7 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 import java.util.EnumSet;
 
-public class EntityEndergrade extends Animal implements FlyingAnimal {
+public class EntityEndergrade extends Animal {
 
     private static final EntityDataAccessor<Integer> BITE_TICK = SynchedEntityData.defineId(EntityEndergrade.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SADDLED = SynchedEntityData.defineId(EntityEndergrade.class, EntityDataSerializers.BOOLEAN);
@@ -114,7 +114,7 @@ public class EntityEndergrade extends Animal implements FlyingAnimal {
                 EntityEndergrade.this.stopWandering = false;
             }
         });
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.1D, Ingredient.of(AMTagRegistry.ENDERGRADE_BREEDABLES), false) {
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.1D, stack -> stack.is(AMTagRegistry.ENDERGRADE_BREEDABLES), false) {
             public void start() {
                 super.start();
                 EntityEndergrade.this.stopWandering = true;
@@ -125,7 +125,7 @@ public class EntityEndergrade extends Animal implements FlyingAnimal {
                 EntityEndergrade.this.stopWandering = false;
             }
         });
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.1D, Ingredient.of(AMTagRegistry.ENDERGRADE_FOLLOWS), false) {
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.1D, stack -> stack.is(AMTagRegistry.ENDERGRADE_FOLLOWS), false) {
             public void start() {
                 super.start();
                 EntityEndergrade.this.stopWandering = true;
@@ -264,7 +264,7 @@ public class EntityEndergrade extends Animal implements FlyingAnimal {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     private BlockPos getGroundPosition(BlockPos radialPos) {
@@ -288,7 +288,7 @@ public class EntityEndergrade extends Animal implements FlyingAnimal {
 
     public void onGetItem(ItemEntity targetEntity) {
         this.gameEvent(GameEvent.EAT);
-        this.playSound(SoundEvents.CAT_EAT, this.getSoundVolume(), this.getVoicePitch());
+        SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().eatSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
         this.heal(5);
     }
 
@@ -351,8 +351,12 @@ public class EntityEndergrade extends Animal implements FlyingAnimal {
         return baseSpeed;
     }
 
-    @Override
     public boolean isFlying() {
+        return true;
+    }
+
+    @Override
+    protected boolean omnidirectionalAirMover() {
         return true;
     }
 

@@ -120,7 +120,7 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.1D));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0D, Ingredient.of(AMTagRegistry.COCKROACH_FOODSTUFFS), false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0D, stack -> stack.is(AMTagRegistry.COCKROACH_FOODSTUFFS), false));
         this.goalSelector.addGoal(4, new AvoidEntityGoal(this, EntityCentipedeHead.class, 16, 1.3D, 1.0D));
         this.goalSelector.addGoal(4, new AvoidEntityGoal(this, Player.class, 8, 1.3D, 1.0D) {
             public boolean canUse() {
@@ -174,9 +174,14 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
         }
     }
 
-    @Nullable
-    protected ResourceKey<LootTable> getDefaultLootTable() {
-        return this.hasMaracas() ? this.isHeadless() ? MARACA_HEADLESS_LOOT : MARACA_LOOT : super.getDefaultLootTable();
+    @Override
+    protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
+        ResourceKey<LootTable> variant = this.hasMaracas() ? this.isHeadless() ? MARACA_HEADLESS_LOOT : MARACA_LOOT : null;
+        if (variant != null && this.getLootTable().filter(key -> !key.equals(this.getType().getDefaultLootTable().orElse(null))).isEmpty()) {
+            this.dropFromLootTable(level, source, playerKilled, variant);
+        } else {
+            super.dropFromLootTable(level, source, playerKilled);
+        }
     }
 
     public float getWalkTargetValue(BlockPos pos, LevelReader worldIn) {
@@ -381,7 +386,7 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
     }
 
     @Override
-    public void shear(SoundSource category) {
+    public void shear(ServerLevel level, SoundSource category, ItemStack tool) {
         this.hurt(damageSources().generic(), 0F);
         level().playSound(null, this, SoundEvents.SHEEP_SHEAR, category, 1.0F, 1.0F);
         this.gameEvent(GameEvent.ENTITY_INTERACT);

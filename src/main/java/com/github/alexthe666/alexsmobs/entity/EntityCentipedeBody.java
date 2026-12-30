@@ -18,7 +18,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.Fluid;
@@ -159,11 +159,6 @@ public class EntityCentipedeBody extends Mob implements IHurtableMultipart {
     }
 
     @Override
-    public boolean is(net.minecraft.world.entity.Entity entity) {
-        return this == entity || this.getParent() == entity;
-    }
-
-    @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         final Entity parent = getParent();
         final boolean prev = parent != null && parent.hurtServer(level, source, damage * this.damageMultiplier);
@@ -186,9 +181,9 @@ public class EntityCentipedeBody extends Mob implements IHurtableMultipart {
         }
     }
 
-    public boolean startRiding(Entity entityIn) {
-        if(!(entityIn instanceof AbstractMinecart || entityIn instanceof Boat)){
-            return super.startRiding(entityIn);
+    public boolean startRiding(Entity entityToRide, boolean force, boolean sendEventAndTriggers) {
+        if(!(entityToRide instanceof AbstractMinecart || entityToRide instanceof AbstractBoat)){
+            return super.startRiding(entityToRide, force, sendEventAndTriggers);
         }
         return false;
     }

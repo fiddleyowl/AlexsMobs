@@ -45,7 +45,6 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
@@ -59,6 +58,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 import javax.annotation.Nullable;
 import java.util.UUID;
@@ -90,12 +90,12 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
     private int sittingTime = 0;
     private int maxSitTime = 75;
     private int eatingTime = 0;
-    private int angerTime;
-    private UUID angerTarget;
+    private long angerEndTime;
+    private EntityReference<LivingEntity> angerTarget;
     private int honeyedTime;
     @Nullable
     private UUID salmonThrowerID = null;
-    private static final Ingredient TEMPTATION_ITEMS = Ingredient.of(AMTagRegistry.GORILLA_FOODSTUFFS);
+    private static final Predicate<ItemStack> TEMPTATION_ITEMS = stack -> stack.is(AMTagRegistry.GORILLA_FOODSTUFFS);
     public int timeUntilNextFur = this.random.nextInt(24000) + 24000;
     protected static final EntityDimensions STANDING_SIZE = EntityDimensions.scalable(1.7F,  2.75F);
     private boolean recalcSize = false;
@@ -175,22 +175,23 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
     }
 
     public void startPersistentAngerTimer() {
-        this.setRemainingPersistentAngerTime(angerLogic.sample(this.random));
+        this.setTimeToRemainAngry(angerLogic.sample(this.random));
     }
 
-    public int getRemainingPersistentAngerTime() {
-        return this.angerTime;
+    public long getPersistentAngerEndTime() {
+        return this.angerEndTime;
     }
 
-    public void setRemainingPersistentAngerTime(int time) {
-        this.angerTime = time;
+    public void setPersistentAngerEndTime(long endTime) {
+        this.angerEndTime = endTime;
     }
 
-    public UUID getPersistentAngerTarget() {
+    @Nullable
+    public EntityReference<LivingEntity> getPersistentAngerTarget() {
         return this.angerTarget;
     }
 
-    public void setPersistentAngerTarget(@Nullable UUID target) {
+    public void setPersistentAngerTarget(@Nullable EntityReference<LivingEntity> target) {
         this.angerTarget = target;
     }
 
@@ -221,8 +222,8 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
         this.targetSelector.addGoal(4, new CreatureAITargetItems(this, false));
         this.targetSelector.addGoal(5, new EntityGrizzlyBear.AttackPlayerGoal());
         this.targetSelector.addGoal(6, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::isAngryAt));
-        this.targetSelector.addGoal(7, new NonTameRandomTargetGoal<>(this, Fox.class, false, (Predicate<LivingEntity>)null));
-        this.targetSelector.addGoal(8, new NonTameRandomTargetGoal<>(this, Wolf.class, false, (Predicate<LivingEntity>)null));
+        this.targetSelector.addGoal(7, new NonTameRandomTargetGoal<>(this, Fox.class, false, null));
+        this.targetSelector.addGoal(8, new NonTameRandomTargetGoal<>(this, Wolf.class, false, null));
         this.targetSelector.addGoal(7, new ResetUniversalAngerTargetGoal<>(this, false));
     }
 
@@ -287,17 +288,17 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
             this.permSnow = true;
             this.setSnowy(true);
             this.gameEvent(GameEvent.ENTITY_INTERACT);
-            this.playSound(SoundEvents.SNOW_PLACE, this.getSoundVolume(), this.getVoicePitch());
+            SoundEvents.SNOW.placeSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
             return InteractionResult.SUCCESS;
         }
-        if(item instanceof ShovelItem && this.isSnowy() && !this.level().isClientSide()){
+        if(itemstack.canPerformAction(ItemAbilities.SHOVEL_DIG) && this.isSnowy() && !this.level().isClientSide()){
             this.permSnow = false;
             if(!player.isCreative()){
                 if (itemstack.isDamageableItem()) itemstack.setDamageValue(itemstack.getDamageValue() + 1);
             }
             this.setSnowy(false);
             this.gameEvent(GameEvent.ENTITY_INTERACT);
-            this.playSound(SoundEvents.SNOW_BREAK, this.getSoundVolume(), this.getVoicePitch());
+            SoundEvents.SNOW.breakSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
             return InteractionResult.SUCCESS;
         }
         InteractionResult interactionresult = itemstack.interactLivingEntity(player, this, hand);
@@ -431,7 +432,7 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
                     if(stack.is(AMTagRegistry.GRIZZLY_TAMEABLES) && !this.isTame() && this.salmonThrowerID != null){
                        if(getRandom().nextFloat() < 0.3F){
                            this.setTame(true, true);
-                           this.setOwnerUUID(this.salmonThrowerID);
+                           this.setOwnerReference(EntityReference.of(this.salmonThrowerID));
                            Player player = level().getPlayerByUUID(salmonThrowerID);
                            if (player instanceof ServerPlayer) {
                                CriteriaTriggers.TAME_ANIMAL.trigger((ServerPlayer)player, this);
@@ -571,11 +572,11 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
         } else if (world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, position).getY() > position.getY()) {
             return false;
         } else {
-            return world.getBiome(position).value().getPrecipitationAt(position) == Biome.Precipitation.SNOW;
+            return world.getBiome(position).value().getPrecipitationAt(position, world.getSeaLevel()) == Biome.Precipitation.SNOW;
         }
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (this.isTame()) {
             LivingEntity livingentity = this.getOwner();
             if (entityIn == livingentity) {
@@ -589,7 +590,7 @@ public class EntityGrizzlyBear extends TamableAnimal implements NeutralMob, IAni
             }
         }
 
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     public void setOrderedToSit(boolean sit) {

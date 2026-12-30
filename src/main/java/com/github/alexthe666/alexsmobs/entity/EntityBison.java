@@ -32,13 +32,13 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.cow.CowSoundVariants;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -51,6 +51,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import org.jetbrains.annotations.Nullable;
@@ -109,7 +110,7 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
     }
 
     protected void playStepSound(BlockPos p_28301_, BlockState p_28302_) {
-        this.playSound(SoundEvents.COW_STEP, 0.1F, 1.0F);
+        SoundEvents.COW_SOUNDS.get(CowSoundVariants.SoundSet.CLASSIC).stepSound().ifPresent(sound -> this.playSound(sound, 0.1F, 1.0F));
     }
 
     public boolean isSnowy() {
@@ -126,7 +127,7 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1D, true));
         this.goalSelector.addGoal(3, new AnimalAIPanicBaby(this, 1.25D));
         this.goalSelector.addGoal(4, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, Ingredient.of(AMTagRegistry.BISON_BREEDABLES), false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, stack -> stack.is(AMTagRegistry.BISON_BREEDABLES), false));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
         this.goalSelector.addGoal(6, new AIChargeFurthest());
         this.goalSelector.addGoal(7, new AnimalAIWanderRanged(this, 70, 1.0D, 18, 7));
@@ -320,18 +321,18 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
                 this.usePlayerItem(player, hand, itemstack);
                 this.permSnow = true;
                 this.setSnowy(true);
-                this.playSound(SoundEvents.SNOW_PLACE, this.getSoundVolume(), this.getVoicePitch());
+                SoundEvents.SNOW.placeSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
                 this.gameEvent(GameEvent.ENTITY_INTERACT);
                 return InteractionResult.SUCCESS;
             }
 
-            if (item instanceof ShovelItem && this.isSnowy()) {
+            if (itemstack.canPerformAction(ItemAbilities.SHOVEL_DIG) && this.isSnowy()) {
                 this.permSnow = false;
                 if (!player.isCreative()) {
                     if (itemstack.isDamageableItem()) itemstack.setDamageValue(itemstack.getDamageValue() + 1);
                 }
                 this.setSnowy(false);
-                this.playSound(SoundEvents.SNOW_BREAK, this.getSoundVolume(), this.getVoicePitch());
+                SoundEvents.SNOW.breakSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
                 this.gameEvent(GameEvent.ENTITY_INTERACT);
                 return InteractionResult.SUCCESS;
             }
@@ -339,8 +340,8 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
         return type;
     }
 
-    public void customServerAiStep() {
-        super.customServerAiStep();
+    public void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         breakBlock();
     }
 
@@ -418,7 +419,7 @@ public class EntityBison extends Animal implements IAnimatedEntity, Shearable, n
     }
 
     @Override
-    public void shear(SoundSource category) {
+    public void shear(ServerLevel level, SoundSource category, ItemStack tool) {
         level().playSound(null, this, SoundEvents.SHEEP_SHEAR, category, 1.0F, 1.0F);
         this.gameEvent(GameEvent.ENTITY_INTERACT);
         this.setSheared(true);

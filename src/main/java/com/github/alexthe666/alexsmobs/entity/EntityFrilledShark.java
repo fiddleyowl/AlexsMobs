@@ -43,6 +43,7 @@ import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
@@ -90,12 +91,12 @@ public class EntityFrilledShark extends WaterAnimal implements IAnimatedEntity, 
     }
 
     protected void registerGoals() {
-        this.goalSelector.addGoal(1, new TryFindWaterGoal(this));
+        this.goalSelector.addGoal(1, new TryFindLiquidGoal(this, FluidTags.WATER));
         this.goalSelector.addGoal(2, new AIMelee());
         this.goalSelector.addGoal(3, new AnimalAISwimBottom(this, 0.8F, 7));
         this.goalSelector.addGoal(4, new RandomSwimmingGoal(this, 0.8F, 3));
         this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
-        this.goalSelector.addGoal(6, new FollowBoatGoal(this));
+        this.goalSelector.addGoal(6, new FollowPlayerRiddenEntityGoal(this, AbstractBoat.class));
         this.targetSelector.addGoal(1, (new HurtByTargetGoal(this)));
         this.targetSelector.addGoal(2, new EntityAINearestTarget3D(this, Squid.class, 40, false, true, null));
         this.targetSelector.addGoal(2, new EntityAINearestTarget3D(this, EntityMimicOctopus.class, 70, false, true, null));
@@ -243,7 +244,7 @@ public class EntityFrilledShark extends WaterAnimal implements IAnimatedEntity, 
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float)Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 8.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     public void tick() {
@@ -382,7 +383,7 @@ public class EntityFrilledShark extends WaterAnimal implements IAnimatedEntity, 
                     if (target instanceof Squid) {
                         Vec3 mouth = EntityFrilledShark.this.position();
                         float squidSpeed = 0.07F;
-                        ((Squid) target).setMovementVector((float) (mouth.x - target.getX()) * squidSpeed, (float) (mouth.y - target.getEyeY()) * squidSpeed, (float) (mouth.z - target.getZ()) * squidSpeed);
+                        ((Squid) target).setDeltaMovement(new Vec3((float) (mouth.x - target.getX()) * squidSpeed, (float) (mouth.y - target.getEyeY()) * squidSpeed, (float) (mouth.z - target.getZ()) * squidSpeed));
                         EntityFrilledShark.this.level().broadcastEntityEvent(EntityFrilledShark.this, (byte) 68);
                     }
                 }

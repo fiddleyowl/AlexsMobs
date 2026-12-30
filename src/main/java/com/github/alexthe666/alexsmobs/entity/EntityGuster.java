@@ -87,9 +87,14 @@ public class EntityGuster extends Monster {
         return true;
     }
 
-    @Nullable
-    protected ResourceKey<LootTable> getDefaultLootTable() {
-        return this.getVariant() == 2 ? SOUL_LOOT : this.getVariant() == 1 ? RED_LOOT : super.getDefaultLootTable();
+    @Override
+    protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
+        ResourceKey<LootTable> variant = this.getVariant() == 2 ? SOUL_LOOT : this.getVariant() == 1 ? RED_LOOT : null;
+        if (variant != null && this.getLootTable().filter(key -> !key.equals(this.getType().getDefaultLootTable().orElse(null))).isEmpty()) {
+            this.dropFromLootTable(level, source, playerKilled, variant);
+        } else {
+            super.dropFromLootTable(level, source, playerKilled);
+        }
     }
 
     public static AttributeSupplier.Builder bakeAttributes() {
@@ -98,7 +103,7 @@ public class EntityGuster extends Monster {
 
     public static boolean canGusterSpawn(EntityType animal, LevelAccessor worldIn, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         boolean spawnBlock = worldIn.getBlockState(pos.below()).is(BlockTags.SAND);
-        return spawnBlock && (!AMConfig.limitGusterSpawnsToWeather || worldIn.getLevelData() != null && (worldIn.getLevelData().isThundering() || worldIn.getLevelData().isRaining()) || isBiomeNether(worldIn, pos));
+        return spawnBlock && (!AMConfig.limitGusterSpawnsToWeather || worldIn instanceof Level level && (level.isThundering() || level.isRaining()) || isBiomeNether(worldIn, pos));
     }
 
     public boolean checkSpawnRules(LevelAccessor worldIn, EntitySpawnReason spawnReasonIn) {
@@ -123,7 +128,7 @@ public class EntityGuster extends Monster {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     protected void playStepSound(BlockPos pos, BlockState blockIn) {
@@ -171,7 +176,7 @@ public class EntityGuster extends Monster {
         sghot.setVariant(this.getVariant());
         if (!this.isSilent()) {
             this.gameEvent(GameEvent.PROJECTILE_SHOOT);
-            this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SAND_BREAK, this.getSoundSource(), 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+            SoundEvents.SAND.breakSound().ifPresent(sound -> this.level().playSound(null, this.getX(), this.getY(), this.getZ(), sound, this.getSoundSource(), 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F));
         }
         this.level().addFreshEntity(sghot);
     }

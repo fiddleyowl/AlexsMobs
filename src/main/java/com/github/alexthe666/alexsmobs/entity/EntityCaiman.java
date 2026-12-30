@@ -36,6 +36,7 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
+import net.minecraft.world.entity.animal.feline.CatSoundVariants;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +55,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -103,7 +104,7 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
         this.goalSelector.addGoal(3, new BreathAirGoal(this));
         this.goalSelector.addGoal(4, new TameableAIFollowOwnerWater(this, 1.1D, 4.0F, 2.0F, false));
         this.goalSelector.addGoal(5, new MeleeAttackGoal(this, 1.2F, false));
-        this.goalSelector.addGoal(6, new TemptGoal(this, 1.1D, Ingredient.of(AMTagRegistry.CAIMAN_BREEDABLES), false));
+        this.goalSelector.addGoal(6, new TemptGoal(this, 1.1D, stack -> stack.is(AMTagRegistry.CAIMAN_BREEDABLES), false));
         this.goalSelector.addGoal(7, new AnimalAIFindWater(this));
         this.goalSelector.addGoal(7, new AnimalAILeaveWater(this));
         this.goalSelector.addGoal(8, new CaimanAIBellow(this));
@@ -245,7 +246,7 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
                 WaterAnimal fish = (WaterAnimal) this.getTarget();
                 TagValueOutput fishNbt = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, fish.registryAccess());
                 ((LivingEntityAccessor) fish).alexsmobs$addAdditionalSaveData(fishNbt);
-                fishNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.identifier().toString());
+                fishNbt.putString("DeathLootTable", LootTable.EMPTY.getLootTableId().toString());
                 ((LivingEntityAccessor) fish).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, fish.registryAccess(), fishNbt.buildResult()));
             }
         } else {
@@ -269,7 +270,7 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
         if (isTame() && itemstack.is(AMTagRegistry.CAIMAN_FOODSTUFFS) && this.getHealth() < this.getMaxHealth()) {
             this.usePlayerItem(player, hand, itemstack);
             this.gameEvent(GameEvent.EAT);
-            this.playSound(SoundEvents.CAT_EAT, this.getSoundVolume(), this.getVoicePitch());
+            SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().eatSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
             this.heal(5);
             return InteractionResult.SUCCESS;
         }
@@ -367,7 +368,7 @@ public class EntityCaiman extends TamableAnimal implements ISemiAquatic,IFollowe
     public void calculateEntityAnimation(LivingEntity living, boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, 0, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 8.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override

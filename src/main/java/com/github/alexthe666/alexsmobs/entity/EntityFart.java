@@ -125,8 +125,9 @@ public class EntityFart extends Entity {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public void lerpMotion(double x, double y, double z) {
-        this.setDeltaMovement(x, y, z);
+    public void lerpMotion(Vec3 vec) {
+        double x = vec.x, y = vec.y, z = vec.z;
+        this.setDeltaMovement(vec);
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
             float f = Mth.sqrt((float) (x * x + z * z));
             this.setXRot((float) (Mth.atan2(y, f) * (double) Mth.RAD_TO_DEG));

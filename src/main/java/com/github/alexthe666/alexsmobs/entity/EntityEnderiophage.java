@@ -35,7 +35,6 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Monster;
@@ -56,7 +55,7 @@ import javax.annotation.Nullable;
 import java.util.EnumSet;
 import java.util.function.Predicate;
 
-public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
+public class EntityEnderiophage extends Animal implements Enemy {
 
     @Override
     public boolean isFood(ItemStack stack) {
@@ -197,7 +196,7 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public boolean isInOverworld() {
@@ -521,6 +520,11 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
         return this.entityData.get(FLYING);
     }
 
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
+    }
+
     public void setFlying(boolean flying) {
         this.entityData.set(FLYING, flying);
     }
@@ -769,7 +773,7 @@ public class EntityEnderiophage extends Animal implements Enemy, FlyingAnimal {
                     parentEntity.setFlying(true);
                 }
                 if (parentEntity.dismountCooldown == 0 && parentEntity.getBoundingBox().inflate(0.3, 0.3, 0.3).intersects(parentEntity.getTarget().getBoundingBox()) && !isBittenByPhage(parentEntity.getTarget())) {
-                    parentEntity.startRiding(parentEntity.getTarget(), true);
+                    parentEntity.startRiding(parentEntity.getTarget(), true, true);
                     if (!parentEntity.level().isClientSide()) {
                         AlexsMobs.sendMSGToAll(new MessageMosquitoMountPlayer(parentEntity.getId(), parentEntity.getTarget().getId()));
                     }

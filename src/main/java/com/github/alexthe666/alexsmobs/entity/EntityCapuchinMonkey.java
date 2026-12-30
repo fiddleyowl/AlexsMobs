@@ -32,6 +32,7 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
+import net.minecraft.world.entity.animal.feline.CatSoundVariants;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -51,7 +52,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
-import java.util.stream.Stream;
+import java.util.function.Predicate;
 
 public class EntityCapuchinMonkey extends TamableAnimal implements IAnimatedEntity, IFollower, ITargetsDroppedItems {
 
@@ -74,7 +75,7 @@ public class EntityCapuchinMonkey extends TamableAnimal implements IAnimatedEnti
     private int maxSitTime = 75;
     private boolean hasSlowed = false;
     private int rideCooldown = 0;
-    private Ingredient temptItems = null;
+    private Predicate<ItemStack> temptItems = null;
 
     protected EntityCapuchinMonkey(EntityType type, Level worldIn) {
         super(type, worldIn);
@@ -106,9 +107,9 @@ public class EntityCapuchinMonkey extends TamableAnimal implements IAnimatedEnti
         return AMEntityRegistry.rollSpawn(AMConfig.capuchinMonkeySpawnRolls, this.getRandom(), spawnReasonIn);
     }
 
-    public Ingredient getAllFoods(){
+    public Predicate<ItemStack> getAllFoods(){
         if(temptItems == null){
-            temptItems = Ingredient.fromValues(Stream.of(new Ingredient.TagValue(AMTagRegistry.CAPUCHIN_MONKEY_BREEDABLES), new Ingredient.TagValue(AMTagRegistry.CAPUCHIN_MONKEY_FOODSTUFFS)));
+            temptItems = stack -> stack.is(AMTagRegistry.CAPUCHIN_MONKEY_BREEDABLES) || stack.is(AMTagRegistry.CAPUCHIN_MONKEY_FOODSTUFFS);
         }
         return temptItems;
     }
@@ -131,7 +132,7 @@ public class EntityCapuchinMonkey extends TamableAnimal implements IAnimatedEnti
         this.goalSelector.addGoal(3, new CapuchinAIMelee(this, 1, true));
         this.goalSelector.addGoal(3, new CapuchinAIRangedAttack(this, 1, 20, 15));
         this.goalSelector.addGoal(6, new TameableAIFollowOwner(this, 1.0D, 10.0F, 2.0F, false));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.1D, Ingredient.of(AMTagRegistry.CAPUCHIN_MONKEY_TAMEABLES), true) {
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.1D, stack -> stack.is(AMTagRegistry.CAPUCHIN_MONKEY_TAMEABLES), true) {
             public void tick() {
                 super.tick();
                 if (this.mob.distanceToSqr(this.player) < 6.25D && this.mob.getRandom().nextInt(14) == 0) {
@@ -162,7 +163,7 @@ public class EntityCapuchinMonkey extends TamableAnimal implements IAnimatedEnti
         return AMSoundRegistry.CAPUCHIN_MONKEY_HURT.get();
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (this.isTame()) {
             LivingEntity livingentity = this.getOwner();
             if (entityIn == livingentity) {
@@ -176,7 +177,7 @@ public class EntityCapuchinMonkey extends TamableAnimal implements IAnimatedEnti
             }
         }
 
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     public void addAdditionalSaveData(ValueOutput compound) {
@@ -263,7 +264,7 @@ public class EntityCapuchinMonkey extends TamableAnimal implements IAnimatedEnti
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
@@ -448,7 +449,7 @@ public class EntityCapuchinMonkey extends TamableAnimal implements IAnimatedEnti
             if (isTame() && (getAllFoods().test(itemstack) && !isFood(itemstack)) && this.getHealth() < this.getMaxHealth()) {
                 this.usePlayerItem(player, hand, itemstack);
                 this.gameEvent(GameEvent.EAT);
-                this.playSound(SoundEvents.CAT_EAT, this.getSoundVolume(), this.getVoicePitch());
+                SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().eatSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
                 this.heal(5);
                 return InteractionResult.SUCCESS;
             }
@@ -515,7 +516,7 @@ public class EntityCapuchinMonkey extends TamableAnimal implements IAnimatedEnti
     public void onGetItem(ItemEntity e) {
         this.heal(5);
         this.gameEvent(GameEvent.EAT);
-        this.playSound(SoundEvents.CAT_EAT, this.getSoundVolume(), this.getVoicePitch());
+        SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().eatSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
         if (e.getItem().is(AMTagRegistry.BANANAS)) {
             if (getRandom().nextInt(4) == 0) {
                 if (this.level() instanceof ServerLevel dropLevel) {
@@ -528,7 +529,7 @@ public class EntityCapuchinMonkey extends TamableAnimal implements IAnimatedEnti
         if (e.getItem().is(AMTagRegistry.CAPUCHIN_MONKEY_TAMEABLES) && itemThrower != null && !this.isTame()) {
             if (getRandom().nextInt(5) == 0) {
                 this.setTame(true, true);
-                this.setOwnerUUID(itemThrower.getUUID());
+                this.setOwnerReference(EntityReference.of(itemThrower.getUUID()));
                 this.level().broadcastEntityEvent(this, (byte) 7);
             } else {
                 this.level().broadcastEntityEvent(this, (byte) 6);

@@ -107,8 +107,8 @@ public class EntityCrimsonMosquito extends Monster {
         this.moveControl = new EntityCrimsonMosquito.MoveHelperController(this);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.LAVA, 0.0F);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, 0.0F);
+        this.setPathfindingMalus(PathType.FIRE, 0.0F);
     }
 
     public boolean hasLuringLaviathan() {
@@ -141,12 +141,19 @@ public class EntityCrimsonMosquito extends Monster {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 10.0D).add(Attributes.FOLLOW_RANGE, 32.0D).add(Attributes.ARMOR, 0.0D).add(Attributes.ATTACK_DAMAGE, 5.0D).add(Attributes.MOVEMENT_SPEED, 0.25F);
     }
 
-    @Nullable
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    @Override
+    protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
+        ResourceKey<LootTable> variant;
         if (this.getBloodLevel() > 0) {
-            return this.isFromFly() ? FROM_FLY_FULL_LOOT : FULL_LOOT;
+            variant = this.isFromFly() ? FROM_FLY_FULL_LOOT : FULL_LOOT;
+        } else {
+            variant = this.isFromFly() ? FROM_FLY_LOOT : null;
         }
-        return this.isFromFly() ? FROM_FLY_LOOT : super.getDefaultLootTable();
+        if (variant != null && this.getLootTable().filter(key -> !key.equals(this.getType().getDefaultLootTable().orElse(null))).isEmpty()) {
+            this.dropFromLootTable(level, source, playerKilled, variant);
+        } else {
+            super.dropFromLootTable(level, source, playerKilled);
+        }
     }
 
     @Override
@@ -546,7 +553,7 @@ public class EntityCrimsonMosquito extends Monster {
                     EntityWarpedMosco mosco = AMEntityRegistry.WARPED_MOSCO.get().create(level(), EntitySpawnReason.CONVERSION);
                     mosco.copyPosition(this);
                     if (!this.level().isClientSide()) {
-                        mosco.finalizeSpawn((ServerLevelAccessor) level(), level().getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.CONVERSION, null);
+                        mosco.finalizeSpawn((ServerLevelAccessor) level(), ((ServerLevelAccessor) level()).getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.CONVERSION, null);
                     }
 
                     if (!this.level().isClientSide()) {
@@ -579,7 +586,7 @@ public class EntityCrimsonMosquito extends Monster {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public EntityDimensions getDefaultDimensions(Pose poseIn) {
@@ -794,7 +801,7 @@ public class EntityCrimsonMosquito extends Monster {
             if (parentEntity.getTarget() != null) {
                 this.parentEntity.getMoveControl().setWantedPosition(parentEntity.getTarget().getX(), parentEntity.getTarget().getY(), parentEntity.getTarget().getZ(), 1.0D);
                 if (parentEntity.getBoundingBox().inflate(0.3F, 0.3F, 0.3F).intersects(parentEntity.getTarget().getBoundingBox()) && !isBittenByMosquito(parentEntity.getTarget()) && parentEntity.drinkTime == 0) {
-                    parentEntity.startRiding(parentEntity.getTarget(), true);
+                    parentEntity.startRiding(parentEntity.getTarget(), true, true);
                     if (!parentEntity.level().isClientSide()) {
                         AlexsMobs.sendMSGToAll(new MessageMosquitoMountPlayer(parentEntity.getId(), parentEntity.getTarget().getId()));
                     }

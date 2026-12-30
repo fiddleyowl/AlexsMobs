@@ -317,7 +317,7 @@ public class EntityCrocodile extends TamableAnimal implements IAnimatedEntity, I
                     boolean flag = this.getTarget().isBlocking();
                     if (!flag) {
                         if (this.getTarget().getBbWidth() < this.getBbWidth() && this.getPassengers().isEmpty() && !this.getTarget().isShiftKeyDown()) {
-                            this.getTarget().startRiding(this, true);
+                            this.getTarget().startRiding(this, true, true);
                         }
                     }
                     if (flag) {
@@ -361,7 +361,7 @@ public class EntityCrocodile extends TamableAnimal implements IAnimatedEntity, I
                     final float innerAngle = (Maths.STARTING_ANGLE * (this.yBodyRot + tickCount * 5) * (i + 1));
                     final double extraX = 0.5F * Mth.sin((float) (Math.PI + innerAngle));
                     final double extraZ = 0.5F * Mth.cos(innerAngle);
-                    level().addParticle(ParticleTypes.CRIT, true, this.getX() + headX + extraX, this.getEyeY() + 0.5F, this.getZ() + headZ + extraZ, 0, 0, 0);
+                    level().addParticle(ParticleTypes.CRIT, true, false, this.getX() + headX + extraX, this.getEyeY() + 0.5F, this.getZ() + headZ + extraZ, 0, 0, 0);
                 }
             }
         }
@@ -369,7 +369,7 @@ public class EntityCrocodile extends TamableAnimal implements IAnimatedEntity, I
     }
 
     protected void damageShieldFor(Player holder, float damage) {
-        if (holder.getUseItem().canPerformAction(ItemAbilities.SHIELD_BLOCK)) {
+        if (holder.getUseItem().has(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS)) {
             if (!this.level().isClientSide()) {
                 holder.awardStat(Stats.ITEM_USED.get(holder.getUseItem().getItem()));
             }
@@ -404,7 +404,7 @@ public class EntityCrocodile extends TamableAnimal implements IAnimatedEntity, I
         return false;
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (this.isTame()) {
             LivingEntity livingentity = this.getOwner();
             if (entityIn == livingentity) {
@@ -418,7 +418,7 @@ public class EntityCrocodile extends TamableAnimal implements IAnimatedEntity, I
             }
         }
 
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     public void positionRider(Entity passenger, Entity.MoveFunction moveFunc) {
@@ -609,7 +609,7 @@ public class EntityCrocodile extends TamableAnimal implements IAnimatedEntity, I
         if (item == Items.NAME_TAG) {
             return super.mobInteract(player, hand);
         }
-        if (isTame() && itemstack.has(net.minecraft.core.component.DataComponents.FOOD) && itemstack.getFoodProperties(this) != null && true /* isMeat removed */ && this.getHealth() < this.getMaxHealth()) {
+        if (isTame() && itemstack.has(net.minecraft.core.component.DataComponents.FOOD) && itemstack.get(net.minecraft.core.component.DataComponents.FOOD) != null && true /* isMeat removed */ && this.getHealth() < this.getMaxHealth()) {
             this.usePlayerItem(player, hand, itemstack);
             this.heal(10);
             this.gameEvent(GameEvent.EAT);

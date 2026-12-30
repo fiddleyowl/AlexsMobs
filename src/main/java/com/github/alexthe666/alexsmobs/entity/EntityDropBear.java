@@ -131,8 +131,8 @@ public class EntityDropBear extends Monster implements IAnimatedEntity {
         return super.isInvulnerableTo(level, source) || source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.IN_WALL);
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
-        super.checkFallDamage(y, onGroundIn, state, pos);
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+        super.checkFallDamage(onGroundIn, state, pos);
     }
 
     protected void playBlockFallSound() {
@@ -355,7 +355,7 @@ public class EntityDropBear extends Monster implements IAnimatedEntity {
                 BlockPos ground = getGroundPosition(new BlockPos(Mth.floor(this.getX() + extraX), (int) this.getY(), Mth.floor(this.getZ() + extraZ)));
                 BlockState state = this.level().getBlockState(ground);
                 if (!state.isAir()) {
-                    level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, this.getX() + extraX, ground.getY() + extraY, this.getZ() + extraZ, motionX, motionY, motionZ);
+                    level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, this.getX() + extraX, ground.getY() + extraY, this.getZ() + extraZ, motionX, motionY, motionZ);
                 }
             }
         }

@@ -18,11 +18,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -93,8 +93,8 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
     protected EntityFroststalker(EntityType<? extends Animal> type, Level level) {
         super(type, level);
         this.setPathfindingMalus(PathType.LAVA, -1.0F);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
     }
 
     protected SoundEvent getAmbientSound() {
@@ -117,9 +117,14 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
         return worldIn.getRawBrightness(pos, 0) > 8 && (worldIn.getBlockState(pos.below()).is(AMTagRegistry.FROSTSTALKER_SPAWNS) || worldIn.getBlockState(pos.below()).isSolid());
     }
 
-    @Nullable
-    protected ResourceKey<LootTable> getDefaultLootTable() {
-        return this.hasSpikes() ? SPIKED_LOOT : super.getDefaultLootTable();
+    @Override
+    protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
+        ResourceKey<LootTable> variant = this.hasSpikes() ? SPIKED_LOOT : null;
+        if (variant != null && this.getLootTable().filter(key -> !key.equals(this.getType().getDefaultLootTable().orElse(null))).isEmpty()) {
+            this.dropFromLootTable(level, source, playerKilled, variant);
+        } else {
+            super.dropFromLootTable(level, source, playerKilled);
+        }
     }
 
     public static AttributeSupplier.Builder bakeAttributes() {
@@ -130,7 +135,7 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
@@ -170,10 +175,10 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
         this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, LivingEntity.class, 15.0F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, (new HurtByTargetGoal(this, EntityFroststalker.class)).setAlertOthers());
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 40, false, true, AMEntityRegistry.buildPredicateFromTag(AMTagRegistry.FROSTSTALKER_TARGETS)));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 80, false, true, (livingEntity -> {
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 40, false, true, (entity, level) -> entity.isAlive() && entity.is(AMTagRegistry.FROSTSTALKER_TARGETS)));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 80, false, true, (livingEntity, level) -> {
             return !livingEntity.getItemBySlot(EquipmentSlot.HEAD).is(AMItemRegistry.FROSTSTALKER_HELMET.get());
-        })));
+        }));
     }
 
     private void jumpUnderwater() {
@@ -427,7 +432,7 @@ public class EntityFroststalker extends Animal implements IAnimatedEntity, ISemi
         } else {
             int i = Mth.floor(this.getX());
             int k = Mth.floor(this.getZ());
-            return this.level().getBiome(new BlockPos(i, 0, k)).is(BiomeTags.SNOW_GOLEM_MELTS);
+            return this.level().environmentAttributes().getValue(EnvironmentAttributes.SNOW_GOLEM_MELTS, new BlockPos(i, 0, k));
         }
     }
 

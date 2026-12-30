@@ -55,7 +55,7 @@ public class EntityAnteater extends Animal implements NeutralMob, IAnimatedEntit
     private static final EntityDataAccessor<Boolean> STANDING = SynchedEntityData.defineId(EntityAnteater.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> LEANING_DOWN = SynchedEntityData.defineId(EntityAnteater.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> ANT_ON_TONGUE = SynchedEntityData.defineId(EntityAnteater.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Integer> ANGER_TIME = SynchedEntityData.defineId(EntityAnteater.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> ANGER_TIME = SynchedEntityData.defineId(EntityAnteater.class, EntityDataSerializers.LONG);
     public float prevStandProgress;
     public float standProgress;
     public float prevTongueProgress;
@@ -70,7 +70,7 @@ public class EntityAnteater extends Animal implements NeutralMob, IAnimatedEntit
     private int standingTime = 0;
     private int antsEatenRecently = 0;
     private int heldItemTime;
-    private UUID lastHurtBy;
+    private EntityReference<LivingEntity> lastHurtBy;
     private static final UniformInt ANGRY_TIMER = TimeUtil.rangeOfSeconds(30, 60);
 
     protected EntityAnteater(EntityType type, Level world) {
@@ -95,7 +95,7 @@ public class EntityAnteater extends Animal implements NeutralMob, IAnimatedEntit
         this.goalSelector.addGoal(3, new AnteaterAIRaidNest(this));
         this.goalSelector.addGoal(4, new BreedGoal(this, 1D));
         this.goalSelector.addGoal(5, new AnimalAIRideParent(this, 1.25D));
-        this.goalSelector.addGoal(6, new TemptGoal(this, 1.2D, Ingredient.of(AMTagRegistry.ANTEATER_FOODSTUFFS), false));
+        this.goalSelector.addGoal(6, new TemptGoal(this, 1.2D, stack -> stack.is(AMTagRegistry.ANTEATER_FOODSTUFFS), false));
         this.goalSelector.addGoal(7, new AnimalAIWanderRanged(this, 110, 1.0D, 10, 7));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 10.0F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
@@ -139,27 +139,28 @@ public class EntityAnteater extends Animal implements NeutralMob, IAnimatedEntit
         builder.define(STANDING, Boolean.FALSE);
         builder.define(ANT_ON_TONGUE, Boolean.FALSE);
         builder.define(LEANING_DOWN, Boolean.FALSE);
-        builder.define(ANGER_TIME, 0);
+        builder.define(ANGER_TIME, 0L);
     }
 
-    public int getRemainingPersistentAngerTime() {
+    public long getPersistentAngerEndTime() {
         return this.entityData.get(ANGER_TIME);
     }
 
-    public void setRemainingPersistentAngerTime(int time) {
-        this.entityData.set(ANGER_TIME, time);
+    public void setPersistentAngerEndTime(long endTime) {
+        this.entityData.set(ANGER_TIME, endTime);
     }
 
-    public UUID getPersistentAngerTarget() {
+    @Nullable
+    public EntityReference<LivingEntity> getPersistentAngerTarget() {
         return this.lastHurtBy;
     }
 
-    public void setPersistentAngerTarget(@Nullable UUID target) {
+    public void setPersistentAngerTarget(@Nullable EntityReference<LivingEntity> target) {
         this.lastHurtBy = target;
     }
 
     public void startPersistentAngerTimer() {
-        this.setRemainingPersistentAngerTime(ANGRY_TIMER.sample(this.random));
+        this.setTimeToRemainAngry(ANGRY_TIMER.sample(this.random));
     }
 
     public boolean isStanding() {
@@ -200,7 +201,7 @@ public class EntityAnteater extends Animal implements NeutralMob, IAnimatedEntit
         return super.isImmobile();
     }
 
-    protected void customServerAiStep() {
+    protected void customServerAiStep(ServerLevel level) {
         if (!this.level().isClientSide()) {
             this.updatePersistentAnger((ServerLevel) this.level(), false);
         }
@@ -441,7 +442,7 @@ public class EntityAnteater extends Animal implements NeutralMob, IAnimatedEntit
         private static final Predicate<EntityLeafcutterAnt> QUEEN_ANT = (entity) -> !entity.isQueen();
 
         public AITargetAnts() {
-            super(EntityAnteater.this, EntityLeafcutterAnt.class, 30, true, false, QUEEN_ANT);
+            super(EntityAnteater.this, EntityLeafcutterAnt.class, 30, true, false, (entity, level) -> QUEEN_ANT.test((EntityLeafcutterAnt) entity));
         }
 
         @Override

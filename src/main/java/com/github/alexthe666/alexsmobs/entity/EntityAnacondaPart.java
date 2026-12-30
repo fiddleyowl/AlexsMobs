@@ -76,8 +76,8 @@ public class EntityAnacondaPart extends LivingEntity implements IHurtableMultipa
     }
 
     @Override
-    public InteractionResult interact(Player p_19978_, InteractionHand p_19979_) {
-        return this.getParent() == null ? super.interact(p_19978_, p_19979_) : this.getParent().interact(p_19978_, p_19979_);
+    public InteractionResult interact(Player p_19978_, InteractionHand p_19979_, Vec3 vec3) {
+        return this.getParent() == null ? super.interact(p_19978_, p_19979_, vec3) : this.getParent().interact(p_19978_, p_19979_, vec3);
     }
 
     public static AttributeSupplier.Builder bakeAttributes() {
@@ -280,11 +280,6 @@ public class EntityAnacondaPart extends LivingEntity implements IHurtableMultipa
     }
 
     @Override
-    public Iterable<ItemStack> getArmorSlots() {
-        return ImmutableList.of();
-    }
-
-    @Override
     public ItemStack getItemBySlot(EquipmentSlot slotIn) {
         return ItemStack.EMPTY;
     }
@@ -370,11 +365,6 @@ public class EntityAnacondaPart extends LivingEntity implements IHurtableMultipa
         compound.read("ChildUUID", UUIDUtil.CODEC).ifPresent(this::setChildId);
         this.setPartType(AnacondaPartIndex.fromOrdinal(compound.getIntOr("BodyModel", 0)));
         this.setBodyIndex(compound.getIntOr("BodyIndex", 0));
-    }
-
-    @Override
-    public boolean is(net.minecraft.world.entity.Entity entity) {
-        return this == entity || this.getParent() == entity;
     }
 
     @Override

@@ -32,11 +32,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
-import net.minecraft.world.entity.ai.goal.TryFindWaterGoal;
+import net.minecraft.world.entity.ai.goal.TryFindLiquidGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.Bucketable;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
@@ -66,7 +65,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 
-public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal, Bucketable {
+public class EntityDevilsHolePupfish extends WaterAnimal implements Bucketable {
 
     public static final ResourceKey<LootTable> PUPFISH_REWARD = ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("alexsmobs", "gameplay/pupfish_reward"));
     private static final EntityDataAccessor<Boolean> FROM_BUCKET = SynchedEntityData.defineId(EntityDevilsHolePupfish.class, EntityDataSerializers.BOOLEAN);
@@ -105,7 +104,7 @@ public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal
 
     protected void registerGoals() {
         super.registerGoals();
-        this.goalSelector.addGoal(1, new TryFindWaterGoal(this));
+        this.goalSelector.addGoal(1, new TryFindLiquidGoal(this, FluidTags.WATER));
         this.goalSelector.addGoal(2, new EatMossGoal(this));
         this.goalSelector.addGoal(3, new ChaseGoal(this));
         this.goalSelector.addGoal(4, new PanicGoal(this, 1D));
@@ -365,9 +364,13 @@ public class EntityDevilsHolePupfish extends WaterAnimal implements FlyingAnimal
     protected void playStepSound(BlockPos pos, BlockState state) {
     }
 
-    @Override
     public boolean isFlying() {
         return false;
+    }
+
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
     }
 
     private boolean canSeeBlock(BlockPos destinationBlock) {

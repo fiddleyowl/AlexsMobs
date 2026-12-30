@@ -294,7 +294,7 @@ public class EntityCosmicCod extends Mob implements Bucketable {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public boolean canBlockPosBeSeen(BlockPos pos) {

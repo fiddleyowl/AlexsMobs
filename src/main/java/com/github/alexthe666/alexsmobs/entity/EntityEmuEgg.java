@@ -8,6 +8,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
@@ -20,11 +21,11 @@ public class EntityEmuEgg extends ThrowableItemProjectile {
     }
 
     public EntityEmuEgg(Level worldIn, LivingEntity throwerIn) {
-        super(AMEntityRegistry.EMU_EGG.get(), throwerIn, worldIn);
+        super(AMEntityRegistry.EMU_EGG.get(), throwerIn, worldIn, new ItemStack(AMItemRegistry.EMU_EGG.get()));
     }
 
     public EntityEmuEgg(Level worldIn, double x, double y, double z) {
-        super(AMEntityRegistry.EMU_EGG.get(), x, y, z, worldIn);
+        super(AMEntityRegistry.EMU_EGG.get(), x, y, z, worldIn, new ItemStack(AMItemRegistry.EMU_EGG.get()));
     }
 
     @OnlyIn(Dist.CLIENT)

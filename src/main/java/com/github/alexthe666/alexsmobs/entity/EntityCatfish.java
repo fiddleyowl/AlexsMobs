@@ -22,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
@@ -33,11 +34,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
-import net.minecraft.world.entity.ai.goal.TryFindWaterGoal;
+import net.minecraft.world.entity.ai.goal.TryFindLiquidGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.Bucketable;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
@@ -72,7 +72,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 
-public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketable, ContainerListener {
+public class EntityCatfish extends WaterAnimal implements Bucketable {
 
     private static final EntityDataAccessor<Boolean> FROM_BUCKET = SynchedEntityData.defineId(EntityCatfish.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> CATFISH_SIZE = SynchedEntityData.defineId(EntityCatfish.class, EntityDataSerializers.INT);
@@ -108,10 +108,10 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
 
     protected void registerGoals() {
         super.registerGoals();
-        this.goalSelector.addGoal(1, new TryFindWaterGoal(this));
+        this.goalSelector.addGoal(1, new TryFindLiquidGoal(this, FluidTags.WATER));
         this.goalSelector.addGoal(2, new PanicGoal(this, 1D));
         this.goalSelector.addGoal(3, new TargetFoodGoal(this));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, Ingredient.of(AMTagRegistry.CATFISH_ITEM_FASCINATIONS), false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, stack -> stack.is(AMTagRegistry.CATFISH_ITEM_FASCINATIONS), false));
         this.goalSelector.addGoal(5, new FascinateLanternGoal(this));
         this.goalSelector.addGoal(6, new AnimalAISwimBottom(this, 1F, 7));
     }
@@ -129,7 +129,6 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
                 return EntityCatfish.this.isAlive() && EntityCatfish.this.portalProcess == null;
             }
         };
-        catfishInventory.addListener(this);
         if (animalchest != null) {
             int i = Math.min(animalchest.getContainerSize(), this.catfishInventory.getContainerSize());
             for (int j = 0; j < i; ++j) {
@@ -229,12 +228,14 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
         }
     }
 
-    @Nullable
-    protected ResourceKey<LootTable> getDefaultLootTable() {
-        if (this.getCatfishSize() == 2) {
-            return LARGE_LOOT;
+    @Override
+    protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
+        ResourceKey<LootTable> variant = this.getCatfishSize() == 2 ? LARGE_LOOT : this.getCatfishSize() == 1 ? MEDIUM_LOOT : null;
+        if (variant != null && this.getLootTable().filter(key -> !key.equals(this.getType().getDefaultLootTable().orElse(null))).isEmpty()) {
+            this.dropFromLootTable(level, source, playerKilled, variant);
+        } else {
+            super.dropFromLootTable(level, source, playerKilled);
         }
-        return this.getCatfishSize() == 1 ? MEDIUM_LOOT : super.getDefaultLootTable();
     }
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
@@ -446,12 +447,7 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
     }
 
     @Override
-    public void containerChanged(Container p_18983_) {
-
-    }
-
-    @Override
-    protected void pickUpItem(ItemEntity itemEntity) {
+    protected void pickUpItem(ServerLevel level, ItemEntity itemEntity) {
         final ItemStack itemstack = itemEntity.getItem();
         if (this.getCatfishSize() != 2 && !isFull() && this.catfishInventory != null && this.catfishInventory.addItem(itemstack).isEmpty()) {
             this.onItemPickup(itemEntity);
@@ -495,7 +491,7 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
             return true;
         }
         if (this.getCatfishSize() < 2 && entity instanceof final ItemEntity item) {
-            this.pickUpItem(item);
+            this.pickUpItem((ServerLevel) this.level(), item);
         }
         return false;
     }
@@ -509,7 +505,7 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
         this.eatCooldown = 60 + random.nextInt(60);
         if (this.getCatfishSize() == 2) {
             if (this.hasSwallowedEntity()) {
-                EntityType type = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(this.getSwallowedEntityType()));
+                EntityType type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(this.getSwallowedEntityType()));
                 if (type != null) {
                     Entity entity = type.create(level(), EntitySpawnReason.LOAD);
                     if (entity instanceof final LivingEntity alive) {
@@ -578,9 +574,13 @@ public class EntityCatfish extends WaterAnimal implements FlyingAnimal, Bucketab
         return SoundEvents.COD_HURT;
     }
 
-    @Override
     public boolean isFlying() {
         return false;
+    }
+
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
     }
 
     private class TargetFoodGoal extends Goal {

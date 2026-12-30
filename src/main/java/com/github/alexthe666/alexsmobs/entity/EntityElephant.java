@@ -91,22 +91,22 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
     private static final EntityDataAccessor<Integer> CARPET_COLOR = SynchedEntityData.defineId(EntityElephant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> TRADER = SynchedEntityData.defineId(EntityElephant.class, EntityDataSerializers.BOOLEAN);
     public static final Map<DyeColor, Item> DYE_COLOR_ITEM_MAP = Util.make(Maps.newHashMap(), (map) -> {
-        map.put(DyeColor.WHITE, Items.WHITE_CARPET);
-        map.put(DyeColor.ORANGE, Items.ORANGE_CARPET);
-        map.put(DyeColor.MAGENTA, Items.MAGENTA_CARPET);
-        map.put(DyeColor.LIGHT_BLUE, Items.LIGHT_BLUE_CARPET);
-        map.put(DyeColor.YELLOW, Items.YELLOW_CARPET);
-        map.put(DyeColor.LIME, Items.LIME_CARPET);
-        map.put(DyeColor.PINK, Items.PINK_CARPET);
-        map.put(DyeColor.GRAY, Items.GRAY_CARPET);
-        map.put(DyeColor.LIGHT_GRAY, Items.LIGHT_GRAY_CARPET);
-        map.put(DyeColor.CYAN, Items.CYAN_CARPET);
-        map.put(DyeColor.PURPLE, Items.PURPLE_CARPET);
-        map.put(DyeColor.BLUE, Items.BLUE_CARPET);
-        map.put(DyeColor.BROWN, Items.BROWN_CARPET);
-        map.put(DyeColor.GREEN, Items.GREEN_CARPET);
-        map.put(DyeColor.RED, Items.RED_CARPET);
-        map.put(DyeColor.BLACK, Items.BLACK_CARPET);
+        map.put(DyeColor.WHITE, Items.CARPET.pick(DyeColor.WHITE));
+        map.put(DyeColor.ORANGE, Items.CARPET.pick(DyeColor.ORANGE));
+        map.put(DyeColor.MAGENTA, Items.CARPET.pick(DyeColor.MAGENTA));
+        map.put(DyeColor.LIGHT_BLUE, Items.CARPET.pick(DyeColor.LIGHT_BLUE));
+        map.put(DyeColor.YELLOW, Items.CARPET.pick(DyeColor.YELLOW));
+        map.put(DyeColor.LIME, Items.CARPET.pick(DyeColor.LIME));
+        map.put(DyeColor.PINK, Items.CARPET.pick(DyeColor.PINK));
+        map.put(DyeColor.GRAY, Items.CARPET.pick(DyeColor.GRAY));
+        map.put(DyeColor.LIGHT_GRAY, Items.CARPET.pick(DyeColor.LIGHT_GRAY));
+        map.put(DyeColor.CYAN, Items.CARPET.pick(DyeColor.CYAN));
+        map.put(DyeColor.PURPLE, Items.CARPET.pick(DyeColor.PURPLE));
+        map.put(DyeColor.BLUE, Items.CARPET.pick(DyeColor.BLUE));
+        map.put(DyeColor.BROWN, Items.CARPET.pick(DyeColor.BROWN));
+        map.put(DyeColor.GREEN, Items.CARPET.pick(DyeColor.GREEN));
+        map.put(DyeColor.RED, Items.CARPET.pick(DyeColor.RED));
+        map.put(DyeColor.BLACK, Items.CARPET.pick(DyeColor.BLACK));
     });
     private static final ResourceKey<LootTable> TRADER_LOOT = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("alexsmobs", "gameplay/trader_elephant_chest"));
     public boolean forcedSit = false;
@@ -210,7 +210,7 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
         this.goalSelector.addGoal(2, new EntityElephant.PanicGoal());
         this.goalSelector.addGoal(2, new ElephantAIVillagerRide(this, 1D));
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, Ingredient.of(AMTagRegistry.ELEPHANT_TAMEABLES), false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, stack -> stack.is(AMTagRegistry.ELEPHANT_TAMEABLES), false));
         this.goalSelector.addGoal(5, new ElephantAIForageLeaves(this));
         this.goalSelector.addGoal(6, new FollowParentGoal(this, 1D));
         this.goalSelector.addGoal(7, new ElephantAIFollowCaravan(this, 0.5D));
@@ -324,7 +324,7 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
                 if (this.getMainHandItem().is(AMTagRegistry.ELEPHANT_TAMEABLES) && !this.isTame() && (!isTusked() || isBaby()) && blossomThrowerUUID != null) {
                     if (random.nextInt(3) == 0) {
                         this.setTame(true, true);
-                        this.setOwnerUUID(blossomThrowerUUID);
+                        this.setOwnerReference(EntityReference.of(blossomThrowerUUID));
                         Player player = this.level().getPlayerByUUID(blossomThrowerUUID);
                         if (player != null) {
                             this.tame(player);
@@ -465,7 +465,7 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
             }
             this.despawnDelay = this.despawnDelay - 1;
             if (this.despawnDelay <= 0) {
-                this.dropLeash(true, false);
+                this.removeLeash();
                 this.elephantInventory.clearContent();
                 if(this.getControllingVillager() != null){
                     this.getControllingVillager().remove(RemovalReason.DISCARDED);
@@ -560,7 +560,7 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
             }
             this.setColor(null);
             return InteractionResult.SUCCESS;
-        } else if (owner && !this.isChested() && stack.is(Tags.Items.CHESTS_WOODEN)) {
+        } else if (owner && !this.isChested() && stack.is(Tags.BlockItems.CHESTS_WOODEN.item())) {
             this.setChested(true);
             this.gameEvent(GameEvent.ENTITY_INTERACT);
             this.playSound(SoundEvents.DONKEY_CHEST, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
@@ -954,7 +954,7 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
         return (double) this.getBbHeight() - (0.2F * scale) - scale * ((double) (0.1F * Mth.cos(f1 * 1.4F) * 1.4F * f));
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (this.isTame()) {
             LivingEntity livingentity = this.getOwner();
             if (entityIn == livingentity) {
@@ -968,7 +968,7 @@ public class EntityElephant extends TamableAnimal implements ITargetsDroppedItem
             }
         }
 
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     public void travel(Vec3 vec3d) {

@@ -58,8 +58,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -90,10 +91,10 @@ public class EntityCrow extends TamableAnimal implements ITargetsDroppedItems {
 
     protected EntityCrow(EntityType type, Level worldIn) {
         super(type, worldIn);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.WATER_BORDER, 16.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
+        this.setPathfindingMalus(PathType.AVOID_IN_AIR, -1.0F);
         this.setPathfindingMalus(PathType.FENCE, -1.0F);
         switchNavigator(false);
     }
@@ -133,7 +134,7 @@ public class EntityCrow extends TamableAnimal implements ITargetsDroppedItems {
         return isBrightEnoughToSpawn(worldIn, pos);
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (this.isTame()) {
             LivingEntity livingentity = this.getOwner();
             if (entityIn == livingentity) {
@@ -147,7 +148,7 @@ public class EntityCrow extends TamableAnimal implements ITargetsDroppedItems {
             }
         }
 
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     private void switchNavigator(boolean onLand) {
@@ -170,7 +171,7 @@ public class EntityCrow extends TamableAnimal implements ITargetsDroppedItems {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
@@ -335,7 +336,7 @@ public class EntityCrow extends TamableAnimal implements ITargetsDroppedItems {
                     if (getRandom().nextFloat() < 0.3F) {
                         this.setTame(true, true);
                         this.setCommand(1);
-                        this.setOwnerUUID(this.seedThrowerID);
+                        this.setOwnerReference(EntityReference.of(this.seedThrowerID));
                         final Player player = level().getPlayerByUUID(seedThrowerID);
                         if (player instanceof final ServerPlayer serverPlayer) {
                             CriteriaTriggers.TAME_ANIMAL.trigger(serverPlayer, this);
@@ -1020,7 +1021,7 @@ public class EntityCrow extends TamableAnimal implements ITargetsDroppedItems {
                     BlockPos hangingPosition = e.getPos().relative(e.getDirection().getOpposite());
                     BlockEntity entity = e.level().getBlockEntity(hangingPosition);
                     if(entity != null){
-                        IItemHandler handler = e.level().getCapability(Capabilities.ItemHandler.BLOCK, hangingPosition, e.getDirection().getOpposite());
+                        ResourceHandler<ItemResource> handler = e.level().getCapability(Capabilities.Item.BLOCK, hangingPosition, e.getDirection().getOpposite());
                         if(handler != null){
                             return ItemStack.isSameItem(e.getItem(), EntityCrow.this.getMainHandItem());
                         }
@@ -1093,12 +1094,12 @@ public class EntityCrow extends TamableAnimal implements ITargetsDroppedItems {
                         final BlockPos hangingPosition = targetEntity.getPos().relative(targetEntity.getDirection().getOpposite());
                         final BlockEntity entity = targetEntity.level().getBlockEntity(hangingPosition);
                         final Direction deposit = targetEntity.getDirection();
-                        final IItemHandler handler = targetEntity.level().getCapability(Capabilities.ItemHandler.BLOCK, hangingPosition, deposit);
+                        final ResourceHandler<ItemResource> handler = targetEntity.level().getCapability(Capabilities.Item.BLOCK, hangingPosition, deposit);
                         if(handler != null && cooldown == 0) {
                             ItemStack duplicate = EntityCrow.this.getItemInHand(InteractionHand.MAIN_HAND).copy();
-                            ItemStack insertSimulate = ItemHandlerHelper.insertItem(handler, duplicate, true);
+                            ItemStack insertSimulate = ItemUtil.insertItemReturnRemaining(handler, duplicate, true, null);
                             if (!insertSimulate.equals(duplicate)) {
-                                ItemStack shrunkenStack = ItemHandlerHelper.insertItem(handler, duplicate, false);
+                                ItemStack shrunkenStack = ItemUtil.insertItemReturnRemaining(handler, duplicate, false, null);
                                 if(shrunkenStack.isEmpty()){
                                     EntityCrow.this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                                 }else{

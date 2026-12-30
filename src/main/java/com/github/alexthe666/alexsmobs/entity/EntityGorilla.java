@@ -151,7 +151,7 @@ public class EntityGorilla extends TamableAnimal implements IAnimatedEntity, ITa
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2D, true));
         this.goalSelector.addGoal(2, new GorillaAIFollowCaravan(this, 0.8D));
         this.goalSelector.addGoal(3, new GorillaAIChargeLooker(this, 1.6D));
-        this.goalSelector.addGoal(4, new TameableAITempt(this, 1.1D, Ingredient.of(AMTagRegistry.GORILLA_TAMEABLES), false));
+        this.goalSelector.addGoal(4, new TameableAITempt(this, 1.1D, stack -> stack.is(AMTagRegistry.GORILLA_TAMEABLES), false));
         this.goalSelector.addGoal(4, new AnimalAIRideParent(this, 1.25D));
         this.goalSelector.addGoal(6, new AIWalkIdle(this, 0.8D));
         this.goalSelector.addGoal(5, new GorillaAIForageLeaves(this));
@@ -394,7 +394,7 @@ public class EntityGorilla extends TamableAnimal implements IAnimatedEntity, ITa
                     if (isTameableFood(stack) && bananaThrowerID != null) {
                         if (getRandom().nextFloat() < 0.3F) {
                             this.setTame(true, true);
-                            this.setOwnerUUID(this.bananaThrowerID);
+                            this.setOwnerReference(EntityReference.of(this.bananaThrowerID));
                             Player player = level().getPlayerByUUID(bananaThrowerID);
                             if (player instanceof ServerPlayer) {
                                 CriteriaTriggers.TAME_ANIMAL.trigger((ServerPlayer)player, this);

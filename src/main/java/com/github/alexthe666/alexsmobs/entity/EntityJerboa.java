@@ -185,7 +185,7 @@ public class EntityJerboa extends Animal {
         }
 
         if (!this.level().isClientSide()) {
-            if (this.level().isDay() && this.getLastHurtByMob() == null && !this.isBegging()) {
+            if (this.level().isBrightOutside() && this.getLastHurtByMob() == null && !this.isBegging()) {
                 if (tickCount % 10 == 0 && this.getRandom().nextInt(750) == 0) {
                     this.setSleeping(true);
                 }
@@ -286,7 +286,7 @@ public class EntityJerboa extends Animal {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
 
@@ -364,8 +364,8 @@ public class EntityJerboa extends Animal {
 
     }
 
-    public void customServerAiStep() {
-        super.customServerAiStep();
+    public void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
 
         if (this.currentMoveTypeDuration > 0) {
             --this.currentMoveTypeDuration;
