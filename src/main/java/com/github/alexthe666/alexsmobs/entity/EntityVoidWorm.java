@@ -268,7 +268,8 @@ public class EntityVoidWorm extends Monster {
         return true;
     }
 
-    public int getExperienceReward(){
+    @Override
+    protected int getBaseExperienceReward(ServerLevel level){
         return this.isSplitter() ? 8 : 50;
     }
 
@@ -416,9 +417,7 @@ public class EntityVoidWorm extends Monster {
                 this.dropCustomDeathLoot(serverLevel, source, flag);
             }
             this.dropEquipment(serverLevel);
-            if (entity != null) {
-                this.dropExperience(serverLevel, entity);
-            }
+            this.dropExperience(serverLevel, entity);
 
             Collection<ItemEntity> drops = captureDrops(null);
 

@@ -80,7 +80,8 @@ public class EntityMurmurHead extends Monster {
         return flyingpathnavigation;
     }
 
-    public int getExperienceReward() {
+    @Override
+    protected int getBaseExperienceReward(ServerLevel level) {
         return 0;
     }
 
