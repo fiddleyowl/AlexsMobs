@@ -180,7 +180,8 @@ public class EntityKangaroo extends TamableAnimal implements IAnimatedEntity, IF
     private void initKangarooInventory() {
         SimpleContainer animalchest = this.kangarooInventory;
         this.kangarooInventory = new SimpleContainer(9) {
-            public void stopOpen(Player player) {
+            @Override
+            public void stopOpen(ContainerUser player) {
                 EntityKangaroo.this.entityData.set(POUCH_TICK, 10);
                 EntityKangaroo.this.resetKangarooSlots();
             }
