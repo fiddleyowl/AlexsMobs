@@ -214,7 +214,8 @@ public class EntityMoose extends Animal implements IAnimatedEntity {
                 timeUntilAntlerDrop = 7 * DAY + this.random.nextInt(3) * DAY;
             }
         }
-        if (this.getTarget() != null && this.getTarget().isAlive()) {
+        LivingEntity target = this.getTarget();
+        if (target != null && target.isAlive()) {
             if (this.isJostling()) {
                 this.setJostling(false);
             }
@@ -223,11 +224,11 @@ public class EntityMoose extends Animal implements IAnimatedEntity {
                 if (!isAntlered()) {
                     dmg = 3;
                 }
-                if (this.getTarget() instanceof Wolf || this.getTarget() instanceof EntityOrca) {
+                if (target instanceof Wolf || target instanceof EntityOrca) {
                     dmg = 2;
                 }
-                this.getTarget().hurt(this.damageSources().mobAttack(this), dmg);
-                getTarget().knockback(1F, getTarget().getX() - this.getX(), getTarget().getZ() - this.getZ(), this.damageSources().mobAttack(this), dmg);
+                target.hurt(this.damageSources().mobAttack(this), dmg);
+                target.knockback(1F, target.getX() - this.getX(), target.getZ() - this.getZ(), this.damageSources().mobAttack(this), dmg);
             }
         }
         if(snowTimer > 0){

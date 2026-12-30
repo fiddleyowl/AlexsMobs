@@ -613,11 +613,11 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
                         }
                     }
                     if (grabTime % 20 == 0 && grabTime > 30) {
-                        this.getTarget().hurt(this.damageSources().mobAttack(this), 4 + random.nextInt(4));
+                        target.hurt(this.damageSources().mobAttack(this), 4 + random.nextInt(4));
                     }
                     if (grabTime > 300) {
                         this.setGrabbing(false);
-                        this.getTarget().setPos(this.getDismountLocationForPassenger(this.getTarget()));
+                        target.setPos(this.getDismountLocationForPassenger(target));
                     }
                 } else {
                     this.setCaughtSquidId(-1);

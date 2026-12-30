@@ -264,12 +264,13 @@ public class EntityFrilledShark extends WaterAnimal implements IAnimatedEntity, 
         if (!isDepressurized() && !clear) {
             this.setDepressurized(true);
         }
-        if (!this.level().isClientSide() && this.getTarget() != null && this.getAnimation() == ANIMATION_ATTACK && this.getAnimationTick() == 12) {
+        LivingEntity target = this.getTarget();
+        if (!this.level().isClientSide() && target != null && this.getAnimation() == ANIMATION_ATTACK && this.getAnimationTick() == 12) {
             float f1 = this.getYRot() * Mth.DEG_TO_RAD;
             this.setDeltaMovement(this.getDeltaMovement().add(-Mth.sin(f1) * 0.06F, 0.0D, Mth.cos(f1) * 0.06F));
-            if (this.getTarget().hurtOrSimulate(this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue())){
-                this.getTarget().addEffect(new MobEffectInstance(AMEffectRegistry.EXSANGUINATION, 60, 2));
-                if(random.nextInt(15) == 0 && this.getTarget() instanceof Squid){
+            if (target.hurtOrSimulate(this.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue())){
+                target.addEffect(new MobEffectInstance(AMEffectRegistry.EXSANGUINATION, 60, 2));
+                if(random.nextInt(15) == 0 && target instanceof Squid){
                     if (this.level() instanceof ServerLevel dropLevel) {
                         this.spawnAtLocation(dropLevel, AMItemRegistry.SERRATED_SHARK_TOOTH.get());
                     }
