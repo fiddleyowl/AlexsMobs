@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "alexsmobs:ghostly_pickaxe",
+    "base": "alexsmobs:item/ghostly_pickaxe"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "alexsmobs:froststalker_helmet"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "alexsmobs:froststalker_helmet"
+      }
+    ]
+  }
+}

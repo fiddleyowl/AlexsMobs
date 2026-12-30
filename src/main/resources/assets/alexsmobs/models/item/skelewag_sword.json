@@ -1,5 +1,7 @@
 {
-  "parent": "builtin/entity",
+  "textures": {
+    "particle": "alexsmobs:item/skelewag_sword"
+  },
   "gui_light": "front",
   "ambientocclusion": true,
   "display": {

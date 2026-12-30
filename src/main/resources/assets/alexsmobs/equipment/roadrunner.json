@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "alexsmobs:roadrunner_boots"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "alexsmobs:roadrunner_boots"
+      }
+    ]
+  }
+}

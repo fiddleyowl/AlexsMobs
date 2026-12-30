@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_laviathan",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 14058326
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 3946823
+      }
+    ]
+  }
+}

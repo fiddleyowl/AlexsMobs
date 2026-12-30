@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "alexsmobs:fedora"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "alexsmobs:fedora"
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "alexsmobs:novelty_hat"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "alexsmobs:novelty_hat"
+      }
+    ]
+  }
+}

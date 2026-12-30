@@ -1,5 +1,7 @@
 {
-  "parent": "builtin/entity",
+  "textures": {
+    "particle": "alexsmobs:item/falconry_glove"
+  },
   "gui_light": "front",
   "ambientocclusion": true,
   "display": {

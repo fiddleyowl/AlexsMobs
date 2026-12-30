@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "alexsmobs:unsettling_kimono"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "alexsmobs:unsettling_kimono"
+      }
+    ]
+  }
+}

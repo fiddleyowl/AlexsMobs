@@ -1,5 +1,7 @@
 {
-  "parent": "builtin/entity",
+  "textures": {
+    "particle": "alexsmobs:item/vine_lasso"
+  },
   "gui_light": "front",
   "ambientocclusion": true,
   "display": {

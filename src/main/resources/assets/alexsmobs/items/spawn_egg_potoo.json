@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_potoo",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 9205587
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 16760898
+      }
+    ]
+  }
+}

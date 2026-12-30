@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "alexsmobs:rocky_chestplate"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "alexsmobs:rocky_chestplate"
+      }
+    ]
+  }
+}

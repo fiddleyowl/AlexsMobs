@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "alexsmobs:spiked_turtle_shell"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "alexsmobs:spiked_turtle_shell"
+      }
+    ]
+  }
+}

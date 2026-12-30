@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_gorilla",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 5856093
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 1842209
+      }
+    ]
+  }
+}

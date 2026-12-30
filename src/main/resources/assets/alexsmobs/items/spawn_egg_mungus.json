@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_mungus",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 8612493
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 4539724
+      }
+    ]
+  }
+}

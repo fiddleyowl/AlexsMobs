@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_void_worm",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 987174
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 1481131
+      }
+    ]
+  }
+}

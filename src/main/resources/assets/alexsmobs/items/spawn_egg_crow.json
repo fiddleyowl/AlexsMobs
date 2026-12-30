@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_crow",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 856348
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 1843248
+      }
+    ]
+  }
+}

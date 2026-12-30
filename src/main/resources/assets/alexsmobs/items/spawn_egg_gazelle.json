@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_gazelle",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 14526069
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 2894117
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid_leggings": [
+      {
+        "texture": "alexsmobs:centipede_leggings"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "alexsmobs:centipede_leggings"
+      }
+    ]
+  }
+}

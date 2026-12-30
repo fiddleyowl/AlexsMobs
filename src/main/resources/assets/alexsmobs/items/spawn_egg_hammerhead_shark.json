@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_hammerhead_shark",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 9081525
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 12173016
+      }
+    ]
+  }
+}

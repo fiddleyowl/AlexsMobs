@@ -1,7 +1,8 @@
 {
-  "parent": "minecraft:block/cube_top",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
     "top": "alexsmobs:block/sand_circle",
+    "bottom": "block/sand",
     "side": "block/sand"
   }
 }

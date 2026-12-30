@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "alexsmobs:tarantula_hawk_elytra"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "alexsmobs:tarantula_hawk_elytra"
+      }
+    ]
+  }
+}

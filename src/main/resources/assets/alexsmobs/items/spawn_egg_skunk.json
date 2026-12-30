@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_skunk",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 2239798
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 15001074
+      }
+    ]
+  }
+}

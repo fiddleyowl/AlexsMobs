@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_moose",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 3551274
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 13939075
+      }
+    ]
+  }
+}

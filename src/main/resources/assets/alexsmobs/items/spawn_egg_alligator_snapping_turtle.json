@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_alligator_snapping_turtle",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 7101522
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 4548902
+      }
+    ]
+  }
+}

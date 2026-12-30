@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_centipede",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 3418926
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 7550025
+      }
+    ]
+  }
+}

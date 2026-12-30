@@ -1,5 +1,7 @@
 {
-  "parent": "builtin/entity",
+  "textures": {
+    "particle": "alexsmobs:block/end_pirate_trapdoor"
+  },
   "ambientocclusion": true,
   "display": {
     "gui": {

@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_true": {
+      "type": "alexsmobs:custom_render",
+      "base": "alexsmobs:item/shield_of_the_deep_blocking"
+    },
+    "on_false": {
+      "type": "alexsmobs:custom_render",
+      "base": "alexsmobs:item/shield_of_the_deep"
+    }
+  }
+}

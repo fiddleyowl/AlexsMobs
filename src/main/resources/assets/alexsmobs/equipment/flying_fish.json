@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "alexsmobs:flying_fish_boots"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "alexsmobs:flying_fish_boots"
+      }
+    ]
+  }
+}

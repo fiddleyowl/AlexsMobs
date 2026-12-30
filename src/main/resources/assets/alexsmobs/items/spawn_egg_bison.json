@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexsmobs:item/spawn_egg_bison",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 4995630
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 8021318
+      }
+    ]
+  }
+}

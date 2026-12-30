@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "alexsmobs:frontier_cap"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "alexsmobs:frontier_cap"
+      }
+    ]
+  }
+}
