@@ -36,7 +36,6 @@ import net.minecraft.util.Prediction;
 public class BlockSkunkSpray extends MultifaceBlock implements SimpleWaterloggedBlock {
 
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
-    private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public BlockSkunkSpray(Properties properties) {
         super(properties.mapColor(MapColor.COLOR_LIGHT_GREEN).noOcclusion().randomTicks().noCollision().instabreak().sound(BlockSoundSets.FROGSPAWN));
@@ -73,7 +72,7 @@ public class BlockSkunkSpray extends MultifaceBlock implements SimpleWaterlogged
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> definition) {
         super.createBlockStateDefinition(definition);
-        definition.add(WATERLOGGED, AGE);
+        definition.add(AGE);
     }
 
     public InteractionResult useItemOn(ItemStack itemStack, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
