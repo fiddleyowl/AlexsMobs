@@ -22,13 +22,11 @@ import net.minecraft.world.item.ItemStack;
 
 public class LayerCockroachMaracas extends RenderLayer<CitadelMobRenderer.State<EntityCockroach>, ModelCockroach> {
 
-    private final ItemStack stack;
     private final ModelSombrero sombrero;
     private static final Identifier SOMBRERO_TEX = Identifier.parse("alexsmobs:textures/armor/sombrero.png");
 
     public LayerCockroachMaracas(RenderCockroach render, EntityRendererProvider.Context renderManagerIn) {
         super(render);
-        stack = new ItemStack(AMItemRegistry.MARACA.get());
         this.sombrero = new ModelSombrero(renderManagerIn.bakeLayer(AMModelLayers.SOMBRERO));
 
     }
@@ -36,6 +34,7 @@ public class LayerCockroachMaracas extends RenderLayer<CitadelMobRenderer.State<
     public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<EntityCockroach> state, float netHeadYaw, float headPitch) {
         EntityCockroach entitylivingbaseIn = state.entity();
         if(entitylivingbaseIn.hasMaracas()){
+            ItemStack stack = AMItemRegistry.MARACA.get().getDefaultInstance();
             matrixStackIn.pushPose();
             if (entitylivingbaseIn.isBaby()) {
                 matrixStackIn.scale(0.65F, 0.65F, 0.65F);
