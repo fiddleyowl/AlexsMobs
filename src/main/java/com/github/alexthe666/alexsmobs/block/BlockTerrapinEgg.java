@@ -43,6 +43,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
 
 public class BlockTerrapinEgg extends BaseEntityBlock {
 
@@ -148,7 +149,7 @@ public class BlockTerrapinEgg extends BaseEntityBlock {
         }
     }
 
-    public void playerDestroy(Level worldIn, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
+    public void playerDestroy(ServerLevel worldIn, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
         super.playerDestroy(worldIn, player, pos, state, te, stack);
         this.removeOneEgg(worldIn, pos, state);
     }
