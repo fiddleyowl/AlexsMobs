@@ -2,6 +2,6 @@
   "parent": "minecraft:block/cube_all",
   "render_type": "translucent",
   "textures": {
-    "all": "alexsmobs:item/end_pirate_door"
+    "all": "alexsmobs:block/end_pirate_door"
   }
 }

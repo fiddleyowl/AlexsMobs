@@ -1,0 +1,9 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "alexsmobs:item/end_pirate_door",
+      "sprite": "alexsmobs:block/end_pirate_door"
+    }
+  ]
+}

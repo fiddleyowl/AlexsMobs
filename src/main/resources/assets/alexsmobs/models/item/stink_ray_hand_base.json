@@ -1,6 +1,9 @@
 {
 	"ambientocclusion": false,
 	"texture_size": [64, 64],
+	"textures": {
+		"particle": "#texture"
+	},
 	"elements": [
 		{
 			"from": [6, 6, 3],
