@@ -195,7 +195,7 @@ public class BlockEndPirateAnchor extends BaseEntityBlock implements AMSpecialRe
     }
 
     public RenderShape getRenderShape(BlockState state) {
-        return state.getValue(PIECE) == PieceType.ANCHOR_SIDE ? RenderShape.INVISIBLE : RenderShape.ENTITYBLOCK_ANIMATED;
+        return state.getValue(PIECE) == PieceType.ANCHOR_SIDE ? RenderShape.INVISIBLE : RenderShape.INVISIBLE;
     }
 
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {

@@ -86,7 +86,7 @@ public class BlockEndPirateDoor extends BaseEntityBlock {
     }
 
     public RenderShape getRenderShape(BlockState state) {
-        return state.getValue(SEGMENT) == 0 ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.INVISIBLE;
+        return state.getValue(SEGMENT) == 0 ? RenderShape.INVISIBLE : RenderShape.INVISIBLE;
     }
 
     @Nullable

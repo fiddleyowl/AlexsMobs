@@ -40,7 +40,7 @@ public class BlockEndPirateAnchorWinch extends BaseEntityBlock implements AMSpec
     }
 
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
