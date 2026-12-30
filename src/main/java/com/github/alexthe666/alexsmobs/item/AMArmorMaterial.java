@@ -16,6 +16,8 @@ import java.util.EnumMap;
 
 public class AMArmorMaterial {
 
+    protected static final int[] MAX_DAMAGE_ARRAY = new int[]{13, 15, 16, 11};
+
     private final String name;
     private final int durability;
     private final int[] damageReduction;
@@ -62,7 +64,7 @@ public class AMArmorMaterial {
     }
 
     public int getDurabilityForType(ArmorType type) {
-        return type.getDurability(this.durability);
+        return MAX_DAMAGE_ARRAY[type.ordinal()] * this.durability;
     }
 
     public int getDefenseForType(ArmorType type) {
