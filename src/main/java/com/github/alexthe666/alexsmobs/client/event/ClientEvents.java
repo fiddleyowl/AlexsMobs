@@ -134,6 +134,8 @@ public class ClientEvents {
         if (Minecraft.getInstance().player.hasEffect(AMEffectRegistry.LAVA_VISION) && fogType == FogType.LAVA) {
             event.setNearPlaneDistance(-8.0F);
             event.setFarPlaneDistance(50.0F);
+            event.getFogData().skyEnd = 50.0F;
+            event.getFogData().cloudEnd = 50.0F;
         }
         if (fogType == FogType.NONE) {
             MobEffectInstance instance = Minecraft.getInstance().player.getEffect(AMEffectRegistry.POWER_DOWN);
@@ -147,6 +149,8 @@ public class ClientEvents {
                 event.setNearPlaneDistance(-8.0F);
                 float f1 = 8.0F + (1 - f) * Math.max(0, initEnd - 8.0F);
                 event.setFarPlaneDistance(f1);
+                event.getFogData().skyEnd = f1;
+                event.getFogData().cloudEnd = f1;
             }
         }
     }
