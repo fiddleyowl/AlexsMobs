@@ -7,13 +7,12 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.helpers.IJeiHelpers;
-import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 @JeiPlugin
@@ -22,7 +21,7 @@ public class AlexMobsJEIPlugin implements IModPlugin {
     @Nullable
     private IRecipeCategory<CapsidRecipe> capsidCategory;
 
-    public static final RecipeType<CapsidRecipe> CAPID_RECIPE_TYPE = RecipeType.create("alexsmobs", "capsid", CapsidRecipe.class);
+    public static final IRecipeType<CapsidRecipe> CAPID_RECIPE_TYPE = IRecipeType.create("alexsmobs", "capsid", CapsidRecipe.class);
     @Override
     public Identifier getPluginUid() {
         return MOD;
@@ -43,7 +42,7 @@ public class AlexMobsJEIPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(new ItemStack(AMBlockRegistry.CAPSID.get()), CAPID_RECIPE_TYPE);
+        registration.addCraftingStation(CAPID_RECIPE_TYPE, AMBlockRegistry.CAPSID.get());
 
     }
 }
