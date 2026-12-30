@@ -44,6 +44,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 
 public class BlockTerrapinEgg extends BaseEntityBlock {
 
@@ -140,8 +141,14 @@ public class BlockTerrapinEgg extends BaseEntityBlock {
 
     }
 
+    private static float getTimeOfDay(Level level) {
+        double d0 = Mth.frac(level.getOverworldClockTime() / 24000.0D - 0.25D);
+        double d1 = 0.5D - Math.cos(d0 * Math.PI) / 2.0D;
+        return (float) ((d0 * 2.0D + d1) / 3.0D);
+    }
+
     private boolean canGrow(Level worldIn) {
-        float f = worldIn.getTimeOfDay(1.0F);
+        float f = getTimeOfDay(worldIn);
         if ((double) f < 0.69D && (double) f > 0.65D) {
             return true;
         } else {

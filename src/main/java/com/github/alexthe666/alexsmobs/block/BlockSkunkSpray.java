@@ -31,6 +31,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.ArrayList;
+import net.minecraft.util.Prediction;
 
 public class BlockSkunkSpray extends MultifaceBlock implements SimpleWaterloggedBlock {
 
@@ -83,7 +84,7 @@ public class BlockSkunkSpray extends MultifaceBlock implements SimpleWaterlogged
                worldIn.setBlockAndUpdate(pos, removeStinkFace(state, dir));
                ItemStack bottle = new ItemStack(AMItemRegistry.STINK_BOTTLE.get());
                if(!player.addItem(bottle)){
-                   player.drop(bottle, false);
+                   player.drop(bottle, false, Prediction.PREDICTED);
                }
                if(!player.isCreative()){
                    itemStack.shrink(1);
@@ -118,12 +119,7 @@ public class BlockSkunkSpray extends MultifaceBlock implements SimpleWaterlogged
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
-    @Override
-    public MultifaceSpreader getSpreader() {
-        return null;
-    }
-
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+    protected boolean propagatesSkylightDown(BlockState state) {
         return state.getFluidState().isEmpty();
     }
 
