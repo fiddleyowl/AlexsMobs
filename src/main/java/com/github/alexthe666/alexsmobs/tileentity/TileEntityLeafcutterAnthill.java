@@ -195,7 +195,7 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
         if (this.ants.size() < AMConfig.leafcutterAntColonySize) {
             p_226962_1_.stopRiding();
             p_226962_1_.ejectPassengers();
-            TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, p_226962_1_.registryAccess());
             p_226962_1_.save(output);
             CompoundTag compoundnbt = output.buildResult();
             if (p_226962_2_) {
@@ -386,7 +386,8 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
         this.ants.clear();
         this.leafFeedings = nbt.getIntOr("LeafFeedings", 0);
         for (ValueInput compoundnbt : nbt.childrenListOrEmpty("Ants")) {
-            Ant beehiveTileEntity$ant = new Ant(compoundnbt.read("EntityData", CompoundTag.CODEC).orElseGet(CompoundTag::new), compoundnbt.getIntOr("TicksInHive", 0), compoundnbt.getIntOr("MinOccupationTicks", 0), compoundnbt.getBooleanOr("Queen", false));
+            CompoundTag entityData = compoundnbt.read("EntityData", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+            Ant beehiveTileEntity$ant = new Ant(entityData, compoundnbt.getIntOr("TicksInHive", 0), compoundnbt.getIntOr("MinOccupationTicks", 0), compoundnbt.getBooleanOr("Queen", entityData.getBooleanOr("Queen", false)));
             this.ants.add(beehiveTileEntity$ant);
         }
     }
