@@ -58,7 +58,8 @@ public class BlockBananaSlugSlime extends HalfTransparentBlock {
         return true;
     }
 
-    public boolean propagatesSkylightDown(BlockState p_48740_, BlockGetter p_48741_, BlockPos p_48742_) {
+    @Override
+    public boolean propagatesSkylightDown(BlockState state) {
         return true;
     }
 
