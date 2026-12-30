@@ -621,7 +621,7 @@ public class EntityCachalotWhale extends Animal implements IMultipartEntity {
                 } else {
                     this.setCaughtSquidId(-1);
                     this.lookAt(target, 360, 360);
-                    waitForEchoFlag = this.getLastHurtByMob() == null || !this.getLastHurtByMob().is(target);
+                    waitForEchoFlag = this.getLastHurtByMob() == null || this.getLastHurtByMob() != target;
                     if (target instanceof Player || !EntityFluidHelper.isInWaterOrBubble(target)) {
                         waitForEchoFlag = false;
                     }
