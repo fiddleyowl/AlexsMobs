@@ -13,11 +13,10 @@ import net.minecraft.world.level.gameevent.GameEvent;
 
 public class EffectPowerDown extends MobEffect {
 
-    private int lastDuration = -1;
-    private int firstDuration = -1;
-
     protected EffectPowerDown() {
         super(MobEffectCategory.NEUTRAL, 0x00000);
+        // ClientEvents limits the fade by the remaining duration, even for effects shorter than 20 ticks.
+        this.setBlendDuration(20, 0, 0);
         this.addAttributeModifier(Attributes.MOVEMENT_SPEED, Identifier.parse("alexsmobs:power_down_speed"), -1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
@@ -26,34 +25,20 @@ public class EffectPowerDown extends MobEffect {
         if(entity.getDeltaMovement().y > 0 && !EntityFluidHelper.isInWaterOrBubble(entity)){
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, 0, 1));
         }
-        if(firstDuration == lastDuration){
-            entity.playSound(AMSoundRegistry.APRIL_FOOLS_POWER_OUTAGE.get(), 1.5F, 1);
-            entity.gameEvent(GameEvent.ENTITY_ACTION);
-        }
         return true;
-    }
-
-    public int getActiveTime(){
-        return firstDuration - lastDuration;
     }
 
     @Override
     public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-        lastDuration = duration;
-        if(duration <= 0){
-            lastDuration = -1;
-            firstDuration = -1;
-        }
-        if(firstDuration == -1){
-            firstDuration = duration;
-        }
         return duration > 0;
     }
 
     @Override
-    public void onEffectStarted(LivingEntity entity, int amplifier) {
-        lastDuration = -1;
-        firstDuration = -1;
+    public void onEffectAdded(LivingEntity entity, int amplifier) {
+        if (!entity.level().isClientSide()) {
+            entity.playSound(AMSoundRegistry.APRIL_FOOLS_POWER_OUTAGE.get(), 1.5F, 1);
+            entity.gameEvent(GameEvent.ENTITY_ACTION);
+        }
     }
 
     public String getDescriptionId() {

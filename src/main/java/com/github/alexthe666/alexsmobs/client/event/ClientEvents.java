@@ -11,7 +11,6 @@ import com.github.alexthe666.alexsmobs.client.render.LavaVisionFluidRenderer;
 import com.github.alexthe666.alexsmobs.client.render.RenderVineLasso;
 import com.github.alexthe666.alexsmobs.config.AMConfig;
 import com.github.alexthe666.alexsmobs.effect.AMEffectRegistry;
-import com.github.alexthe666.alexsmobs.effect.EffectPowerDown;
 import com.github.alexthe666.alexsmobs.entity.EntityBaldEagle;
 import com.github.alexthe666.alexsmobs.entity.EntityBlueJay;
 import com.github.alexthe666.alexsmobs.entity.EntityElephant;
@@ -112,16 +111,8 @@ public class ClientEvents {
     @SubscribeEvent
     public void onGetStarBrightness(EventGetStarBrightness event) {
         if (Minecraft.getInstance().player.hasEffect(AMEffectRegistry.POWER_DOWN)) {
-            if (Minecraft.getInstance().player.getEffect(AMEffectRegistry.POWER_DOWN) != null) {
-                MobEffectInstance instance = Minecraft.getInstance().player.getEffect(AMEffectRegistry.POWER_DOWN);
-                EffectPowerDown powerDown = (EffectPowerDown) instance.getEffect().value();
-                int duration = instance.getDuration();
-                float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-                float f = (Math.min(powerDown.getActiveTime(), duration) + partialTicks) * 0.1F;
-                event.setBrightness(0);
-                // Event allowed by default;
-            }
-
+            event.setBrightness(0);
+            // Event allowed by default;
         }
     }
 
@@ -139,25 +130,24 @@ public class ClientEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void onFogDensity(ViewportEvent.RenderFog event) {
-        FogType fogType = event.getType();
+        FogType fogType = event.getCamera().getFogType();
         if (Minecraft.getInstance().player.hasEffect(AMEffectRegistry.LAVA_VISION) && fogType == FogType.LAVA) {
             event.setNearPlaneDistance(-8.0F);
             event.setFarPlaneDistance(50.0F);
         }
-        if (Minecraft.getInstance().player.hasEffect(AMEffectRegistry.POWER_DOWN) && fogType == FogType.NONE) {
-            if (Minecraft.getInstance().player.getEffect(AMEffectRegistry.POWER_DOWN) != null) {
-                float initEnd = event.getFarPlaneDistance();
-                MobEffectInstance instance = Minecraft.getInstance().player.getEffect(AMEffectRegistry.POWER_DOWN);
-                EffectPowerDown powerDown = (EffectPowerDown) instance.getEffect().value();
-                int duration = instance.getDuration();
+        if (fogType == FogType.NONE) {
+            MobEffectInstance instance = Minecraft.getInstance().player.getEffect(AMEffectRegistry.POWER_DOWN);
+            if (instance != null) {
+                float initEnd = Math.min(event.getFarPlaneDistance(), event.getFogData().renderDistanceEnd);
                 float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-                float f = Math.min(20, (Math.min(powerDown.getActiveTime() + partialTicks, duration + partialTicks)))
-                        * 0.05F;
+                float f = instance.getBlendFactor(Minecraft.getInstance().player, partialTicks);
+                if (!instance.isInfiniteDuration()) {
+                    f = Math.min(f, (instance.getDuration() + partialTicks) * 0.05F);
+                }
                 event.setNearPlaneDistance(-8.0F);
                 float f1 = 8.0F + (1 - f) * Math.max(0, initEnd - 8.0F);
                 event.setFarPlaneDistance(f1);
             }
-
         }
     }
 
