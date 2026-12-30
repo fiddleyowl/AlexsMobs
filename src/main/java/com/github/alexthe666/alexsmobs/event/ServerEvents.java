@@ -41,6 +41,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -62,6 +63,7 @@ import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
@@ -309,6 +311,16 @@ public class ServerEvents {
                 && event.getEntity().getEffect(AMEffectRegistry.DEBILITATING_STING) != null
                 && event.getEntity().getEffect(AMEffectRegistry.DEBILITATING_STING).getAmplifier() > 0) {
             event.setResult(MobDespawnEvent.Result.DENY);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onPeacefulDespawn(MobDespawnEvent event) {
+        // The old Monster check ran at despawn time. EntityType.Builder.notInPeaceful also blocks creation.
+        if (event.getResult() == MobDespawnEvent.Result.DEFAULT && event.getLevel().getDifficulty() == Difficulty.PEACEFUL
+                && event.getEntity() instanceof Monster
+                && event.getEntity().getType().builtInRegistryHolder().key().identifier().getNamespace().equals(AlexsMobs.MODID)) {
+            event.setResult(MobDespawnEvent.Result.ALLOW);
         }
     }
 
