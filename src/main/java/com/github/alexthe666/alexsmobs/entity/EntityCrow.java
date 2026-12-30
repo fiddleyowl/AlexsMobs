@@ -161,7 +161,8 @@ public class EntityCrow extends TamableAnimal implements ITargetsDroppedItems {
         }
     }
 
-    public boolean canTrample(BlockState state, BlockPos pos, float fallDistance) {
+    @Override
+    public boolean canTrample(ServerLevel level, BlockState state, BlockPos pos, double fallDistance) {
         return false;
     }
 
