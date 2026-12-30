@@ -48,7 +48,9 @@ public class ItemTendonWhip extends Item implements ILeftClick {
     }
 
     public void hurtEnemy(ItemStack stack, LivingEntity entity, LivingEntity player) {
-        launchTendonsAt(stack, player, entity);
+        if (player instanceof Player) {
+            launchTendonsAt(stack, player, entity);
+        }
         super.hurtEnemy(stack, entity, player);
     }
 
