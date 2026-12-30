@@ -92,16 +92,6 @@ public class BlockCapsid extends BaseEntityBlock {
         return super.useItemOn(heldItem, state, worldIn, pos, player, handIn, hit);
     }
 
-    public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-        BlockEntity tileentity = worldIn.getBlockEntity(pos);
-        if (tileentity instanceof TileEntityCapsid) {
-            Containers.dropContents(worldIn, pos, (TileEntityCapsid) tileentity);
-            worldIn.updateNeighbourForOutputSignal(pos, this);
-        }
-        super.onRemove(state, worldIn, pos, newState, isMoving);
-    }
-
-
     public RenderShape getRenderShape(BlockState p_149645_1_) {
         return RenderShape.MODEL;
     }

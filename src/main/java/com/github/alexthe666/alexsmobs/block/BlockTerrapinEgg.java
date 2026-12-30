@@ -18,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.TypedEntityData;
@@ -192,7 +193,7 @@ public class BlockTerrapinEgg extends BaseEntityBlock {
     }
 
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        ItemStack pickaxe = builder.getOptionalParameter(LootContextParams.TOOL);
+        ItemInstance pickaxe = builder.getOptionalParameter(LootContextParams.TOOL);
         BlockEntity blockentity = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         boolean silkTouch = false;
         if(pickaxe != null){
@@ -239,11 +240,6 @@ public class BlockTerrapinEgg extends BaseEntityBlock {
     }
     */
 
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState state2, boolean b) {
-        if (state.is(AMBlockRegistry.TERRAPIN_EGG.get()) && state.getValue(EGGS) <= 1) {
-            super.onRemove(state, level, pos, state2, b);
-        }
-    }
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

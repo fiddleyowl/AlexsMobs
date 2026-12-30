@@ -39,8 +39,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import java.util.Random;
 
@@ -75,10 +76,10 @@ public class TileEntityCapsid extends BaseContainerBlockEntity implements Worldl
             BlockEntity up = level.getBlockEntity(this.worldPosition.above());
             if (up instanceof Container) {
                 if (floatUpProgress >= 1) {
-                    IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, this.worldPosition.above(), Direction.DOWN);
+                    ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, this.worldPosition.above(), Direction.DOWN);
                     if (handler != null) {
-                        if (ItemHandlerHelper.insertItem(handler, this.getItem(0), true).isEmpty()) {
-                            ItemHandlerHelper.insertItem(handler, this.getItem(0).copy(), false);
+                        if (ItemUtil.insertItemReturnRemaining(handler, this.getItem(0), true, null).isEmpty()) {
+                            ItemUtil.insertItemReturnRemaining(handler, this.getItem(0).copy(), false, null);
                             this.setItem(0, ItemStack.EMPTY);
                         }
                     }
