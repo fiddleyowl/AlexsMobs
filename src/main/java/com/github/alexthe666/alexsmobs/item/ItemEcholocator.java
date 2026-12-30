@@ -44,7 +44,7 @@ public class ItemEcholocator extends Item {
     private List<BlockPos> getNearbyPortals(BlockPos blockpos, ServerLevel world, int range) {
         if(type == EchoType.ENDER){
             PoiManager pointofinterestmanager = world.getPoiManager();
-            Stream<BlockPos> stream = pointofinterestmanager.findAll(poiTypeHolder -> poiTypeHolder.is(AMPointOfInterestRegistry.END_PORTAL_FRAME.getKey()), Predicates.alwaysTrue(), blockpos, range, PoiManager.Occupancy.ANY);
+            Stream<BlockPos> stream = pointofinterestmanager.findAll(poiTypeHolder -> poiTypeHolder.is(AMPointOfInterestRegistry.END_PORTAL_FRAME.key()), Predicates.alwaysTrue(), blockpos, range, PoiManager.Occupancy.ANY);
             List<BlockPos> portals = stream.collect(Collectors.toList());
             if(portals.isEmpty()){
                 BlockPos nearestMapStructure = world.findNearestMapStructure(StructureTags.EYE_OF_ENDER_LOCATED, blockpos, 100, false);
