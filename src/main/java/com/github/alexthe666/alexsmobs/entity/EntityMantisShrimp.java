@@ -374,9 +374,9 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
                     this.setCommand(0);
                 }
                 if (this.getCommand() == 3) {
-                    player.displayClientMessage(Component.translatable("entity.alexsmobs.mantis_shrimp.command_3", this.getName()), true);
+                    player.sendOverlayMessage(Component.translatable("entity.alexsmobs.mantis_shrimp.command_3", this.getName()));
                 } else {
-                    player.displayClientMessage(Component.translatable("entity.alexsmobs.all.command_" + this.getCommand(), this.getName()), true);
+                    player.sendOverlayMessage(Component.translatable("entity.alexsmobs.all.command_" + this.getCommand(), this.getName()));
                 }
                 boolean sit = this.getCommand() == 2;
                 if (sit) {

@@ -365,7 +365,7 @@ public class EntityCosmaw extends TamableAnimal implements ITargetsDroppedItems,
             if (this.getCommand() == 3) {
                 this.setCommand(0);
             }
-            player.displayClientMessage(Component.translatable("entity.alexsmobs.all.command_" + this.getCommand(), this.getName()), true);
+            player.sendOverlayMessage(Component.translatable("entity.alexsmobs.all.command_" + this.getCommand(), this.getName()));
             final boolean sit = this.getCommand() == 2;
             if (sit) {
                 this.setOrderedToSit(true);
