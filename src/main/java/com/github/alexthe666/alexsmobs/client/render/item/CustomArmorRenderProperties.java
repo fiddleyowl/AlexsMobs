@@ -3,19 +3,25 @@ package com.github.alexthe666.alexsmobs.client.render.item;
 import com.github.alexthe666.alexsmobs.AlexsMobs;
 import com.github.alexthe666.alexsmobs.client.model.layered.*;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
+import com.github.alexthe666.citadel.client.model.CitadelArmorStandModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.model.object.armorstand.ArmorStandArmorModel;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
+
 public class CustomArmorRenderProperties implements IClientItemExtensions {
 
     private static EntityModelSet models;
+    private static final Map<Model<?>, CitadelArmorStandModel> standModels = new IdentityHashMap<>();
 
     public static ModelAMElytra ELYTRA_MODEL;
     public static ModelRoadrunnerBoots ROADRUNNER_BOOTS_MODEL;
@@ -33,6 +39,7 @@ public class CustomArmorRenderProperties implements IClientItemExtensions {
 
     public static void initializeModels() {
         models = Minecraft.getInstance().getEntityModels();
+        standModels.clear();
         ROADRUNNER_BOOTS_MODEL = new ModelRoadrunnerBoots(models.bakeLayer(AMModelLayers.ROADRUNNER_BOOTS));
         setPartVisibility(ROADRUNNER_BOOTS_MODEL, EquipmentSlot.FEET);
         MOOSE_HEADGEAR_MODEL = new ModelMooseHeadgear(models.bakeLayer(AMModelLayers.MOOSE_HEADGEAR));
@@ -66,6 +73,7 @@ public class CustomArmorRenderProperties implements IClientItemExtensions {
         model.body.visible = slot == EquipmentSlot.CHEST || slot == EquipmentSlot.LEGS;
         model.leftArm.visible = model.rightArm.visible = slot == EquipmentSlot.CHEST;
         model.leftLeg.visible = model.rightLeg.visible = slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET;
+        standModels.put(model, new CitadelArmorStandModel(model));
     }
 
     @Override
@@ -75,6 +83,11 @@ public class CustomArmorRenderProperties implements IClientItemExtensions {
 
     @Override
     public Model getGenericArmorModel(ItemStack itemStack, EquipmentClientInfo.LayerType layerType, Model _default) {
+        Model model = getArmorModel(itemStack, _default);
+        return _default instanceof ArmorStandArmorModel && model != _default ? standModels.get(model) : model;
+    }
+
+    private Model getArmorModel(ItemStack itemStack, Model _default) {
         if(models != Minecraft.getInstance().getEntityModels()){
             initializeModels();
         }
