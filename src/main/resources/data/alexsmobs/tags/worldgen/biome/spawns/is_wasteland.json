@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#c:is_wasteland",
+    "minecraft:snowy_plains"
+  ]
+}

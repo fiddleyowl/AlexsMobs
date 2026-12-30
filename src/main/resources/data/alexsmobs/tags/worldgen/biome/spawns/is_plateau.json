@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#c:is_plateau"
+  ],
+  "remove": [
+    "minecraft:cherry_grove"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "#c:is_hot/overworld",
+    "minecraft:mangrove_swamp"
+  ],
+  "remove": [
+    "minecraft:badlands",
+    "minecraft:mushroom_fields",
+    "minecraft:wooded_badlands"
+  ]
+}

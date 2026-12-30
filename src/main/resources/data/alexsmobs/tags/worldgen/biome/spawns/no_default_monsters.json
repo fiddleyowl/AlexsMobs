@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#c:no_default_monsters"
+  ],
+  "remove": [
+    "minecraft:deep_dark",
+    "minecraft:mushroom_fields"
+  ]
+}

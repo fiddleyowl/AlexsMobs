@@ -3,6 +3,8 @@ package com.github.alexthe666.alexsmobs.config;
 import com.github.alexthe666.alexsmobs.AlexsMobs;
 import com.github.alexthe666.citadel.config.biome.SpawnBiomeConfig;
 import com.github.alexthe666.citadel.config.biome.SpawnBiomeData;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
@@ -114,7 +116,8 @@ public class BiomeConfig {
                if(obj instanceof Pair){
 				   String id = (String)((Pair) obj).getLeft();
 				   SpawnBiomeData data = (SpawnBiomeData)((Pair) obj).getRight();
-				   biomeConfigValues.put(id, SpawnBiomeConfig.create(Identifier.parse(id), data));
+				   SpawnBiomeData config = SpawnBiomeConfig.create(Identifier.parse(id), updateBiomeTags(data));
+				   biomeConfigValues.put(id, updateBiomeTags(config));
                }
             }
         }catch (Exception e){
@@ -123,6 +126,37 @@ public class BiomeConfig {
         }
 		init = true;
     }
+
+	// Translate defaults before creating a file and existing configs in memory only.
+	private static SpawnBiomeData updateBiomeTags(SpawnBiomeData data) {
+		if (data == null) {
+			return null;
+		}
+		JsonObject json = SpawnBiomeConfig.GSON.toJsonTree(data).getAsJsonObject();
+		boolean changed = false;
+		for (JsonElement pool : json.getAsJsonArray("biomes")) {
+			for (JsonElement condition : pool.getAsJsonArray()) {
+				if (!(condition instanceof JsonObject entry) || !entry.has("type") || !"BIOME_TAG".equals(entry.get("type").getAsString()) || !entry.has("value")) {
+					continue;
+				}
+				String value = entry.get("value").getAsString();
+				// Several common tags changed vanilla membership since Forge 1.20.1.
+				String tag = switch (value) {
+					case "forge:is_mushroom", "forge:is_rare", "forge:is_swamp" -> "c:" + value.substring("forge:".length());
+					case "forge:is_cold", "forge:is_cold/overworld", "forge:is_coniferous", "forge:is_dense/overworld",
+						 "forge:is_dry/overworld", "forge:is_hot/overworld", "forge:is_plains", "forge:is_plateau",
+						 "forge:is_sandy", "forge:is_snowy", "forge:is_wasteland", "forge:no_default_monsters" ->
+							"alexsmobs:spawns/" + value.substring("forge:".length());
+					default -> value;
+				};
+				if (!value.equals(tag)) {
+					entry.addProperty("value", tag);
+					changed = true;
+				}
+			}
+		}
+		return changed ? SpawnBiomeConfig.GSON.fromJson(json, SpawnBiomeData.class) : data;
+	}
 
     public static boolean test(Pair<String, SpawnBiomeData> entry, Holder<Biome> biome, Identifier name){
     	if(!init){

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#c:is_tree/coniferous"
+  ],
+  "remove": [
+    "minecraft:old_growth_spruce_taiga"
+  ]
+}

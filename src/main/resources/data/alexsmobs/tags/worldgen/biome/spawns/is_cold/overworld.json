@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#c:is_cold/overworld"
+  ],
+  "remove": [
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:stony_shore",
+    "minecraft:windswept_forest",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_hills"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#c:is_dry/overworld"
+  ],
+  "remove": [
+    "minecraft:savanna",
+    "minecraft:savanna_plateau"
+  ]
+}

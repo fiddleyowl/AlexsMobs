@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#c:is_dense_vegetation/overworld"
+  ],
+  "remove": [
+    "minecraft:bamboo_jungle",
+    "minecraft:mangrove_swamp"
+  ]
+}

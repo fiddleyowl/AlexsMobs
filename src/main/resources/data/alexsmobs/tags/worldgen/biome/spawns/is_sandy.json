@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#c:is_sandy"
+  ],
+  "remove": [
+    "minecraft:eroded_badlands"
+  ]
+}
