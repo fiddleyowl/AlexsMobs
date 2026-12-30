@@ -1,36 +1,27 @@
 package com.github.alexthe666.alexsmobs.item;
 
 import com.github.alexthe666.alexsmobs.AlexsMobs;
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.neoforged.neoforge.common.NeoForgeMod;
 
 public class ItemModArmor extends Item {
-    private Multimap<Holder<Attribute>, AttributeModifier> attributeMapCroc;
-    private Multimap<Holder<Attribute>, AttributeModifier> attributeMapMoose;
-    private Multimap<Holder<Attribute>, AttributeModifier> attributeMapFlyingFish;
-    private Multimap<Holder<Attribute>, AttributeModifier> attributeMapKimono;
     private final AMArmorMaterial amMaterial;
-    private final ArmorType type;
 
     public ItemModArmor(Item.Properties properties, AMArmorMaterial armorMaterial, ArmorType slot) {
-        super(properties.humanoidArmor(armorMaterial.getMaterial(), slot).durability(armorMaterial.getDurabilityForType(slot)));
+        super(applyAttributes(properties.humanoidArmor(armorMaterial.getMaterial(), slot).durability(armorMaterial.getDurabilityForType(slot)), armorMaterial, slot));
         this.amMaterial = armorMaterial;
-        this.type = slot;
     }
 
 
@@ -69,77 +60,23 @@ public class ItemModArmor extends Item {
         }
     }
 
-    private void buildCrocAttributes(AMArmorMaterial materialIn) {
-        ImmutableMultimap.Builder<Holder<Attribute>, AttributeModifier> builder = ImmutableMultimap.builder();
-        Identifier id = Identifier.fromNamespaceAndPath(AlexsMobs.MODID, "armor_croc_" + type.getName());
-        builder.put(Attributes.ARMOR, new AttributeModifier(id, materialIn.getDefenseForType(this.type), AttributeModifier.Operation.ADD_VALUE));
-        builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, materialIn.getToughness(), AttributeModifier.Operation.ADD_VALUE));
-        builder.put(NeoForgeMod.SWIM_SPEED, new AttributeModifier(id, 1.0, AttributeModifier.Operation.ADD_VALUE));
-        float knockbackResistance = materialIn.getKnockbackResistance();
-        if (knockbackResistance > 0) {
-            builder.put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(id, knockbackResistance, AttributeModifier.Operation.ADD_VALUE));
+    private static Item.Properties applyAttributes(Item.Properties properties, AMArmorMaterial material, ArmorType slot) {
+        ItemAttributeModifiers attributes = material.getMaterial().createAttributes(slot);
+        EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(slot.getSlot());
+        if (material == AMItemRegistry.CROCODILE_ARMOR_MATERIAL) {
+            Identifier id = Identifier.fromNamespaceAndPath(AlexsMobs.MODID, "armor_croc_" + slot.getName());
+            attributes = attributes.withModifierAdded(NeoForgeMod.SWIM_SPEED, new AttributeModifier(id, 1.0, AttributeModifier.Operation.ADD_VALUE), group);
+        } else if (material == AMItemRegistry.MOOSE_ARMOR_MATERIAL) {
+            Identifier id = Identifier.fromNamespaceAndPath(AlexsMobs.MODID, "armor_moose_" + slot.getName());
+            attributes = attributes.withModifierAdded(Attributes.ATTACK_KNOCKBACK, new AttributeModifier(id, 2.0, AttributeModifier.Operation.ADD_VALUE), group);
+        } else if (material == AMItemRegistry.FLYING_FISH_MATERIAL) {
+            Identifier id = Identifier.fromNamespaceAndPath(AlexsMobs.MODID, "armor_flyingfish_" + slot.getName());
+            attributes = attributes.withModifierAdded(NeoForgeMod.SWIM_SPEED, new AttributeModifier(id, 0.5, AttributeModifier.Operation.ADD_VALUE), group);
+        } else if (material == AMItemRegistry.KIMONO_MATERIAL) {
+            Identifier id = Identifier.fromNamespaceAndPath(AlexsMobs.MODID, "armor_kimono_" + slot.getName());
+            attributes = attributes.withModifierAdded(Attributes.BLOCK_INTERACTION_RANGE, new AttributeModifier(id, 2.0, AttributeModifier.Operation.ADD_VALUE), group)
+                    .withModifierAdded(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(id, 2.0, AttributeModifier.Operation.ADD_VALUE), group);
         }
-        attributeMapCroc = builder.build();
-    }
-
-    private void buildFlyingFishAttributes(AMArmorMaterial materialIn) {
-        ImmutableMultimap.Builder<Holder<Attribute>, AttributeModifier> builder = ImmutableMultimap.builder();
-        Identifier id = Identifier.fromNamespaceAndPath(AlexsMobs.MODID, "armor_flyingfish_" + type.getName());
-        builder.put(Attributes.ARMOR, new AttributeModifier(id, materialIn.getDefenseForType(this.type), AttributeModifier.Operation.ADD_VALUE));
-        builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, materialIn.getToughness(), AttributeModifier.Operation.ADD_VALUE));
-        builder.put(NeoForgeMod.SWIM_SPEED, new AttributeModifier(id, 0.5, AttributeModifier.Operation.ADD_VALUE));
-        attributeMapFlyingFish = builder.build();
-    }
-
-    private void buildMooseAttributes(AMArmorMaterial materialIn) {
-        ImmutableMultimap.Builder<Holder<Attribute>, AttributeModifier> builder = ImmutableMultimap.builder();
-        Identifier id = Identifier.fromNamespaceAndPath(AlexsMobs.MODID, "armor_moose_" + type.getName());
-        builder.put(Attributes.ARMOR, new AttributeModifier(id, materialIn.getDefenseForType(this.type), AttributeModifier.Operation.ADD_VALUE));
-        builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, materialIn.getToughness(), AttributeModifier.Operation.ADD_VALUE));
-        builder.put(Attributes.ATTACK_KNOCKBACK, new AttributeModifier(id, 2.0, AttributeModifier.Operation.ADD_VALUE));
-        float knockbackResistance = materialIn.getKnockbackResistance();
-        if (knockbackResistance > 0) {
-            builder.put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(id, knockbackResistance, AttributeModifier.Operation.ADD_VALUE));
-        }
-        attributeMapMoose = builder.build();
-    }
-
-    private void buildKimonoAttributes(AMArmorMaterial materialIn) {
-        ImmutableMultimap.Builder<Holder<Attribute>, AttributeModifier> builder = ImmutableMultimap.builder();
-        Identifier id = Identifier.fromNamespaceAndPath(AlexsMobs.MODID, "armor_kimono_" + type.getName());
-        builder.put(Attributes.ARMOR, new AttributeModifier(id, materialIn.getDefenseForType(this.type), AttributeModifier.Operation.ADD_VALUE));
-        builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, materialIn.getToughness(), AttributeModifier.Operation.ADD_VALUE));
-        builder.put(Attributes.BLOCK_INTERACTION_RANGE, new AttributeModifier(id, 2.0, AttributeModifier.Operation.ADD_VALUE));
-        builder.put(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(id, 2.0, AttributeModifier.Operation.ADD_VALUE));
-        attributeMapKimono = builder.build();
-    }
-
-    public Multimap<Holder<Attribute>, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
-        if (amMaterial == AMItemRegistry.CROCODILE_ARMOR_MATERIAL && equipmentSlot == this.type.getSlot()) {
-            if (attributeMapCroc == null) {
-                buildCrocAttributes(AMItemRegistry.CROCODILE_ARMOR_MATERIAL);
-            }
-            return attributeMapCroc;
-        }
-        if (amMaterial == AMItemRegistry.MOOSE_ARMOR_MATERIAL && equipmentSlot == this.type.getSlot()) {
-            if (attributeMapMoose == null) {
-                buildMooseAttributes(AMItemRegistry.MOOSE_ARMOR_MATERIAL);
-            }
-            return attributeMapMoose;
-        }
-        if (amMaterial == AMItemRegistry.FLYING_FISH_MATERIAL && equipmentSlot == this.type.getSlot()) {
-            if (attributeMapFlyingFish == null) {
-                buildFlyingFishAttributes(AMItemRegistry.FLYING_FISH_MATERIAL);
-            }
-            return attributeMapFlyingFish;
-        }
-        if (amMaterial == AMItemRegistry.KIMONO_MATERIAL && equipmentSlot == this.type.getSlot()) {
-            if (attributeMapKimono == null) {
-                buildKimonoAttributes(AMItemRegistry.KIMONO_MATERIAL);
-            }
-            return attributeMapKimono;
-        }
-        return ImmutableMultimap.of();
+        return properties.attributes(attributes);
     }
 }
-

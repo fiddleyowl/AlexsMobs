@@ -9,6 +9,7 @@ import com.github.alexthe666.alexsmobs.world.AMWorldData;
 import com.google.common.base.Predicates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -134,7 +135,7 @@ public class ItemEcholocator extends Item {
                 stack.hurtAndBreak(1, livingEntityIn, EquipmentSlot.MAINHAND);
             }
         }
-        livingEntityIn.getCooldowns().addCooldown(stack, 5);
+        livingEntityIn.getCooldowns().addCooldown(BuiltInRegistries.ITEM.getKey(this), 5);
 
         return InteractionResult.SUCCESS;
     }

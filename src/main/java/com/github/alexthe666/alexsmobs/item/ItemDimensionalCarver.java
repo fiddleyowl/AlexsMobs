@@ -5,6 +5,7 @@ import com.github.alexthe666.alexsmobs.entity.EntityVoidPortal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -159,7 +160,7 @@ public class ItemDimensionalCarver extends Item {
                 onPortalOpen(level, entityLiving, portal, dir);
                 stack.hurtAndBreak(1, entityLiving, EquipmentSlot.MAINHAND);
                 if (entityLiving instanceof Player) {
-                    ((Player) entityLiving).getCooldowns().addCooldown(stack, 200);
+                    ((Player) entityLiving).getCooldowns().addCooldown(BuiltInRegistries.ITEM.getKey(this), 200);
                 }
             }
         }

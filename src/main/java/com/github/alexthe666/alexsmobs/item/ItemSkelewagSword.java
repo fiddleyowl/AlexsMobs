@@ -18,7 +18,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.ItemAbility;
 
@@ -56,6 +55,7 @@ public class ItemSkelewagSword extends Item {
 
     @Override
     public boolean canPerformAction(ItemInstance stack, ItemAbility itemAbility) {
+        // Blocking comes from BLOCKS_ATTACKS now; the old shield-only override also disabled sword sweep.
         return false;
     }
 
