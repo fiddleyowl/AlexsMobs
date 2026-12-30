@@ -16,8 +16,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class TileEntityEndPirateAnchorWinch extends BlockEntity {
 
@@ -140,7 +138,6 @@ public class TileEntityEndPirateAnchorWinch extends BlockEntity {
     }
 
 
-    @OnlyIn(Dist.CLIENT)
     public AABB getRenderBoundingBox() {
         return AABB.INFINITE;
     }

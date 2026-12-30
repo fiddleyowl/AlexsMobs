@@ -52,8 +52,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -69,7 +67,6 @@ import java.util.List;
 import java.util.UUID;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-@OnlyIn(Dist.CLIENT)
 public class ClientProxy extends CommonProxy {
 
     public static final Int2ObjectMap<SoundBearMusicBox> BEAR_MUSIC_BOX_SOUND_MAP = new Int2ObjectOpenHashMap<>();
@@ -150,7 +147,6 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
     public static void onBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
         AlexsMobs.LOGGER.info("loaded in block colorizer");
         event.register(List.of(new BlockTintSource() {
@@ -166,7 +162,6 @@ public class ClientProxy extends CommonProxy {
         }), AMBlockRegistry.RAINBOW_GLASS.get());
     }
 
-    @OnlyIn(Dist.CLIENT)
     private static void setupRenderers(IEventBus modEventBus) {
         DependentDeferredRegister.MenuScreen screens = DependentDeferredRegister.createMenuScreens(AlexsMobs.MODID);
         screens.registerScreen(AMMenuRegistry.TRANSMUTATION_TABLE, GUITransmutationTable::new);
@@ -338,7 +333,6 @@ public class ClientProxy extends CommonProxy {
         return Minecraft.getInstance().player;
     }
 
-    @OnlyIn(Dist.CLIENT)
     public Object getArmorModel(int armorId, LivingEntity entity) {
         switch (armorId) {
             /*
@@ -363,7 +357,6 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void onEntityStatus(Entity entity, byte updateKind) {
         if (updateKind == 67) {
             if (entity instanceof EntityCockroach && entity.isAlive()) {
@@ -476,7 +469,6 @@ public class ClientProxy extends CommonProxy {
     }
 
     // Empty method - kept for potential future use
-    @OnlyIn(Dist.CLIENT)
     public void onRegisterEntityRenders(EntityRenderersEvent.RegisterLayerDefinitions event) {
     }
 

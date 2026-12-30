@@ -14,8 +14,6 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class ParticleBearFreddy extends CitadelParticle {
     private final ModelGrizzlyBear model = new ModelGrizzlyBear();
@@ -52,7 +50,6 @@ public class ParticleBearFreddy extends CitadelParticle {
         this.model.young = baby;
     }
 
-    @OnlyIn(Dist.CLIENT)
     public static class Factory implements ParticleProvider<SimpleParticleType> {
         public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new ParticleBearFreddy(worldIn, x, y, z);

@@ -45,8 +45,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
@@ -110,7 +108,6 @@ public class EntityMoose extends Animal implements IAnimatedEntity {
         this.targetSelector.addGoal(1, (new AnimalAIHurtByTargetNotBaby(this)));
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void handleEntityEvent(byte id) {
         if (id == 6) {
             for (int lvt_3_1_ = 0; lvt_3_1_ < 7; ++lvt_3_1_) {

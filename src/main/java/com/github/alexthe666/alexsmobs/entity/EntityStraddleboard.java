@@ -26,8 +26,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 
@@ -404,7 +402,6 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
         this.entityData.set(TIME_SINCE_HIT, timeSinceHit);
     }
 
-    @OnlyIn(Dist.CLIENT)
     public float getRockingAngle(float partialTicks) {
         return Mth.lerp(partialTicks, this.prevRockingAngle, this.rockingAngle);
     }

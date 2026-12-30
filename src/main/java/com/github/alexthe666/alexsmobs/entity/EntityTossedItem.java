@@ -20,8 +20,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 public class EntityTossedItem extends ThrowableItemProjectile {
 
     protected static final EntityDataAccessor<Boolean> DART = SynchedEntityData.defineId(EntityTossedItem.class, EntityDataSerializers.BOOLEAN);
@@ -53,7 +51,6 @@ public class EntityTossedItem extends ThrowableItemProjectile {
         this.setItem(new ItemStack(dart ? AMItemRegistry.ANCIENT_DART.get() : Items.COBBLESTONE));
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void handleEntityEvent(byte id) {
         if (id == 3) {
             double d0 = 0.08D;
@@ -66,7 +63,6 @@ public class EntityTossedItem extends ThrowableItemProjectile {
     }
 
 
-    @OnlyIn(Dist.CLIENT)
     public void lerpMotion(Vec3 movement) {
         this.setDeltaMovement(movement.x, movement.y, movement.z);
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {

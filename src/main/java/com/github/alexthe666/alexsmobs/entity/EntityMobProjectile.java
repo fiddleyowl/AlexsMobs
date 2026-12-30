@@ -16,8 +16,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.UUID;
@@ -194,7 +192,6 @@ public abstract class EntityMobProjectile extends Entity {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void lerpMotion(Vec3 movement) {
         this.setDeltaMovement(movement.x, movement.y, movement.z);
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {

@@ -41,8 +41,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.EnumSet;
 
@@ -367,7 +365,6 @@ public class EntityRainFrog extends Animal implements ITargetsDroppedItems,IDanc
         weatherCooldown = time + 24000;
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void setRecordPlayingNearby(BlockPos pos, boolean isPartying) {
         AlexsMobs.sendMSGToServer(new MessageStartDancing(this.getId(), isPartying, pos));
         this.setDancing(isPartying);

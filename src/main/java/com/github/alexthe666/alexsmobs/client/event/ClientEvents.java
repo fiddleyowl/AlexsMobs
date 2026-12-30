@@ -60,15 +60,12 @@ import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.EntityHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
-@OnlyIn(Dist.CLIENT)
 public class ClientEvents {
 
     private static final Identifier ROCKY_CHESTPLATE_TEXTURE = Identifier.fromNamespaceAndPath("alexsmobs",
@@ -113,7 +110,6 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
     public void onGetStarBrightness(EventGetStarBrightness event) {
         if (Minecraft.getInstance().player.hasEffect(AMEffectRegistry.POWER_DOWN)) {
             if (Minecraft.getInstance().player.getEffect(AMEffectRegistry.POWER_DOWN) != null) {
@@ -130,7 +126,6 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
     public void onFogColor(ViewportEvent.ComputeFogColor event) {
         if (Minecraft.getInstance().player.hasEffect(AMEffectRegistry.POWER_DOWN)) {
             if (Minecraft.getInstance().player.getEffect(AMEffectRegistry.POWER_DOWN) != null) {
@@ -143,7 +138,6 @@ public class ClientEvents {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
-    @OnlyIn(Dist.CLIENT)
     public void onFogDensity(ViewportEvent.RenderFog event) {
         FogType fogType = event.getType();
         if (Minecraft.getInstance().player.hasEffect(AMEffectRegistry.LAVA_VISION) && fogType == FogType.LAVA) {
@@ -168,7 +162,6 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
     public void onPreRenderEntity(RenderLivingEvent.Pre event) {
         LivingEntityRenderState state = event.getRenderState();
         LivingEntity entity = state.getRenderData(EventLivingRenderer.ENTITY);
@@ -244,7 +237,6 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
     public void onPostRenderEntity(RenderLivingEvent.Post event) {
         LivingEntityRenderState state = event.getRenderState();
         LivingEntity entity = state.getRenderData(EventLivingRenderer.ENTITY);
@@ -278,7 +270,6 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
     public void onPoseHand(EventPosePlayerHand event) {
         LivingEntity player = (LivingEntity) event.getEntityIn();
         float f = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
@@ -303,7 +294,6 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
     public void onRenderHand(RenderHandEvent event) {
         if (Minecraft.getInstance().getCameraEntity() instanceof IFalconry) {
             event.setCanceled(true);
@@ -368,7 +358,6 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
     public void onRenderNameplate(RenderNameTagEvent.CanRender event) {
         if (Minecraft.getInstance().getCameraEntity() instanceof EntityBaldEagle
                 && event.getEntity() == Minecraft.getInstance().player) {
@@ -379,7 +368,6 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
     public void onRenderWorldLastEvent(ExtractLevelRenderStateEvent event) {
         if (Minecraft.getInstance().player != null) {
             // Lava vision custom fluid rendering

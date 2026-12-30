@@ -20,8 +20,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.UUID;
@@ -48,7 +46,6 @@ public class EntityHemolymph extends Entity {
         this.setPos(p_i47273_2_.getX() - (double) (p_i47273_2_.getBbWidth()) * 0.5D * (double) Mth.sin(rot * Mth.DEG_TO_RAD), p_i47273_2_.getEyeY() - (double) 0.2F, p_i47273_2_.getZ() + (double) (p_i47273_2_.getBbWidth()) * 0.5D * (double) Mth.cos(rot * Mth.DEG_TO_RAD));
     }
 
-    @OnlyIn(Dist.CLIENT)
     public EntityHemolymph(Level worldIn, double x, double y, double z, double p_i47274_8_, double p_i47274_10_, double p_i47274_12_) {
         this(AMEntityRegistry.HEMOLYMPH.get(), worldIn);
         this.setPos(x, y, z);
@@ -213,7 +210,6 @@ public class EntityHemolymph extends Entity {
 
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void lerpMotion(Vec3 vec) {
         double x = vec.x, y = vec.y, z = vec.z;
         this.setDeltaMovement(vec);

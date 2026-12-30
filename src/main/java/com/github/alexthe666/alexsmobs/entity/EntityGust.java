@@ -19,8 +19,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.List;
 
@@ -195,7 +193,6 @@ public class EntityGust extends Entity {
 
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void lerpMotion(Vec3 vec) {
         double x = vec.x, y = vec.y, z = vec.z;
         this.setDeltaMovement(vec);

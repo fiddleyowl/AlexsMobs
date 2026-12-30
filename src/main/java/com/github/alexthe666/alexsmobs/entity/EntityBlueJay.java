@@ -52,8 +52,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -609,7 +607,6 @@ public class EntityBlueJay extends Animal implements ITargetsDroppedItems{
         this.entityData.set(ATTACK_TICK, 7);
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void handleEntityEvent(byte id) {
         if (id == 67 || id == 68) {
             AlexsMobs.PROXY.onEntityStatus(this, id);

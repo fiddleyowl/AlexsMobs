@@ -11,13 +11,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
-@OnlyIn(Dist.CLIENT)
 public class OctopusColorRegistry {
 
     public static final BlockState FALLBACK_BLOCK = Blocks.SAND.defaultBlockState();

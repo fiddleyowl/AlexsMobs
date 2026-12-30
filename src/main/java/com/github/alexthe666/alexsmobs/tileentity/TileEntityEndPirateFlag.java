@@ -6,8 +6,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class TileEntityEndPirateFlag  extends BlockEntity {
 
@@ -21,7 +19,6 @@ public class TileEntityEndPirateFlag  extends BlockEntity {
         entity.tick();
     }
 
-    @OnlyIn(Dist.CLIENT)
     public AABB getRenderBoundingBox() {
         return new AABB(Vec3.atLowerCornerOf(worldPosition.offset(-2, -2, -2)), Vec3.atLowerCornerOf(worldPosition.offset(2, 2, 2)));
     }

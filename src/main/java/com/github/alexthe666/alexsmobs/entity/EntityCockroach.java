@@ -44,8 +44,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -341,7 +339,6 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
         return this.getBoundingBox().inflate(10, 10, 10);
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void handleEntityEvent(byte id) {
         if (id == 67) {
             AlexsMobs.PROXY.onEntityStatus(this, id);
@@ -362,7 +359,6 @@ public class EntityCockroach extends Animal implements Shearable, net.neoforged.
         this.entityData.set(NEAREST_MUSICIAN, Optional.ofNullable(uniqueId));
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void setRecordPlayingNearby(BlockPos pos, boolean isPartying) {
         this.jukeboxPosition = pos;
         this.isJukeboxing = isPartying;

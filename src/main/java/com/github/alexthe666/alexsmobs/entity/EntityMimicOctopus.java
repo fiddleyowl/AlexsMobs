@@ -70,8 +70,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -628,7 +626,6 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
         return ((float) this.guardianLaserTime + p_175477_1_) / 30F;
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void handleEntityEvent(byte id) {
         if (id == 68) {
             if (exclaimTime == 0) {
