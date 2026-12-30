@@ -23,7 +23,7 @@ public class ItemMaraca extends Item {
     public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {
         playerIn.gameEvent(GameEvent.ITEM_INTERACT_START);
         worldIn.playSound(null, playerIn.getX(), playerIn.getY(), playerIn.getZ(), AMSoundRegistry.MARACA.get(), SoundSource.PLAYERS, 0.5F, (random.nextFloat() * 0.4F + 0.8F));
-        playerIn.getCooldowns().addCooldown(this, 3);
+        playerIn.getCooldowns().addCooldown(playerIn.getItemInHand(handIn), 3);
         playerIn.awardStat(Stats.ITEM_USED.get(this));
         return InteractionResult.SUCCESS;
     }

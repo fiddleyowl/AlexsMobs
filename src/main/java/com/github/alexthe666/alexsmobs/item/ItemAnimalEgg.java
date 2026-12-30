@@ -2,21 +2,25 @@ package com.github.alexthe666.alexsmobs.item;
 
 import com.github.alexthe666.alexsmobs.entity.EntityCockroachEgg;
 import com.github.alexthe666.alexsmobs.entity.EntityEmuEgg;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 import java.util.Random;
 
-public class ItemAnimalEgg extends Item {
+public class ItemAnimalEgg extends Item implements ProjectileItem {
 
     private final Random random = new Random();
 
@@ -48,5 +52,15 @@ public class ItemAnimalEgg extends Item {
         return InteractionResult.SUCCESS;
     }
 
+    @Override
+    public Projectile asProjectile(Level level, Position position, ItemStack stack, Direction direction) {
+        ThrowableItemProjectile eggentity;
+        if (this == AMItemRegistry.EMU_EGG.get()) {
+            eggentity = new EntityEmuEgg(level, position.x(), position.y(), position.z());
+        } else {
+            eggentity = new EntityCockroachEgg(level, position.x(), position.y(), position.z());
+        }
+        return eggentity;
+    }
 
 }

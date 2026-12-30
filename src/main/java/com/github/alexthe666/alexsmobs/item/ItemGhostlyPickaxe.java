@@ -12,12 +12,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -25,13 +27,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.List;
 import java.util.function.Consumer;
 
-public class ItemGhostlyPickaxe extends PickaxeItem {
+public class ItemGhostlyPickaxe extends Item {
 
     public ItemGhostlyPickaxe(Properties props) {
-        super(Tiers.IRON, props);
+        super(props.pickaxe(ToolMaterial.IRON, 1.0F, -2.8F).repairable(Items.PHANTOM_MEMBRANE));
     }
 
     public static boolean shouldStoreInGhost(LivingEntity player, ItemStack stack){
@@ -84,8 +85,8 @@ public class ItemGhostlyPickaxe extends PickaxeItem {
         }
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean offhand) {
-        super.inventoryTick(stack, level, entity, i, offhand);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot equipmentSlot) {
+        super.inventoryTick(stack, level, entity, equipmentSlot);
         if(entity instanceof Player){
             Player player = (Player) entity;
             if(player.tickCount % 3 == 0){
@@ -128,13 +129,9 @@ public class ItemGhostlyPickaxe extends PickaxeItem {
         }
     }
 
-    public boolean isValidRepairItem(ItemStack pickaxe, ItemStack stack) {
-        return stack.is(Items.PHANTOM_MEMBRANE);
-    }
-
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip, flagIn);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
         CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         CompoundTag compoundtag = customData.copyTag();
         if (compoundtag != null && compoundtag.getList("Items").isPresent()) {
@@ -158,13 +155,13 @@ public class ItemGhostlyPickaxe extends PickaxeItem {
                         ++i;
                         MutableComponent mutablecomponent = itemstack.getHoverName().copy();
                         mutablecomponent.append(" x").append(String.valueOf(itemstack.getCount()));
-                        tooltip.add(mutablecomponent.withStyle(ChatFormatting.DARK_AQUA));
+                        tooltip.accept(mutablecomponent.withStyle(ChatFormatting.DARK_AQUA));
                     }
                 }
             }
 
             if (j - i > 0) {
-                tooltip.add(Component.translatable("container.shulkerBox.more", j - i).withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+                 tooltip.accept(Component.translatable("container.shulkerBox.more", j - i).withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
             }
         }
     }
@@ -210,7 +207,7 @@ public class ItemGhostlyPickaxe extends PickaxeItem {
     }
 
     @Override
-    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<Item> onBroken) {
+    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<ItemStack> onBroken) {
         int i = super.damageItem(stack, amount, entity, onBroken);
         if(i + stack.getDamageValue() >= stack.getMaxDamage() && entity != null){
             dropAllContents(entity.level(), entity.position(), stack);

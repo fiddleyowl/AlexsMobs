@@ -1,7 +1,11 @@
 package com.github.alexthe666.alexsmobs.item;
 
+import com.github.alexthe666.alexsmobs.entity.AMEntityRegistry;
 import com.github.alexthe666.alexsmobs.entity.EntitySharkToothArrow;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ArrowItem;
@@ -22,6 +26,13 @@ public class ItemModArrow extends ArrowItem {
         }else {
             return super.createArrow(worldIn, stack, shooter, weaponStack);
         }
+    }
+
+    @Override
+    public Projectile asProjectile(Level level, Position position, ItemStack stack, Direction direction) {
+        EntitySharkToothArrow entityarrow = new EntitySharkToothArrow(AMEntityRegistry.SHARK_TOOTH_ARROW.get(), position.x(), position.y(), position.z(), level);
+        entityarrow.pickup = EntitySharkToothArrow.Pickup.ALLOWED;
+        return entityarrow;
     }
 
 }

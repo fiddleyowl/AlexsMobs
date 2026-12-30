@@ -2,6 +2,7 @@ package com.github.alexthe666.alexsmobs.item;
 
 import com.github.alexthe666.alexsmobs.entity.EntityFart;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -56,7 +57,7 @@ public class ItemStinkRay extends Item {
         return f;
     }
 
-    public void releaseUsing(ItemStack itemStack, Level level, LivingEntity entity, int time) {
+    public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity entity, int time) {
         if (entity instanceof Player player && isUsable(itemStack)) {
             int i = this.getUseDuration(itemStack, entity) - time;
             if (i >= 10) {
@@ -75,10 +76,10 @@ public class ItemStinkRay extends Item {
                 }
                 EquipmentSlot slot = entity.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
                 itemStack.hurtAndBreak(1, entity, slot);
-
+                return true;
             }
-
         }
+        return false;
     }
 
 
@@ -93,7 +94,7 @@ public class ItemStinkRay extends Item {
                 ammo.shrink(1);
                 ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
                 if (!playerIn.addItem(bottle)) {
-                    playerIn.drop(bottle, false);
+                    playerIn.drop(bottle, false, Prediction.PREDICTED);
                 }
                 flag = true;
             }

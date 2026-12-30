@@ -2,7 +2,10 @@ package com.github.alexthe666.alexsmobs.item;
 
 import com.github.alexthe666.alexsmobs.AlexsMobs;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -13,15 +16,31 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 
-public class ItemSkelewagSword extends SwordItem {
+import java.util.List;
+import java.util.Optional;
+
+public class ItemSkelewagSword extends Item {
 
     public ItemSkelewagSword(Item.Properties props) {
-        super(Tiers.IRON, props.attributes(createSkelewagAttributes()));
+        super(props.sword(ToolMaterial.IRON, 3.5F, 0.0F)
+                .attributes(createSkelewagAttributes())
+                .repairable(Items.BONE)
+                .delayedComponent(DataComponents.BLOCKS_ATTACKS, context -> new BlocksAttacks(
+                        0.25F,
+                        1.0F,
+                        List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)),
+                        new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
+                        Optional.of(context.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
+                        Optional.of(SoundEvents.SHIELD_BLOCK),
+                        Optional.of(SoundEvents.SHIELD_BREAK)
+                ))
+                .component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK));
     }
 
     private static ItemAttributeModifiers createSkelewagAttributes() {
@@ -36,8 +55,8 @@ public class ItemSkelewagSword extends SwordItem {
     }
 
     @Override
-    public boolean canPerformAction(ItemStack stack, ItemAbility ItemAbility) {
-        return ItemAbilities.DEFAULT_SHIELD_ACTIONS.contains(ItemAbility);
+    public boolean canPerformAction(ItemInstance stack, ItemAbility itemAbility) {
+        return false;
     }
 
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
@@ -53,10 +72,4 @@ public class ItemSkelewagSword extends SwordItem {
         return InteractionResult.CONSUME;
     }
 
-    @Override
-    public boolean isValidRepairItem(ItemStack stack, ItemStack repairStack) {
-        return repairStack.is(Items.BONE);
-    }
-
 }
-

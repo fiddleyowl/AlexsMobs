@@ -24,7 +24,7 @@ public class ItemBearDust extends Item  implements CustomTabBehavior{
     public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {
         playerIn.gameEvent(GameEvent.ITEM_INTERACT_START);
         worldIn.playSound(null, playerIn.getX(), playerIn.getY(), playerIn.getZ(), AMSoundRegistry.BEAR_DUST.get(), SoundSource.PLAYERS, 0.75F, (random.nextFloat() * 0.2F + 0.9F));
-        playerIn.getCooldowns().addCooldown(this, 3);
+        playerIn.getCooldowns().addCooldown(playerIn.getItemInHand(handIn), 3);
         playerIn.awardStat(Stats.ITEM_USED.get(this));
         return InteractionResult.SUCCESS;
     }

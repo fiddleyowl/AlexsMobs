@@ -2,11 +2,7 @@ package com.github.alexthe666.alexsmobs.item;
 
 import com.github.alexthe666.alexsmobs.config.AMConfig;
 import com.github.alexthe666.alexsmobs.effect.AMEffectRegistry;
-import net.minecraft.advancements.triggers.CriteriaTriggers;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.stats.Stats;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -25,11 +21,6 @@ public class ItemFishOil extends Item {
         if(AMConfig.fishOilMeme){
             p_77654_3_.addEffect(new MobEffectInstance(AMEffectRegistry.OILED, 1200, 0));
         }
-        if (p_77654_3_ instanceof ServerPlayer) {
-            ServerPlayer lvt_4_1_ = (ServerPlayer)p_77654_3_;
-            CriteriaTriggers.CONSUME_ITEM.trigger(lvt_4_1_, p_77654_1_);
-            lvt_4_1_.awardStat(Stats.ITEM_USED.get(this));
-        }
 
         if (p_77654_1_.isEmpty()) {
             return new ItemStack(Items.GLASS_BOTTLE);
@@ -38,7 +29,7 @@ public class ItemFishOil extends Item {
                 ItemStack lvt_4_2_ = new ItemStack(Items.GLASS_BOTTLE);
                 Player lvt_5_1_ = (Player)p_77654_3_;
                 if (!lvt_5_1_.getInventory().add(lvt_4_2_)) {
-                    lvt_5_1_.drop(lvt_4_2_, false);
+                    lvt_5_1_.drop(lvt_4_2_, false, Prediction.PREDICTED);
                 }
             }
 
@@ -52,14 +43,6 @@ public class ItemFishOil extends Item {
 
     public ItemUseAnimation getUseAnimation(ItemStack p_77661_1_) {
         return ItemUseAnimation.DRINK;
-    }
-
-    public SoundEvent getDrinkingSound() {
-        return SoundEvents.HONEY_DRINK;
-    }
-
-    public SoundEvent getEatingSound() {
-        return SoundEvents.HONEY_DRINK;
     }
 
     public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {

@@ -45,7 +45,7 @@ public class ItemRainbowJelly extends Item {
 
     public ItemStack finishUsingItem(ItemStack st, Level level, LivingEntity e) {
         RainbowUtil.setRainbowType(e, RainbowUtil.getRainbowTypeFromStack(st));
-        return st.has(net.minecraft.core.component.DataComponents.FOOD) ? e.eat(level, st) : st;
+        return st.has(net.minecraft.core.component.DataComponents.FOOD) ? super.finishUsingItem(st, level, e) : st;
     }
 
     public int getUseDuration(ItemStack stack, LivingEntity entity) {

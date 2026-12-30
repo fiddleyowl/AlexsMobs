@@ -26,7 +26,7 @@ public class ItemStraddleboard extends Item {
     public static final int DEFAULT_COLOR = 0xADC3D7;
 
     public ItemStraddleboard(Item.Properties properties) {
-        super(properties);
+        super(properties.enchantable(1));
     }
 
     public int getColor(ItemStack stack) {
@@ -36,10 +36,6 @@ public class ItemStraddleboard extends Item {
 
     public boolean hasCustomColor(ItemStack stack) {
         return stack.has(DataComponents.DYED_COLOR);
-    }
-
-    public int getEnchantmentValue() {
-        return 1;
     }
 
     public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {

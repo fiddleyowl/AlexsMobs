@@ -1,6 +1,7 @@
 package com.github.alexthe666.alexsmobs.effect;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,7 +16,7 @@ public class EffectKnockbackResistance extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int amplifier) {
         return true;
     }
 
@@ -29,4 +30,3 @@ public class EffectKnockbackResistance extends MobEffect {
     }
 
 }
-

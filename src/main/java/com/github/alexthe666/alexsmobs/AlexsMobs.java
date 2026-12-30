@@ -31,7 +31,6 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -63,7 +62,6 @@ public class AlexsMobs {
         modEventBus.addListener(this::onModConfigEvent);
         modEventBus.addListener(this::setupEntityModelLayers);
         modEventBus.addListener(this::registerPayloads);
-        NeoForge.EVENT_BUS.addListener(AMEffectRegistry::registerBrewingRecipes);
         
         // Register all deferred registers
         AMBlockRegistry.DEF_REG.register(modEventBus);
@@ -167,7 +165,6 @@ public class AlexsMobs {
 
     private void setup(final FMLCommonSetupEvent event) {
         event.enqueueWork(AMItemRegistry::init);
-        event.enqueueWork(AMItemRegistry::initDispenser);
         AMAdvancementTriggerRegistry.init();
         AMEffectRegistry.init();
         AMRecipeRegistry.init();

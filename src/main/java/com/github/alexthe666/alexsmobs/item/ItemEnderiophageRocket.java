@@ -2,17 +2,20 @@ package com.github.alexthe666.alexsmobs.item;
 
 import com.github.alexthe666.alexsmobs.entity.EntityEnderiophageRocket;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public class ItemEnderiophageRocket extends Item {
+public class ItemEnderiophageRocket extends Item implements ProjectileItem {
 
     public ItemEnderiophageRocket(Item.Properties group) {
         super(group);
@@ -47,6 +50,11 @@ public class ItemEnderiophageRocket extends Item {
         } else {
             return InteractionResult.PASS;
         }
+    }
+
+    @Override
+    public Projectile asProjectile(Level level, Position position, ItemStack stack, Direction direction) {
+        return new EntityEnderiophageRocket(level, position.x(), position.y(), position.z(), stack);
     }
 
 }

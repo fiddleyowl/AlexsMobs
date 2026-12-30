@@ -3,6 +3,7 @@ package com.github.alexthe666.alexsmobs.effect;
 import com.github.alexthe666.alexsmobs.misc.AMBlockPos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
@@ -20,7 +21,7 @@ public class EffectClinging extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int amplifier) {
         entity.refreshDimensions();
         entity.setNoGravity(false);
 
@@ -43,8 +44,8 @@ public class EffectClinging extends MobEffect {
     }
 
     @Override
-    public void onMobRemoved(LivingEntity entity, int amplifier, Entity.RemovalReason reason) {
-        super.onMobRemoved(entity, amplifier, reason);
+    public void onMobRemoved(ServerLevel serverLevel, LivingEntity entity, int amplifier, Entity.RemovalReason reason) {
+        super.onMobRemoved(serverLevel, entity, amplifier, reason);
         entity.refreshDimensions();
     }
 

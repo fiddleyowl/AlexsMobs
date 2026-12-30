@@ -4,9 +4,11 @@ import com.github.alexthe666.alexsmobs.entity.EntityVineLasso;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +35,16 @@ public class ItemVineLasso extends Item {
                 && stack.get(DataComponents.CUSTOM_DATA).copyTag().getBooleanOr("Swinging", false);
     }
 
-    public void inventoryTick(ItemStack stack, Level world, Entity entity, int i, boolean b) {
+    public void inventoryTick(ItemStack stack, ServerLevel world, Entity entity, EquipmentSlot slot) {
+        updateSwinging(stack, entity);
+    }
+
+    @Override
+    public void clientInventoryTick(ItemStack stack, Level world, Entity entity, EquipmentSlot slot) {
+        updateSwinging(stack, entity);
+    }
+
+    private static void updateSwinging(ItemStack stack, Entity entity) {
         if (entity instanceof LivingEntity) {
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
             tag.putBoolean("Swinging",
@@ -60,7 +71,7 @@ public class ItemVineLasso extends Item {
         }
     }
 
-    public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity livingEntityIn, int i) {
+    public boolean releaseUsing(ItemStack stack, Level worldIn, LivingEntity livingEntityIn, int i) {
         if (!worldIn.isClientSide()) {
             boolean left = false;
             if (livingEntityIn.getUsedItemHand() == InteractionHand.OFF_HAND
@@ -79,6 +90,7 @@ public class ItemVineLasso extends Item {
             stack.shrink(1);
         }
         // livingEntityIn.awardStat(Stats.ITEM_USED.get(this));
+        return true;
     }
 
     public static float getPowerForTime(int p) {

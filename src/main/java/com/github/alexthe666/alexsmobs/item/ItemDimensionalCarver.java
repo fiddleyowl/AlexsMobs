@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -105,11 +106,11 @@ public class ItemDimensionalCarver extends Item {
     }
 
     public void onUseTick(Level level, LivingEntity player, ItemStack itemstack, int count) {
-        player.swing(player.getUsedItemHand());
+        player.swing(player.getUsedItemHand(), SwingAnimation.DEFAULT, false);
         RandomSource random = player.getRandom();
         if (count % 5 == 0) {
             player.gameEvent(GameEvent.ITEM_INTERACT_START);
-            player.playSound(SoundEvents.NETHERITE_BLOCK_HIT, 1, 0.5F + random.nextFloat());
+            SoundEvents.NETHERITE_BLOCK.hitSound().ifPresent(sound -> player.playSound(sound, 1, 0.5F + random.nextFloat()));
         }
         boolean flag = false;
         CompoundTag tag = getCustomData(itemstack);
@@ -123,7 +124,7 @@ public class ItemDimensionalCarver extends Item {
             if (player.distanceToSqr(x, y, z) > 9) {
                 flag = true;
                 if (player instanceof Player) {
-                    ((Player) player).getCooldowns().addCooldown(this, 40);
+                    ((Player) player).getCooldowns().addCooldown(itemstack, 40);
                 }
             }
         }
@@ -146,7 +147,7 @@ public class ItemDimensionalCarver extends Item {
             double z = tag.getDoubleOr("BLOCKZ", 0.0D);
             if (!level.isClientSide()) {
                 entityLiving.gameEvent(GameEvent.ITEM_INTERACT_START);
-                entityLiving.playSound(SoundEvents.GLASS_BREAK, 1, 0.5F);
+                SoundEvents.GLASS.breakSound().ifPresent(sound -> entityLiving.playSound(sound, 1, 0.5F));
                 EntityVoidPortal portal = new EntityVoidPortal(level, this);
                 portal.setPos(x, y, z);
                 Direction dir = Direction.orderedByNearest(entityLiving)[0].getOpposite();
@@ -158,7 +159,7 @@ public class ItemDimensionalCarver extends Item {
                 onPortalOpen(level, entityLiving, portal, dir);
                 stack.hurtAndBreak(1, entityLiving, EquipmentSlot.MAINHAND);
                 if (entityLiving instanceof Player) {
-                    ((Player) entityLiving).getCooldowns().addCooldown(this, 200);
+                    ((Player) entityLiving).getCooldowns().addCooldown(stack, 200);
                 }
             }
         }
@@ -171,14 +172,14 @@ public class ItemDimensionalCarver extends Item {
     }
 
 
-    public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
+    public boolean releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
         CompoundTag tag = getCustomData(stack);
         tag.putBoolean("HASBLOCK", false);
         tag.putDouble("BLOCKX", 0);
         tag.putDouble("BLOCKY", 0);
         tag.putDouble("BLOCKZ", 0);
         setCustomData(stack, tag);
-
+        return true;
     }
 
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
@@ -191,9 +192,10 @@ public class ItemDimensionalCarver extends Item {
         BlockPos respawnPosition = player.getSleepingPos().isPresent() ? player.getSleepingPos().get() : player.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, BlockPos.ZERO);
         if (player instanceof ServerPlayer) {
             ServerPlayer serverPlayer = (ServerPlayer) player;
-            respawnDimension = serverPlayer.getRespawnDimension();
-            if (serverPlayer.getRespawnPosition() != null) {
-                respawnPosition = serverPlayer.getRespawnPosition();
+            ServerPlayer.RespawnConfig respawnConfig = serverPlayer.getRespawnConfig();
+            if (respawnConfig != null) {
+                respawnDimension = respawnConfig.respawnData().dimension();
+                respawnPosition = respawnConfig.respawnData().pos();
             }
         }
         portal.exitDimension = respawnDimension;

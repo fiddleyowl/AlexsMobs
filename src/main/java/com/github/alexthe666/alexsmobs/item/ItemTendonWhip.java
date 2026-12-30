@@ -15,9 +15,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -27,10 +27,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 
-public class ItemTendonWhip extends SwordItem implements ILeftClick {
+public class ItemTendonWhip extends Item implements ILeftClick {
 
     public ItemTendonWhip(Item.Properties props) {
-        super(Tiers.IRON, props.attributes(createTendonAttributes()));
+        super(props.sword(ToolMaterial.IRON, 4.0F, -3.0F).attributes(createTendonAttributes()).repairable(AMItemRegistry.ELASTIC_TENDON.get()));
     }
 
     private static ItemAttributeModifiers createTendonAttributes() {
@@ -47,9 +47,9 @@ public class ItemTendonWhip extends SwordItem implements ILeftClick {
         return false;
     }
 
-    public boolean hurtEnemy(ItemStack stack, LivingEntity entity, LivingEntity player) {
+    public void hurtEnemy(ItemStack stack, LivingEntity entity, LivingEntity player) {
         launchTendonsAt(stack, player, entity);
-        return super.hurtEnemy(stack, entity, player);
+        super.hurtEnemy(stack, entity, player);
     }
 
     private boolean isCharged(Player player, ItemStack stack){
@@ -107,8 +107,8 @@ public class ItemTendonWhip extends SwordItem implements ILeftClick {
         return false;
     }
 
-    public boolean canPerformAction(ItemStack stack, ItemAbility ItemAbility) {
-        return ItemAbility != ItemAbilities.SWORD_SWEEP && super.canPerformAction(stack, ItemAbility);
+    public boolean canPerformAction(ItemInstance stack, ItemAbility itemAbility) {
+        return itemAbility == ItemAbilities.SWORD_DIG;
     }
 
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
@@ -119,9 +119,4 @@ public class ItemTendonWhip extends SwordItem implements ILeftClick {
         return 450;
     }
 
-    public boolean isValidRepairItem(ItemStack pickaxe, ItemStack stack) {
-        return stack.is(AMItemRegistry.ELASTIC_TENDON.get());
-    }
-
 }
-
