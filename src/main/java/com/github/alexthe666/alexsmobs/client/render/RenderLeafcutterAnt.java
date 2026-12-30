@@ -114,7 +114,7 @@ public class RenderLeafcutterAnt extends CitadelMobRenderer<EntityLeafcutterAnt,
 
 
     public Identifier getTextureLocation(EntityLeafcutterAnt entity) {
-        if(entity.getRemainingPersistentAngerTime() > 0){
+        if(entity.isAngry()){
             return entity.isQueen() ? TEXTURE_QUEEN_ANGRY : TEXTURE_ANGRY;
         }else {
             return entity.isQueen() ? TEXTURE_QUEEN : TEXTURE;

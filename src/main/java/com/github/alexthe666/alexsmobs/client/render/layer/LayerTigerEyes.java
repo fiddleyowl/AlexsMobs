@@ -38,8 +38,8 @@ public class LayerTigerEyes  extends RenderLayer<CitadelMobRenderer.State<Entity
             } else {
                 brightness = Math.max(i, j);
             }
-            if (brightness < 7 || tiger.getRemainingPersistentAngerTime() > 0) {
-                VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.eyes(tiger.getRemainingPersistentAngerTime() > 0 ? TEXTURE_ANGRY : tiger.isWhite() ? TEXTURE_WHITE : TEXTURE));
+            if (brightness < 7 || tiger.isAngry()) {
+                VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.eyes(tiger.isAngry() ? TEXTURE_ANGRY : tiger.isWhite() ? TEXTURE_WHITE : TEXTURE));
                 this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
             }
         }

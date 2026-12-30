@@ -232,7 +232,7 @@ public class RenderTiger extends CitadelMobRenderer<EntityTiger, ModelTiger> {
     public Identifier getTextureLocation(EntityTiger entity) {
         if (entity.isSleeping()) {
             return entity.isWhite() ? TEXTURE_SLEEPING_WHITE : TEXTURE_SLEEPING;
-        } else if (entity.getRemainingPersistentAngerTime() > 0) {
+        } else if (entity.isAngry()) {
             return entity.isWhite() ? TEXTURE_ANGRY_WHITE : TEXTURE_ANGRY;
         } else {
             return entity.isWhite() ? TEXTURE_WHITE : TEXTURE;
