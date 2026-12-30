@@ -32,8 +32,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ShovelItem;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -79,7 +77,7 @@ public class EntityRainFrog extends Animal implements ITargetsDroppedItems,IDanc
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new TemptGoal(this, 1.0D, Ingredient.of(AMTagRegistry.RAIN_FROG_BREEDABLES), false));
+        this.goalSelector.addGoal(1, new TemptGoal(this, 1.0D, stack -> stack.is(AMTagRegistry.RAIN_FROG_BREEDABLES), false));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(3, new AvoidEntityGoal(this, EntityRattlesnake.class, 9, 1.3D, 1.0D));
         this.goalSelector.addGoal(5, new AIBurrow());
@@ -91,7 +89,7 @@ public class EntityRainFrog extends Animal implements ITargetsDroppedItems,IDanc
 
     public static boolean canRainFrogSpawn(EntityType animal, LevelAccessor worldIn, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         boolean spawnBlock = worldIn.getBlockState(pos.below()).is(AMTagRegistry.RAIN_FROG_SPAWNS);
-        return spawnBlock && worldIn.getLevelData() != null && (worldIn.getLevelData().isThundering() || worldIn.getLevelData().isRaining());
+        return spawnBlock && worldIn instanceof Level level && (level.isThundering() || level.isRaining());
     }
 
     public boolean checkSpawnRules(LevelAccessor worldIn, EntitySpawnReason spawnReasonIn) {
@@ -271,7 +269,7 @@ public class EntityRainFrog extends Animal implements ITargetsDroppedItems,IDanc
     public void calculateEntityAnimation(LivingEntity mob, boolean flying) {
         float f1 = (float)Mth.length(this.getX() - this.xo, 0, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 128.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @javax.annotation.Nullable
@@ -298,7 +296,7 @@ public class EntityRainFrog extends Animal implements ITargetsDroppedItems,IDanc
         ItemStack itemstack = player.getItemInHand(hand);
         Item item = itemstack.getItem();
         InteractionResult type = super.mobInteract(player, hand);
-        if (item instanceof ShovelItem && (this.isBurrowed() || !this.isDisturbed()) && !this.level().isClientSide()) {
+        if (itemstack.is(net.minecraft.tags.ItemTags.SHOVELS) && (this.isBurrowed() || !this.isDisturbed()) && !this.level().isClientSide()) {
             this.ambientSoundTime = 1000;
             if (!player.isCreative()) {
                 if (itemstack.isDamageableItem()) itemstack.setDamageValue(itemstack.getDamageValue() + 1);
@@ -308,7 +306,7 @@ public class EntityRainFrog extends Animal implements ITargetsDroppedItems,IDanc
             this.setDisturbed(true);
             this.burrowCooldown += 150 + random.nextInt(120);
             this.gameEvent(GameEvent.ENTITY_INTERACT);
-            this.playSound(SoundEvents.SAND_BREAK, this.getSoundVolume(), this.getVoicePitch());
+            SoundEvents.SAND.breakSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
             return InteractionResult.SUCCESS;
         }
         return type;
@@ -361,9 +359,9 @@ public class EntityRainFrog extends Animal implements ITargetsDroppedItems,IDanc
         }
         if(this.level() instanceof ServerLevel serverLevel){
             if(type == 0){
-                serverLevel.setWeatherParameters(time, 0, false, false);
+                serverLevel.getServer().setWeatherParameters(time, 0, false, false);
             }else {
-                serverLevel.setWeatherParameters(0, time, true, type == 2);
+                serverLevel.getServer().setWeatherParameters(0, time, true, type == 2);
             }
         }
         weatherCooldown = time + 24000;

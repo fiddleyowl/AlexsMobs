@@ -42,7 +42,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -146,7 +146,7 @@ public class EntityRaccoon extends TamableAnimal implements IAnimatedEntity, IFo
         this.targetSelector.addGoal(4, new OwnerHurtTargetGoal(this));
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (entityIn instanceof EntityBlueJay jay) {
             return jay.getRaccoonUUID() != null && jay.getRaccoonUUID().equals(this.getUUID());
         }
@@ -163,7 +163,7 @@ public class EntityRaccoon extends TamableAnimal implements IAnimatedEntity, IFo
             }
         }
 
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
 
@@ -467,7 +467,7 @@ public class EntityRaccoon extends TamableAnimal implements IAnimatedEntity, IFo
         if (stack.is(AMTagRegistry.RACCOON_TAMEABLES) && eggThrowerUUID != null && !this.isTame()) {
             if (getRandom().nextFloat() < 0.3F) {
                 this.setTame(true, true);
-                this.setOwnerUUID(eggThrowerUUID);
+                this.setOwnerReference(EntityReference.of(eggThrowerUUID));
                 Player player = level().getPlayerByUUID(eggThrowerUUID);
                 if (player instanceof ServerPlayer) {
                     CriteriaTriggers.TAME_ANIMAL.trigger((ServerPlayer) player, this);
@@ -821,13 +821,13 @@ public class EntityRaccoon extends TamableAnimal implements IAnimatedEntity, IFo
 
         @Nullable
         private boolean isGolemNearby() {
-            List<IronGolem> lvt_1_1_ = raccoon.level().getNearbyEntities(IronGolem.class, IRON_GOLEM_PREDICATE, raccoon, raccoon.getBoundingBox().inflate(25.0D));
+            List<IronGolem> lvt_1_1_ = getServerLevel(raccoon).getNearbyEntities(IronGolem.class, IRON_GOLEM_PREDICATE, raccoon, raccoon.getBoundingBox().inflate(25.0D));
             return !lvt_1_1_.isEmpty();
         }
 
         @Nullable
         private AbstractVillager getNearbyVillagers() {
-            List<AbstractVillager> lvt_1_1_ = raccoon.level().getNearbyEntities(AbstractVillager.class, VILLAGER_STEAL_PREDICATE, raccoon, raccoon.getBoundingBox().inflate(20.0D));
+            List<AbstractVillager> lvt_1_1_ = getServerLevel(raccoon).getNearbyEntities(AbstractVillager.class, VILLAGER_STEAL_PREDICATE, raccoon, raccoon.getBoundingBox().inflate(20.0D));
             double lvt_2_1_ = 10000;
             AbstractVillager lvt_4_1_ = null;
             Iterator var5 = lvt_1_1_.iterator();

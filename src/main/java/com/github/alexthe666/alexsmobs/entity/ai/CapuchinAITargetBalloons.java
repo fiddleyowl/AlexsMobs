@@ -134,7 +134,7 @@ public class CapuchinAITargetBalloons extends Goal {
     protected boolean isSuitableTarget(@Nullable LivingEntity potentialTarget, TargetingConditions targetPredicate) {
         if (potentialTarget == null) {
             return false;
-        } else if (!targetPredicate.test(this.monkey, potentialTarget)) {
+        } else if (!targetPredicate.test(getServerLevel(this.monkey), this.monkey, potentialTarget)) {
             return false;
         } else if (!this.monkey.isWithinHome(potentialTarget.blockPosition())) {
             return false;

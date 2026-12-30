@@ -28,11 +28,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
-import net.minecraft.world.entity.ai.goal.TryFindWaterGoal;
+import net.minecraft.world.entity.ai.goal.TryFindLiquidGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
+import net.minecraft.world.entity.animal.feline.CatSoundVariants;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -100,7 +101,7 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
         super.registerGoals();
         this.goalSelector.addGoal(0, new BreedGoal());
         this.goalSelector.addGoal(1, new LayEggGoal());
-        this.goalSelector.addGoal(2, new TryFindWaterGoal(this));
+        this.goalSelector.addGoal(2, new TryFindLiquidGoal(this, FluidTags.WATER));
         this.goalSelector.addGoal(3, new PanicGoal(this, 1D));
         this.goalSelector.addGoal(4, new AnimalAISwimBottom(this, 1F, 7));
         this.targetSelector.addGoal(1, new CreatureAITargetItems(this, false, 10));
@@ -263,7 +264,7 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 6, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -287,9 +288,9 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
     @Override
     public void onGetItem(ItemEntity e) {
         ItemStack stack = e.getItem();
-        if (stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.getFoodProperties(this) != null) {
+        if (stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.get(net.minecraft.core.component.DataComponents.FOOD) != null) {
             this.gameEvent(GameEvent.EAT);
-            this.playSound(SoundEvents.CAT_EAT, this.getVoicePitch(), this.getSoundVolume());
+            SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().eatSound().ifPresent(sound -> this.playSound(sound, this.getVoicePitch(), this.getSoundVolume()));
             this.heal(5);
             if (!this.level().isClientSide()) {
                 if (breedCooldown == 0 && !fedCarrot) {
@@ -308,7 +309,7 @@ public class EntityTriops extends WaterAnimal implements ITargetsDroppedItems, B
                 itemstack.shrink(1);
             }
             this.gameEvent(GameEvent.EAT);
-            this.playSound(SoundEvents.CAT_EAT, this.getVoicePitch(), this.getSoundVolume());
+            SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().eatSound().ifPresent(sound -> this.playSound(sound, this.getVoicePitch(), this.getSoundVolume()));
             this.heal(5);
             if (itemstack.is(AMTagRegistry.TRIOPS_BREEDABLES)) {
                 if (!this.level().isClientSide()) {

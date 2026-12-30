@@ -44,7 +44,6 @@ import net.minecraft.world.entity.projectile.ShulkerBullet;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -59,12 +58,11 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
-import java.util.stream.Stream;
 
 public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, IFollower {
 
@@ -129,7 +127,7 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
             if(living.getType() == EntityTypes.SHULKER){
                 TagValueOutput fishNbt = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, living.registryAccess());
                 ((LivingEntityAccessor) living).alexsmobs$addAdditionalSaveData(fishNbt);
-                fishNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.identifier().toString());
+                fishNbt.putString("DeathLootTable", LootTable.EMPTY.getLootTableId().toString());
                 ((LivingEntityAccessor) living).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, living.registryAccess(), fishNbt.buildResult()));
                 if (living.level() instanceof ServerLevel dropLevel) {
                     living.spawnAtLocation(dropLevel, Items.SHULKER_SHELL);
@@ -173,7 +171,7 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
         this.goalSelector.addGoal(4, new AnimalAIFindWater(this));
         this.goalSelector.addGoal(4, new AnimalAILeaveWater(this));
         this.goalSelector.addGoal(5, new BreedGoal(this, 0.8D));
-        this.goalSelector.addGoal(6, new TemptGoal(this, 1.0D, Ingredient.fromValues(Stream.of(new Ingredient.TagValue(AMTagRegistry.MANTIS_SHRIMP_BREEDABLES), new Ingredient.TagValue(AMTagRegistry.MANTIS_SHRIMP_TAMEABLES))), false));
+        this.goalSelector.addGoal(6, new TemptGoal(this, 1.0D, stack -> stack.is(AMTagRegistry.MANTIS_SHRIMP_BREEDABLES) || stack.is(AMTagRegistry.MANTIS_SHRIMP_TAMEABLES), false));
         this.goalSelector.addGoal(7, new SemiAquaticAIRandomSwimming(this, 1.0D, 30));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -443,7 +441,7 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
                     AbstractFish fish = (AbstractFish) this.getTarget();
                     TagValueOutput fishNbt = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, fish.registryAccess());
                     ((LivingEntityAccessor) fish).alexsmobs$addAdditionalSaveData(fishNbt);
-                    fishNbt.putString("DeathLootTable", BuiltInLootTables.EMPTY.identifier().toString());
+                    fishNbt.putString("DeathLootTable", LootTable.EMPTY.getLootTableId().toString());
                     ((LivingEntityAccessor) fish).alexsmobs$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, fish.registryAccess(), fishNbt.buildResult()));
                 }
                 this.getTarget().knockback(1.7F, this.getX() - this.getTarget().getX(), this.getZ() - this.getTarget().getZ(), this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
@@ -481,7 +479,7 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
         }
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (this.isTame()) {
             LivingEntity livingentity = this.getOwner();
             if (entityIn == livingentity) {
@@ -495,7 +493,7 @@ public class EntityMantisShrimp extends TamableAnimal implements ISemiAquatic, I
             }
         }
 
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     private void updateEyes() {

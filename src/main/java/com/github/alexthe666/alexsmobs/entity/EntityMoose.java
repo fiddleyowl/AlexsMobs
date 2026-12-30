@@ -36,8 +36,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ShovelItem;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -105,7 +103,7 @@ public class EntityMoose extends Animal implements IAnimatedEntity {
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.1D, true));
         this.goalSelector.addGoal(5, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(6, new FollowParentGoal(this, 1.1D));
-        this.goalSelector.addGoal(7, new TemptGoal(this, 1.1D, Ingredient.of(AMTagRegistry.MOOSE_BREEDABLES), false));
+        this.goalSelector.addGoal(7, new TemptGoal(this, 1.1D, stack -> stack.is(AMTagRegistry.MOOSE_BREEDABLES), false));
         this.goalSelector.addGoal(7, new AnimalAIWanderRanged(this, 120, 1.0D, 14, 7));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 15.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -330,17 +328,17 @@ public class EntityMoose extends Animal implements IAnimatedEntity {
             this.permSnow = true;
             this.setSnowy(true);
             this.gameEvent(GameEvent.ENTITY_INTERACT);
-            this.playSound(SoundEvents.SNOW_PLACE, this.getSoundVolume(), this.getVoicePitch());
+            SoundEvents.SNOW.placeSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
             return InteractionResult.SUCCESS;
         }
-        if (item instanceof ShovelItem && this.isSnowy() && !this.level().isClientSide()) {
+        if (itemstack.is(net.minecraft.tags.ItemTags.SHOVELS) && this.isSnowy() && !this.level().isClientSide()) {
             this.permSnow = false;
             if (!player.isCreative()) {
                 if (itemstack.isDamageableItem()) itemstack.setDamageValue(itemstack.getDamageValue() + 1);
             }
             this.setSnowy(false);
             this.gameEvent(GameEvent.ENTITY_INTERACT);
-            this.playSound(SoundEvents.SNOW_BREAK, this.getSoundVolume(), this.getVoicePitch());
+            SoundEvents.SNOW.breakSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
             return InteractionResult.SUCCESS;
         }
         return type;

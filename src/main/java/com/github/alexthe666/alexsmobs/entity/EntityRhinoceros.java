@@ -47,7 +47,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -64,7 +63,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 
 public class EntityRhinoceros extends Animal implements IAnimatedEntity {
 
@@ -108,7 +106,7 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.4D, true));
         this.goalSelector.addGoal(2, new AnimalAIPanicBaby(this, 1.25D));
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, Ingredient.fromValues(Stream.of(new Ingredient.TagValue(AMTagRegistry.RHINOCEROS_FOODSTUFFS), new Ingredient.TagValue(AMTagRegistry.RHINOCEROS_BREEDABLES))), false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, stack -> stack.is(AMTagRegistry.RHINOCEROS_FOODSTUFFS) || stack.is(AMTagRegistry.RHINOCEROS_BREEDABLES), false));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
         this.goalSelector.addGoal(6, new AnimalAIWanderRanged(this, 90, 1.0D, 18, 7));
         this.goalSelector.addGoal(7, new StrollGoal(200));
@@ -253,7 +251,7 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
     }
 
     public Holder<MobEffect> getPotionEffectHolder() {
-        return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(this.getAppliedPotionId())));
+        return BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(this.getAppliedPotionId())).map(effect -> (Holder<MobEffect>) effect).orElse(null);
     }
 
     public int getPotionDuration() {
@@ -382,11 +380,14 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
         return false;
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
-        if (entityIn instanceof TamableAnimal tamableAnimal && tamableAnimal.getOwnerUUID() != null && trusts(tamableAnimal.getOwnerUUID())) {
-            return true;
+    protected boolean considersEntityAsAlly(Entity entityIn) {
+        if (entityIn instanceof TamableAnimal tamableAnimal) {
+            EntityReference<LivingEntity> ownerReference = tamableAnimal.getOwnerReference();
+            if (ownerReference != null && trusts(ownerReference.getUUID())) {
+                return true;
+            }
         }
-        return super.isAlliedTo(entityIn) || trusts(entityIn.getUUID());
+        return super.considersEntityAsAlly(entityIn) || trusts(entityIn.getUUID());
     }
     public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
@@ -433,7 +434,7 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
                 this.usePlayerItem(player, hand, itemstack);
                 ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
                 if(!player.addItem(bottle)){
-                    player.drop(bottle, false);
+                    player.drop(bottle, false, net.minecraft.util.Prediction.PREDICTED);
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -448,7 +449,7 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
     }
 
     public boolean applyPotion(Potion potion){
-        if(potion == null || potion == Potions.WATER){
+        if(potion == null || potion == Potions.WATER.value()){
             resetPotion();
             return true;
         }else{
@@ -496,7 +497,7 @@ public class EntityRhinoceros extends Animal implements IAnimatedEntity {
         private int timestamp;
 
         public DefendTrustedTargetGoal(Class<LivingEntity> entities, boolean b, @javax.annotation.Nullable boolean b2, Predicate<LivingEntity> pred) {
-            super(EntityRhinoceros.this, entities, 10, b, b2, pred);
+            super(EntityRhinoceros.this, entities, 10, b, b2, (target, level) -> pred.test(target));
         }
 
         public boolean canUse() {

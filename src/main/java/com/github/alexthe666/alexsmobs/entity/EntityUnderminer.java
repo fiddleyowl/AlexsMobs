@@ -37,6 +37,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -79,6 +80,7 @@ public class EntityUnderminer extends PathfinderMob {
     public EntityUnderminer(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.moveControl = new EtherealMoveController(this, 1F);
+        this.setDropChance(EquipmentSlot.MAINHAND, 0.5F);
     }
 
     public static AttributeSupplier.Builder bakeAttributes() {
@@ -244,13 +246,6 @@ public class EntityUnderminer extends PathfinderMob {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(AMItemRegistry.GHOSTLY_PICKAXE.get()));
     }
 
-    protected float getEquipmentDropChance(EquipmentSlot slot) {
-        if(slot == EquipmentSlot.MAINHAND){
-            return 0.5F;
-        }
-        return super.getEquipmentDropChance(slot);
-    }
-
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyInstance, EntitySpawnReason mobSpawnType, @Nullable SpawnGroupData spawnData) {
         spawnData = super.finalizeSpawn(level, difficultyInstance, mobSpawnType, spawnData);
@@ -318,7 +313,7 @@ public class EntityUnderminer extends PathfinderMob {
             }
         }
         if(entityData.get(VISUALLY_MINING)){
-            this.swing(InteractionHand.MAIN_HAND);
+            this.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
         }
     }
 
@@ -330,11 +325,11 @@ public class EntityUnderminer extends PathfinderMob {
         return true;
     }
 
-    public boolean wantsToPickUp(ItemStack stack) {
+    public boolean wantsToPickUp(ServerLevel level, ItemStack stack) {
         return stack.is(AMTagRegistry.UNDERMINER_ORES);
     }
 
-    protected void pickUpItem(ItemEntity itemEntity) {
+    protected void pickUpItem(ServerLevel level, ItemEntity itemEntity) {
         ItemStack itemstack = itemEntity.getItem();
         if (itemstack.is(AMTagRegistry.UNDERMINER_ORES)) {
             this.onItemPickup(itemEntity);
@@ -345,7 +340,7 @@ public class EntityUnderminer extends PathfinderMob {
             this.resetStackTime = 2000 + random.nextInt(1200);
             this.mineCooldown = 0;
         }else{
-            super.pickUpItem(itemEntity);
+            super.pickUpItem(level, itemEntity);
         }
 
     }
@@ -376,7 +371,7 @@ public class EntityUnderminer extends PathfinderMob {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public float getBrightness() {
@@ -420,12 +415,7 @@ public class EntityUnderminer extends PathfinderMob {
         if(lastGivenStack != null){
             return lastGivenStack.getItem() == state.getBlock().asItem();
         }
-        return state.is(Tags.Blocks.ORES);
-    }
-
-    public void aiStep() {
-        this.updateSwingTime();
-        super.aiStep();
+        return state.is(Tags.BlockItems.ORES.block());
     }
 
     public boolean isAttackable() {

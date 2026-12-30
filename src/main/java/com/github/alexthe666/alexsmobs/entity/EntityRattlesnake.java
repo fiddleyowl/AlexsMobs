@@ -201,7 +201,7 @@ public class EntityRattlesnake extends Animal implements IAnimatedEntity {
     }
 
     public boolean isFood(ItemStack stack) {
-        return stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.getFoodProperties(this) != null;
+        return stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.get(net.minecraft.core.component.DataComponents.FOOD) != null;
     }
 
     @Nullable
@@ -286,7 +286,7 @@ public class EntityRattlesnake extends Animal implements IAnimatedEntity {
 
     class ShortDistanceTarget extends NearestAttackableTargetGoal<Player> {
         public ShortDistanceTarget() {
-            super(EntityRattlesnake.this, Player.class, 3, true, true, TARGETABLE_PREDICATE);
+            super(EntityRattlesnake.this, Player.class, 3, true, true, (target, level) -> TARGETABLE_PREDICATE.test(target));
         }
 
         public boolean canUse() {

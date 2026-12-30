@@ -139,7 +139,7 @@ public class EntityWarpedMosco extends Monster implements IAnimatedEntity {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public boolean isFlying() {
@@ -221,7 +221,7 @@ public class EntityWarpedMosco extends Monster implements IAnimatedEntity {
         LivingEntity target = this.getTarget();
         if (target != null && this.isAlive()) {
             if (this.getAnimation() == ANIMATION_SUCK && this.getAnimationTick() == 3 && this.distanceTo(target) < 4.7F) {
-                target.startRiding(this, true);
+                target.startRiding(this, true, true);
             }
             if (this.getAnimation() == ANIMATION_SLAM) {
                 if (this.getAnimationTick() == 19) {
@@ -263,7 +263,7 @@ public class EntityWarpedMosco extends Monster implements IAnimatedEntity {
                 BlockState state = this.level().getBlockState(ground);
                 if (state.isSolid()) {
                     if (this.level().isClientSide()) {
-                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, this.getX() + extraX, ground.getY() + extraY, this.getZ() + extraZ, motionX, motionY, motionZ);
+                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, this.getX() + extraX, ground.getY() + extraY, this.getZ() + extraZ, motionX, motionY, motionZ);
                     }
                 }
             }

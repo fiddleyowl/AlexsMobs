@@ -38,6 +38,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.zombie.Drowned;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -148,7 +149,7 @@ public class EntityOrca extends TamableAnimal implements IAnimatedEntity {
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new BreathAirGoal(this));
-        this.goalSelector.addGoal(1, new TryFindWaterGoal(this));
+        this.goalSelector.addGoal(1, new TryFindLiquidGoal(this, FluidTags.WATER));
         this.goalSelector.addGoal(2, new EntityOrca.SwimWithPlayerGoal(this, 4.0D));
         this.goalSelector.addGoal(4, new RandomSwimmingGoal(this, 1.0D, 10));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
@@ -156,7 +157,7 @@ public class EntityOrca extends TamableAnimal implements IAnimatedEntity {
         this.goalSelector.addGoal(5, new OrcaAIJump(this, 10));
         this.goalSelector.addGoal(6, new OrcaAIMeleeJump(this));
         this.goalSelector.addGoal(6, new OrcaAIMelee(this, 1.2F, true));
-        this.goalSelector.addGoal(8, new FollowBoatGoal(this));
+        this.goalSelector.addGoal(8, new FollowPlayerRiddenEntityGoal(this, Boat.class));
         this.targetSelector.addGoal(1, (new HurtByTargetGoal(this)).setAlertOthers());
         this.targetSelector.addGoal(2, new EntityAINearestTarget3D(this, EntityCachalotWhale.class, 25, false, false, TARGET_BABY));
         this.targetSelector.addGoal(3, new EntityAINearestTarget3D(this, LivingEntity.class, 200, false, true, AMEntityRegistry.buildPredicateFromTag(AMTagRegistry.ORCA_TARGETS)));
@@ -191,8 +192,8 @@ public class EntityOrca extends TamableAnimal implements IAnimatedEntity {
 
     }
 
-    public void customServerAiStep() {
-        super.customServerAiStep();
+    public void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         breakBlock();
     }
 
@@ -435,7 +436,7 @@ public class EntityOrca extends TamableAnimal implements IAnimatedEntity {
         }
 
         public boolean canUse() {
-            this.targetPlayer = this.dolphin.level().getNearestPlayer(EntityOrca.PLAYER_PREDICATE, this.dolphin);
+            this.targetPlayer = getServerLevel(this.dolphin).getNearestPlayer(EntityOrca.PLAYER_PREDICATE, this.dolphin);
             if (this.targetPlayer == null) {
                 return false;
             } else {

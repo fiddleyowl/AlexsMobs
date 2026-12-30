@@ -3,11 +3,13 @@ package com.github.alexthe666.alexsmobs.entity.ai;
 import com.github.alexthe666.alexsmobs.entity.ITargetsDroppedItems;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
-import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.function.Predicate;
 
 public class FlyingAITempt extends TemptGoal {
 
-    public FlyingAITempt(PathfinderMob mob, double speed, Ingredient ingredient, boolean skittish) {
+    public FlyingAITempt(PathfinderMob mob, double speed, Predicate<ItemStack> ingredient, boolean skittish) {
         super(mob, speed, ingredient, skittish);
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
@@ -30,11 +31,11 @@ public class EntityTossedItem extends ThrowableItemProjectile {
     }
 
     public EntityTossedItem(Level worldIn, LivingEntity throwerIn) {
-        super(AMEntityRegistry.TOSSED_ITEM.get(), throwerIn, worldIn);
+        super(AMEntityRegistry.TOSSED_ITEM.get(), throwerIn, worldIn, new ItemStack(Items.COBBLESTONE));
     }
 
     public EntityTossedItem(Level worldIn, double x, double y, double z) {
-        super(AMEntityRegistry.TOSSED_ITEM.get(), x, y, z, worldIn);
+        super(AMEntityRegistry.TOSSED_ITEM.get(), x, y, z, worldIn, new ItemStack(Items.COBBLESTONE));
     }
 
     @Override
@@ -49,6 +50,7 @@ public class EntityTossedItem extends ThrowableItemProjectile {
 
     public void setDart(boolean dart) {
         this.entityData.set(DART, dart);
+        this.setItem(new ItemStack(dart ? AMItemRegistry.ANCIENT_DART.get() : Items.COBBLESTONE));
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -65,12 +67,12 @@ public class EntityTossedItem extends ThrowableItemProjectile {
 
 
     @OnlyIn(Dist.CLIENT)
-    public void lerpMotion(double x, double y, double z) {
-        this.setDeltaMovement(x, y, z);
+    public void lerpMotion(Vec3 movement) {
+        this.setDeltaMovement(movement.x, movement.y, movement.z);
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            final float f = Mth.sqrt((float) (x * x + z * z));
-            this.setXRot((float)(Mth.atan2(y, (double)f) * (double)Mth.RAD_TO_DEG));
-            this.setYRot( (float)(Mth.atan2(x, z) * (double)Mth.RAD_TO_DEG));
+            final float f = Mth.sqrt((float) (movement.x * movement.x + movement.z * movement.z));
+            this.setXRot((float)(Mth.atan2(movement.y, (double)f) * (double)Mth.RAD_TO_DEG));
+            this.setYRot( (float)(Mth.atan2(movement.x, movement.z) * (double)Mth.RAD_TO_DEG));
             this.xRotO = this.getXRot();
             this.yRotO = this.getYRot();
             this.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());

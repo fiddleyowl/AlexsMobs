@@ -45,7 +45,6 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -64,9 +63,9 @@ import net.neoforged.api.distmarker.OnlyIn;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.function.Predicate;
 
 public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimatedEntity {
 
@@ -86,7 +85,7 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
     private static final EntityDataAccessor<Direction> ATTACHED_FACE = SynchedEntityData.defineId(EntityLeafcutterAnt.class, EntityDataSerializers.DIRECTION);
     private static final EntityDataAccessor<Byte> CLIMBING = SynchedEntityData.defineId(EntityLeafcutterAnt.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> QUEEN = SynchedEntityData.defineId(EntityLeafcutterAnt.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Integer> ANGER_TIME = SynchedEntityData.defineId(EntityLeafcutterAnt.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> ANGER_TIME = SynchedEntityData.defineId(EntityLeafcutterAnt.class, EntityDataSerializers.LONG);
     private static final Direction[] HORIZONTALS = new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     private static final UniformInt ANGRY_TIMER = TimeUtil.rangeOfSeconds(10, 20);
     public float attachChangeProgress = 0F;
@@ -96,14 +95,15 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
     private EntityLeafcutterAnt caravanHead;
     @Nullable
     private EntityLeafcutterAnt caravanTail;
-    private UUID lastHurtBy;
+    @Nullable
+    private EntityReference<LivingEntity> persistentAngerTarget;
     @Nullable
     private BlockPos hivePos = null;
     private int stayOutOfHiveCountdown;
     private int animationTick;
     private Animation currentAnimation;
     private boolean isUpsideDownNavigator;
-    private static final Ingredient TEMPTATION_ITEMS = Ingredient.of(AMTagRegistry.LEAFCUTTER_ANT_FOODSTUFFS);
+    private static final Predicate<ItemStack> TEMPTATION_ITEMS = stack -> stack.is(AMTagRegistry.LEAFCUTTER_ANT_FOODSTUFFS);
     private int haveBabyCooldown = 0;
     public EntityLeafcutterAnt(EntityType type, Level world) {
         super(type, world);
@@ -119,9 +119,13 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
         super.setTarget(entitylivingbaseIn);
     }
 
-    @Nullable
-    protected ResourceKey<LootTable> getDefaultLootTable() {
-        return this.isQueen() ? QUEEN_LOOT : super.getDefaultLootTable();
+    @Override
+    protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
+        if (this.isQueen() && this.getLootTable().filter(table -> !this.getType().getDefaultLootTable().map(table::equals).orElse(false)).isEmpty()) {
+            this.dropFromLootTable(level, source, playerKilled, QUEEN_LOOT);
+        } else {
+            super.dropFromLootTable(level, source, playerKilled);
+        }
     }
 
     private void switchNavigator(boolean rightsideUp) {
@@ -166,7 +170,7 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
         return isQueen() && !isBaby() ? QUEEN_SIZE : super.getDefaultDimensions(poseIn);
     }
 
-    public boolean canTrample(BlockState state, BlockPos pos, float fallDistance) {
+    public boolean canTrample(ServerLevel level, BlockState state, BlockPos pos, double fallDistance) {
         return false;
     }
 
@@ -174,7 +178,7 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public Direction getAttachmentFacing() {
@@ -363,7 +367,7 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
         }
     }
 
-    protected void onInsideBlock(BlockState state) {
+    protected void onInsideBlock(BlockState state, java.util.function.BooleanSupplier centerInsideBlock) {
 
     }
 
@@ -386,30 +390,29 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
         this.entityData.set(CLIMBING, b0);
     }
 
-    public int getRemainingPersistentAngerTime() {
+    public long getPersistentAngerEndTime() {
         return this.entityData.get(ANGER_TIME);
     }
 
-    public void setRemainingPersistentAngerTime(int time) {
-        this.entityData.set(ANGER_TIME, time);
+    public void setPersistentAngerEndTime(long endTime) {
+        this.entityData.set(ANGER_TIME, endTime);
     }
 
-    public UUID getPersistentAngerTarget() {
-        return this.lastHurtBy;
+    @Nullable
+    public EntityReference<LivingEntity> getPersistentAngerTarget() {
+        return this.persistentAngerTarget;
     }
 
-    public void setPersistentAngerTarget(@Nullable UUID target) {
-        this.lastHurtBy = target;
+    public void setPersistentAngerTarget(@Nullable EntityReference<LivingEntity> target) {
+        this.persistentAngerTarget = target;
     }
 
     public void startPersistentAngerTimer() {
-        this.setRemainingPersistentAngerTime(ANGRY_TIMER.sample(this.random));
+        this.setTimeToRemainAngry(ANGRY_TIMER.sample(this.random));
     }
 
-    protected void customServerAiStep() {
-        if (!this.level().isClientSide()) {
-            this.updatePersistentAnger((ServerLevel)this.level(), false);
-        }
+    protected void customServerAiStep(ServerLevel level) {
+        this.updatePersistentAnger(level, false);
     }
 
     @Override
@@ -420,9 +423,9 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
         builder.define(LEAF_HARVESTED_STATE, Optional.empty());
         builder.define(HAS_LEAF, false);
         builder.define(QUEEN, false);
+        builder.define(ANGER_TIME, -1L);
         builder.define(ATTACHED_FACE, Direction.DOWN);
         builder.define(ANT_SCALE, 1.0F);
-        builder.define(ANGER_TIME, 0);
     }
 
     @Nullable
@@ -607,7 +610,7 @@ public class EntityLeafcutterAnt extends Animal implements NeutralMob, IAnimated
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float)Mth.length(this.getX() - this.xo, 2 * (this.getY() - this.yo), this.getZ() - this.zo);
         float f2 = Math.min(f1 * 4.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override

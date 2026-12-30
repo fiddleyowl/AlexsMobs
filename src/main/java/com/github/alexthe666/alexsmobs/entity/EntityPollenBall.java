@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 public class EntityPollenBall extends EntityMobProjectile {
@@ -30,7 +31,9 @@ public class EntityPollenBall extends EntityMobProjectile {
         if (entity instanceof Mob && ((Mob) entity).getTarget() != null) {
             LivingEntity target = ((Mob) entity).getTarget();
             if (target == null) {
-                this.kill();
+                if (this.level() instanceof ServerLevel serverLevel) {
+                    this.kill(serverLevel);
+                }
             }
             final double d0 = target.getX() - this.getX();
             final double d1 = target.getY() + target.getBbHeight() * 0.5F - this.getY();

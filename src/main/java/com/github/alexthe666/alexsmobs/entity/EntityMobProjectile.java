@@ -195,12 +195,12 @@ public abstract class EntityMobProjectile extends Entity {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public void lerpMotion(double x, double y, double z) {
-        this.setDeltaMovement(x, y, z);
+    public void lerpMotion(Vec3 movement) {
+        this.setDeltaMovement(movement.x, movement.y, movement.z);
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            float f = Mth.sqrt((float) (x * x + z * z));
-            this.setXRot((float) (Mth.atan2(y, f) * (double) Mth.RAD_TO_DEG));
-            this.setYRot((float) (Mth.atan2(x, z) * (double) Mth.RAD_TO_DEG));
+            float f = Mth.sqrt((float) (movement.x * movement.x + movement.z * movement.z));
+            this.setXRot((float) (Mth.atan2(movement.y, f) * (double) Mth.RAD_TO_DEG));
+            this.setYRot((float) (Mth.atan2(movement.x, movement.z) * (double) Mth.RAD_TO_DEG));
             this.xRotO = this.getXRot();
             this.yRotO = this.getYRot();
             this.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
@@ -220,11 +220,14 @@ public abstract class EntityMobProjectile extends Entity {
     public boolean isSameTeam(Entity shooter, Entity entity) {
         if(shooter instanceof TamableAnimal tamableAnimal && tamableAnimal.isTame()){
             if(entity instanceof TamableAnimal alsoTameable && alsoTameable.isTame()){
-                if(alsoTameable.getOwnerUUID() != null && tamableAnimal.getOwnerUUID() != null && tamableAnimal.getOwnerUUID().equals(alsoTameable.getOwnerUUID())){
+                EntityReference<LivingEntity> ownerReference = tamableAnimal.getOwnerReference();
+                EntityReference<LivingEntity> alsoOwnerReference = alsoTameable.getOwnerReference();
+                if(alsoOwnerReference != null && ownerReference != null && ownerReference.getUUID().equals(alsoOwnerReference.getUUID())){
                     return true;
                 }
             }
-            return tamableAnimal.getOwnerUUID() != null && tamableAnimal.getOwnerUUID().equals(entity.getUUID()) || shooter.isAlliedTo(entity);
+            EntityReference<LivingEntity> ownerReference = tamableAnimal.getOwnerReference();
+            return ownerReference != null && ownerReference.getUUID().equals(entity.getUUID()) || shooter.isAlliedTo(entity);
         }
         return shooter.isAlliedTo(entity);
     }

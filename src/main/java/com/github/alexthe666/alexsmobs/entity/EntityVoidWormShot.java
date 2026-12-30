@@ -3,6 +3,7 @@ package com.github.alexthe666.alexsmobs.entity;
 import com.github.alexthe666.alexsmobs.config.AMConfig;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -10,6 +11,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +31,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.common.ItemAbilities;
 
 import javax.annotation.Nullable;
 import java.util.UUID;
@@ -96,7 +98,9 @@ public class EntityVoidWormShot extends Entity {
             if (entity instanceof Mob && ((Mob) entity).getTarget() != null && homeScale > 0.0F) {
                 LivingEntity target = ((Mob) entity).getTarget();
                 if(target == null){
-                    this.kill();
+                    if (this.level() instanceof ServerLevel serverLevel) {
+                        this.kill(serverLevel);
+                    }
                 }
                 final double d0 = target.getX() - this.getX();
                 final double d1 = target.getEyeY() - this.getY();
@@ -134,9 +138,10 @@ public class EntityVoidWormShot extends Entity {
             final boolean b = wormAttack(p_213868_1_.getEntity(), damageSources().mobProjectile(this, (LivingEntity) entity), (float) (AMConfig.voidWormDamageModifier * 4F));
             if(b && p_213868_1_.getEntity() instanceof Player){
                 Player player = ((Player)p_213868_1_.getEntity());
-                if(player.getUseItem().canPerformAction(ItemAbilities.SHIELD_BLOCK)){
-                    // disableShield() takes no parameters in 1.21
-                    player.disableShield();
+                ItemStack useItem = player.getUseItem();
+                BlocksAttacks blocksAttacks = useItem.get(DataComponents.BLOCKS_ATTACKS);
+                if(blocksAttacks != null && this.level() instanceof ServerLevel serverLevel){
+                    blocksAttacks.disable(serverLevel, player, 5.0F, useItem);
                 }
             }
         }
@@ -251,17 +256,17 @@ public class EntityVoidWormShot extends Entity {
             this.onHitBlock((BlockHitResult) result);
         }
         this.gameEvent(GameEvent.ENTITY_DIE);
-        this.playSound(SoundEvents.GLASS_BREAK, 1F, 0.5F);
+        SoundEvents.GLASS.breakSound().ifPresent(sound -> this.playSound(sound, 1F, 0.5F));
         Entity entity = this.getShooter();
     }
 
     @OnlyIn(Dist.CLIENT)
-    public void lerpMotion(double x, double y, double z) {
-        this.setDeltaMovement(x, y, z);
+    public void lerpMotion(Vec3 movement) {
+        this.setDeltaMovement(movement.x, movement.y, movement.z);
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            final float f = Mth.sqrt((float) (x * x + z * z));
-            this.setXRot((float) (Mth.atan2(y, f) * (double) Mth.RAD_TO_DEG));
-            this.setYRot( (float) (Mth.atan2(x, z) * (double) Mth.RAD_TO_DEG));
+            final float f = Mth.sqrt((float) (movement.x * movement.x + movement.z * movement.z));
+            this.setXRot((float) (Mth.atan2(movement.y, f) * (double) Mth.RAD_TO_DEG));
+            this.setYRot( (float) (Mth.atan2(movement.x, movement.z) * (double) Mth.RAD_TO_DEG));
             this.xRotO = this.getXRot();
             this.yRotO = this.getYRot();
             this.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());

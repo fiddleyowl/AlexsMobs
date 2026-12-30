@@ -3,6 +3,7 @@ package com.github.alexthe666.alexsmobs.entity.ai;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.phys.AABB;
 
 import javax.annotation.Nullable;
@@ -18,7 +19,7 @@ public class EntityAINearestTarget3D<T extends LivingEntity> extends NearestAtta
     }
 
     public EntityAINearestTarget3D(Mob goalOwnerIn, Class<T> targetClassIn, int targetChanceIn, boolean checkSight, boolean nearbyOnlyIn, @Nullable Predicate<LivingEntity> targetPredicate) {
-        super(goalOwnerIn, targetClassIn, targetChanceIn, checkSight, nearbyOnlyIn, targetPredicate);
+        super(goalOwnerIn, targetClassIn, targetChanceIn, checkSight, nearbyOnlyIn, targetPredicate == null ? null : (TargetingConditions.Selector) (target, level) -> targetPredicate.test(target));
     }
 
     protected AABB getTargetSearchArea(double targetDistance) {

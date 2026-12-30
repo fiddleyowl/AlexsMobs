@@ -41,7 +41,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -54,6 +53,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.function.Predicate;
 
 public class EntityManedWolf extends Animal implements ITargetsDroppedItems, IDancingMob {
 
@@ -61,7 +61,7 @@ public class EntityManedWolf extends Animal implements ITargetsDroppedItems, IDa
     private static final EntityDataAccessor<Float> EAR_YAW = SynchedEntityData.defineId(EntityManedWolf.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DANCING = SynchedEntityData.defineId(EntityManedWolf.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SHAKING_TIME = SynchedEntityData.defineId(EntityManedWolf.class, EntityDataSerializers.INT);
-    private static final Ingredient allFoods = Ingredient.fromValues(Stream.of(new Ingredient.TagValue(AMTagRegistry.MANED_WOLF_BREEDABLES), new Ingredient.TagValue(AMTagRegistry.MANED_WOLF_STENCH_FOODS)));
+    private static final Predicate<ItemStack> allFoods = stack -> stack.is(AMTagRegistry.MANED_WOLF_BREEDABLES) || stack.is(AMTagRegistry.MANED_WOLF_STENCH_FOODS);
     public float prevEarPitch;
     public float prevEarYaw;
     public float prevDanceProgress;

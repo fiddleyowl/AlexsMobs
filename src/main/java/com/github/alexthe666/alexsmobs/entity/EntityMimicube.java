@@ -6,6 +6,7 @@ import com.github.alexthe666.alexsmobs.entity.ai.DirectPathNavigator;
 import com.github.alexthe666.alexsmobs.entity.ai.MimiCubeAIRangedAttack;
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
 import com.github.alexthe666.alexsmobs.misc.AMSoundRegistry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -45,7 +46,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.common.ItemAbilities;
 
 public class EntityMimicube extends Monster implements RangedAttackMob {
 
@@ -70,6 +70,9 @@ public class EntityMimicube extends Monster implements RangedAttackMob {
         super(type, world);
         this.moveControl = new MimicubeMoveHelper(this);
         this.navigation = new DirectPathNavigator(this, world);
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            this.setDropChance(slot, 0.0F);
+        }
         this.setCombatTask();
     }
 
@@ -158,10 +161,6 @@ public class EntityMimicube extends Monster implements RangedAttackMob {
         return ProjectileUtil.getMobArrow(this, arrowStack, distanceFactor, null);
     }
 
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem p_230280_1_) {
-        return p_230280_1_ == Items.BOW;
-    }
-
     public void setItemSlot(EquipmentSlot slotIn, ItemStack stack) {
         switch (slotIn) {
             case HEAD -> {
@@ -201,7 +200,7 @@ public class EntityMimicube extends Monster implements RangedAttackMob {
     }
 
     public boolean isBlocking() {
-        return this.getMainHandItem().canPerformAction(ItemAbilities.SHIELD_BLOCK) || this.getOffhandItem().canPerformAction(ItemAbilities.SHIELD_BLOCK);
+        return this.getMainHandItem().has(DataComponents.BLOCKS_ATTACKS) || this.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS);
     }
 
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
@@ -332,10 +331,6 @@ public class EntityMimicube extends Monster implements RangedAttackMob {
             }
         }
 
-    }
-
-    protected float getEquipmentDropChance(EquipmentSlot slotIn) {
-        return 0;
     }
 
     private SoundEvent getSquishSound() {

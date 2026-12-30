@@ -29,7 +29,6 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
@@ -45,7 +44,7 @@ import java.util.EnumSet;
 import java.util.Optional;
 import java.util.UUID;
 
-public class EntityMurmurHead extends Monster implements FlyingAnimal {
+public class EntityMurmurHead extends Monster {
 
     private static final EntityDataAccessor<Optional<UUID>> BODY_UUID = SynchedEntityData.defineId(EntityMurmurHead.class, CitadelEntityData.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> BODY_ID = SynchedEntityData.defineId(EntityMurmurHead.class, EntityDataSerializers.INT);
@@ -78,7 +77,6 @@ public class EntityMurmurHead extends Monster implements FlyingAnimal {
         FlyingPathNavigation flyingpathnavigation = new FlyingPathNavigation(this, level());
         flyingpathnavigation.setCanOpenDoors(false);
         flyingpathnavigation.setCanFloat(true);
-        flyingpathnavigation.setCanPassDoors(true);
         return flyingpathnavigation;
     }
 
@@ -116,7 +114,7 @@ public class EntityMurmurHead extends Monster implements FlyingAnimal {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public boolean isNoGravity() {
@@ -341,8 +339,8 @@ public class EntityMurmurHead extends Monster implements FlyingAnimal {
         this.yHair += d1 * 0.25D;
     }
 
-    public boolean isAlliedTo(Entity entity) {
-        return this.getBodyId() != null && entity.getUUID().equals(this.getBodyId()) || super.isAlliedTo(entity);
+    protected boolean considersEntityAsAlly(Entity entity) {
+        return this.getBodyId() != null && entity.getUUID().equals(this.getBodyId()) || super.considersEntityAsAlly(entity);
     }
 
     public void playAmbientSound() {
@@ -361,6 +359,11 @@ public class EntityMurmurHead extends Monster implements FlyingAnimal {
 
     protected SoundEvent getDeathSound() {
         return this.getBody() == null ? AMSoundRegistry.MURMUR_HURT.get() : null;
+    }
+
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
     }
 
     public boolean isFlying() {

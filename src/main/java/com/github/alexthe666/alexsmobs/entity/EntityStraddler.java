@@ -37,8 +37,8 @@ import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
@@ -51,6 +51,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Set;
 
@@ -64,8 +65,8 @@ public class EntityStraddler extends Monster implements IAnimatedEntity {
     protected EntityStraddler(EntityType type, Level world) {
         super(type, world);
         this.setPathfindingMalus(PathType.LAVA, 0.0F);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, 0.0F);
+        this.setPathfindingMalus(PathType.FIRE, 0.0F);
     }
 
     protected SoundEvent getAmbientSound() {
@@ -118,12 +119,11 @@ public class EntityStraddler extends Monster implements IAnimatedEntity {
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
     }
 
-    protected void checkFallDamage(double p_184231_1_, boolean p_184231_3_, BlockState p_184231_4_, BlockPos p_184231_5_) {
-        this.checkInsideBlocks();
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
         if (this.isInLava()) {
             this.fallDistance = 0.0F;
         } else {
-            super.checkFallDamage(p_184231_1_, p_184231_3_, p_184231_4_, p_184231_5_);
+            super.checkFallDamage(onGround, state, pos);
         }
     }
 
@@ -150,7 +150,7 @@ public class EntityStraddler extends Monster implements IAnimatedEntity {
                     this.setDeltaMovement(this.getDeltaMovement().multiply(1, 0, 1));
                 }
                 this.setOnGround(true);
-            }else if (lvt_1_1_.isAbove(LiquidBlock.STABLE_SHAPE, this.blockPosition().below(), true) && !this.level().getFluidState(this.blockPosition().above()).is(FluidTags.LAVA)) {
+            }else if (lvt_1_1_.isAbove(this.getLiquidCollisionShape(), this.blockPosition().below(), true) && !this.level().getFluidState(this.blockPosition().above()).is(FluidTags.LAVA)) {
                 this.setOnGround(true);
             } else {
                 this.setDeltaMovement(0, Math.min((d1 - 0.5F), 1) * 0.2F, 0);
@@ -219,6 +219,11 @@ public class EntityStraddler extends Monster implements IAnimatedEntity {
         return p_230285_1_.is(FluidTags.LAVA);
     }
 
+    @Override
+    public VoxelShape getLiquidCollisionShape() {
+        return Block.column(16.0, 0.0, 8.0);
+    }
+
     public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("StradpoleCount", getStradpoleCount());
@@ -232,7 +237,6 @@ public class EntityStraddler extends Monster implements IAnimatedEntity {
     public void tick() {
         super.tick();
         this.floatStrider();
-        this.checkInsideBlocks();
         if (this.getAnimation() == ANIMATION_LAUNCH && this.isAlive()){
             if(this.getAnimationTick() == 2){
                 this.playSound(SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), 2F, 1F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
@@ -300,10 +304,6 @@ public class EntityStraddler extends Monster implements IAnimatedEntity {
         protected PathFinder createPathFinder(int p_179679_1_) {
             this.nodeEvaluator = new WalkNodeEvaluator();
             return new PathFinder(this.nodeEvaluator, p_179679_1_);
-        }
-
-        protected boolean hasValidPathType(PathType p_230287_1_) {
-            return p_230287_1_ == PathType.LAVA || p_230287_1_ == PathType.DAMAGE_FIRE || p_230287_1_ == PathType.DANGER_FIRE || super.hasValidPathType(p_230287_1_);
         }
 
         public boolean isStableDestination(BlockPos pos) {

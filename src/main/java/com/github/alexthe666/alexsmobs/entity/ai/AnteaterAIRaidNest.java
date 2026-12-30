@@ -187,7 +187,7 @@ public class AnteaterAIRaidNest extends MoveToBlockGoal {
             }
             double d0 = 15;
             for (EntityLeafcutterAnt leafcutter : anteater.level().getEntitiesOfClass(EntityLeafcutterAnt.class, new AABB((double) blockPos.getX() - d0, (double) blockPos.getY() - d0, (double) blockPos.getZ() - d0, (double) blockPos.getX() + d0, (double) blockPos.getY() + d0, (double) blockPos.getZ() + d0))) {
-                leafcutter.setRemainingPersistentAngerTime(100);
+                leafcutter.setTimeToRemainAngry(100);
                 leafcutter.setTarget(anteater);
                 leafcutter.setStayOutOfHiveCountdown(400);
             }

@@ -5,7 +5,6 @@ import com.github.alexthe666.alexsmobs.client.particle.AMParticleRegistry;
 import com.github.alexthe666.alexsmobs.message.MessageHurtMultipart;
 import com.github.alexthe666.alexsmobs.misc.AMAdvancementTriggerRegistry;
 import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
-import com.google.common.collect.ImmutableList;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -24,7 +23,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -80,7 +79,8 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
 
     }
 
-    public void kill() {
+    @Override
+    public void kill(ServerLevel level) {
         this.remove(RemovalReason.DISCARDED);
     }
 
@@ -97,7 +97,7 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
     }
 
     @Override
-    public float getScale() {
+    protected float sanitizeScale(float scale) {
         // Return 1.0F to prevent double scaling in 1.21+
         // The actual scaling is handled by RenderVoidWormBody.scale() using getWormScale()
         return 1.0F;
@@ -112,9 +112,10 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
         return false;
     }
 
-    public boolean startRiding(Entity entityIn) {
+    @Override
+    public boolean startRiding(Entity entityIn, boolean force, boolean sendEventAndTriggers) {
         if (!(entityIn instanceof AbstractMinecart || entityIn instanceof Boat)) {
-            return super.startRiding(entityIn);
+            return super.startRiding(entityIn, force, sendEventAndTriggers);
         }
         return false;
     }
@@ -313,7 +314,7 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
                 EntityVoidWormPart segment = (EntityVoidWormPart) this.getChild();
                 EntityVoidWorm worm2 = AMEntityRegistry.VOID_WORM.get().create(level(), EntitySpawnReason.TRIGGERED);
                 worm2.setNoAi(worm.isNoAi());
-                worm2.setInvulnerable(worm.isInvulnerable());
+                worm2.setPermanentlyInvulnerable(worm.isInvulnerable());
                 worm2.copyPosition(this);
                 segment.copyPosition(this);
                 worm2.setChildId(segment.getUUID());
@@ -337,9 +338,9 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
         }
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         EntityVoidWorm worm = this.getWorm();
-        return super.isAlliedTo(entityIn) || worm != null && worm.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn) || worm != null && worm.isAlliedTo(entityIn);
     }
 
     public EntityVoidWorm getWorm() {
@@ -374,11 +375,6 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
     }
 
     @Override
-    public boolean is(net.minecraft.world.entity.Entity entity) {
-        return this == entity || this.getParent() == entity;
-    }
-
-    @Override
     public boolean isPickable() {
         return true;
     }
@@ -403,10 +399,10 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
         }
     }
 
-    public InteractionResult interact(Player player, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         Entity parent = getParent();
 
-        return parent != null ? parent.interact(player, hand) : InteractionResult.PASS;
+        return parent != null ? parent.interact(player, hand, location) : InteractionResult.PASS;
     }
 
     public boolean isHurt() {
@@ -427,11 +423,6 @@ public class EntityVoidWormPart extends LivingEntity implements IHurtableMultipa
             return true;
         }
         return false;
-    }
-
-    @Override
-    public Iterable<ItemStack> getArmorSlots() {
-        return ImmutableList.of();
     }
 
     @Override

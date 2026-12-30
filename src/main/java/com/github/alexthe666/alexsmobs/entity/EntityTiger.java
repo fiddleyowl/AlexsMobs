@@ -37,6 +37,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.feline.CatSoundVariants;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -60,7 +61,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
-import java.util.UUID;
 import java.util.function.Predicate;
 
 public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedEntity, NeutralMob, ITargetsDroppedItems {
@@ -73,14 +73,15 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
     private static final EntityDataAccessor<Boolean> RUNNING = SynchedEntityData.defineId(EntityTiger.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SITTING = SynchedEntityData.defineId(EntityTiger.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SLEEPING = SynchedEntityData.defineId(EntityTiger.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Long> ANGER_TIME = SynchedEntityData.defineId(EntityTiger.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> STEALTH_MODE = SynchedEntityData.defineId(EntityTiger.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> HOLDING = SynchedEntityData.defineId(EntityTiger.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Integer> ANGER_TIME = SynchedEntityData.defineId(EntityTiger.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> LAST_SCARED_MOB_ID = SynchedEntityData.defineId(EntityTiger.class, EntityDataSerializers.INT);
     private static final UniformInt ANGRY_TIMER = TimeUtil.rangeOfSeconds(40, 80);
     private static final Predicate<LivingEntity> NO_BLESSING_EFFECT = (mob) -> {
         return !mob.hasEffect(AMEffectRegistry.TIGERS_BLESSING);
     };
+    private static final Predicate<LivingEntity> TIGER_TARGET_PREDICATE = AMEntityRegistry.buildPredicateFromTag(AMTagRegistry.TIGER_TARGETS);
     public float prevSitProgress;
     public float sitProgress;
     public float prevSleepProgress;
@@ -92,7 +93,8 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
     private int animationTick;
     private Animation currentAnimation;
     private boolean hasSpedUp = false;
-    private UUID lastHurtBy;
+    @Nullable
+    private EntityReference<LivingEntity> persistentAngerTarget;
     private int sittingTime;
     private int maxSitTime;
     private int holdTime = 0;
@@ -149,7 +151,7 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
         builder.define(STEALTH_MODE, false);
         builder.define(HOLDING, false);
         builder.define(SLEEPING, false);
-        builder.define(ANGER_TIME, 0);
+        builder.define(ANGER_TIME, -1L);
         builder.define(LAST_SCARED_MOB_ID, -1);
     }
 
@@ -165,7 +167,7 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
         this.targetSelector.addGoal(1, new CreatureAITargetItems(this, false, 10));
         this.targetSelector.addGoal(2, (new AngerGoal(this)));
         this.targetSelector.addGoal(3, new AttackPlayerGoal());
-        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal(this, LivingEntity.class, 220, false, false, AMEntityRegistry.buildPredicateFromTag(AMTagRegistry.TIGER_TARGETS)) {
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal(this, LivingEntity.class, 220, false, false, (target, level) -> TIGER_TARGET_PREDICATE.test(target)) {
             public boolean canUse() {
                 return !EntityTiger.this.isBaby() && super.canUse();
             }
@@ -174,11 +176,11 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
     }
 
     protected SoundEvent getAmbientSound() {
-        return isStealth() ? super.getAmbientSound() : getRemainingPersistentAngerTime() > 0 ? AMSoundRegistry.TIGER_ANGRY.get() : AMSoundRegistry.TIGER_IDLE.get();
+        return isStealth() ? super.getAmbientSound() : isAngry() ? AMSoundRegistry.TIGER_ANGRY.get() : AMSoundRegistry.TIGER_IDLE.get();
     }
 
     public int getAmbientSoundInterval() {
-        return getRemainingPersistentAngerTime() > 0 ? 40 : 80;
+        return isAngry() ? 40 : 80;
     }
 
     protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
@@ -199,11 +201,11 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
         return !isSitting() && !isSleeping() && !this.isHolding();
     }
 
-    public double getVisibilityPercent(@Nullable Entity lookingEntity) {
+    public double getVisibilityPercent(ServerLevel serverLevel, @Nullable Entity lookingEntity) {
         if (this.isStealth()) {
             return 0.2D;
         }
-        return super.getVisibilityPercent(lookingEntity);
+        return super.getVisibilityPercent(serverLevel, lookingEntity);
     }
 
     public boolean isFood(ItemStack stack) {
@@ -279,30 +281,29 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
         this.entityData.set(SLEEPING, sleeping);
     }
 
-    public int getRemainingPersistentAngerTime() {
+    public long getPersistentAngerEndTime() {
         return this.entityData.get(ANGER_TIME);
     }
 
-    public void setRemainingPersistentAngerTime(int time) {
-        this.entityData.set(ANGER_TIME, time);
+    public void setPersistentAngerEndTime(long endTime) {
+        this.entityData.set(ANGER_TIME, endTime);
     }
 
-    public UUID getPersistentAngerTarget() {
-        return this.lastHurtBy;
+    @Nullable
+    public EntityReference<LivingEntity> getPersistentAngerTarget() {
+        return this.persistentAngerTarget;
     }
 
-    public void setPersistentAngerTarget(@Nullable UUID target) {
-        this.lastHurtBy = target;
+    public void setPersistentAngerTarget(@Nullable EntityReference<LivingEntity> target) {
+        this.persistentAngerTarget = target;
     }
 
     public void startPersistentAngerTimer() {
-        this.setRemainingPersistentAngerTime(ANGRY_TIMER.sample(this.random));
+        this.setTimeToRemainAngry(ANGRY_TIMER.sample(this.random));
     }
 
-    protected void customServerAiStep() {
-        if (!this.level().isClientSide()) {
-            this.updatePersistentAnger((ServerLevel) this.level(), false);
-        }
+    protected void customServerAiStep(ServerLevel level) {
+        this.updatePersistentAnger(level, false);
     }
 
     public boolean isColliding(BlockPos pos, BlockState blockstate) {
@@ -457,7 +458,7 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public BlockPos getLightPosition() {
@@ -529,7 +530,7 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
 
     @Override
     public boolean canTargetItem(ItemStack stack) {
-        return stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.getFoodProperties(this) != null && stack.getItem() != Items.ROTTEN_FLESH;
+        return stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.get(net.minecraft.core.component.DataComponents.FOOD) != null && stack.getItem() != Items.ROTTEN_FLESH;
     }
 
     public double getMaxDistToItem() {
@@ -540,9 +541,9 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
     public void onGetItem(ItemEntity e) {
         this.dontSitFlag = false;
         ItemStack stack = e.getItem();
-        if (stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.getFoodProperties(this) != null && stack.getItem() != Items.ROTTEN_FLESH) {
+        if (stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.get(net.minecraft.core.component.DataComponents.FOOD) != null && stack.getItem() != Items.ROTTEN_FLESH) {
             this.gameEvent(GameEvent.EAT);
-            this.playSound(SoundEvents.CAT_EAT, this.getVoicePitch(), this.getSoundVolume());
+            SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().eatSound().ifPresent(sound -> this.playSound(sound, this.getVoicePitch(), this.getSoundVolume()));
             this.heal(5);
             Entity thrower = e.getOwner();
             if (thrower != null && random.nextFloat() < getChanceForEffect(stack) && level().getPlayerByUUID(thrower.getUUID()) != null) {
@@ -681,7 +682,7 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
     class AttackPlayerGoal extends NearestAttackableTargetGoal<Player> {
 
         public AttackPlayerGoal() {
-            super(EntityTiger.this, Player.class, 100, false, true, NO_BLESSING_EFFECT);
+            super(EntityTiger.this, Player.class, 100, false, true, (target, level) -> NO_BLESSING_EFFECT.test(target));
         }
 
         public boolean canUse() {

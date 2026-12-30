@@ -55,6 +55,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.*;
@@ -231,13 +232,13 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
             final double ffDouble = ff;
             BlockPos center = this.blockPosition();
             BlockState transformState = Blocks.MYCELIUM.defaultBlockState();
-            Registry<Biome> registry = serverLevel.getServer().registryAccess().registryOrThrow(Registries.BIOME);
-            Holder<Biome> biome = registry.getHolder(Biomes.MUSHROOM_FIELDS).get();
+            Registry<Biome> registry = serverLevel.getServer().registryAccess().lookupOrThrow(Registries.BIOME);
+            Holder<Biome> biome = registry.getOrThrow(Biomes.MUSHROOM_FIELDS);
             TagKey<Block> transformMatches = AMTagRegistry.MUNGUS_REPLACE_MUSHROOM;
             if (this.getMushroomState() != null) {
                 String mushroomKey = BuiltInRegistries.BLOCK.getKey(this.getMushroomState().getBlock()).toString();
                 if (MUSHROOM_TO_BLOCK.containsKey(mushroomKey)) {
-                    Block block = BuiltInRegistries.BLOCK.get(Identifier.parse(MUSHROOM_TO_BLOCK.get(mushroomKey)));
+                    Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(MUSHROOM_TO_BLOCK.get(mushroomKey)));
                     if (block != null) {
                         transformState = block.defaultBlockState();
                         if (block == Blocks.WARPED_NYLIUM) {
@@ -283,7 +284,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
     }
 
     private Holder<Biome> getBiomeKeyFromShroom() {
-        Registry<Biome> registry = this.level().registryAccess().registryOrThrow(Registries.BIOME);
+        Registry<Biome> registry = this.level().registryAccess().lookupOrThrow(Registries.BIOME);
         BlockState state = this.getMushroomState();
         if (state == null) {
             return null;
@@ -291,9 +292,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
         Identifier blockRegName = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         if (blockRegName != null && MUSHROOM_TO_BIOME.containsKey(blockRegName.toString())) {
             String str = MUSHROOM_TO_BIOME.get(blockRegName.toString());
-            Biome biome = registry.getOptional(Identifier.parse(str)).orElse(null);
-            ResourceKey<Biome> resourceKey = registry.getResourceKey(biome).orElse(null);
-            return registry.getHolder(resourceKey).orElse(null);
+            return registry.get(Identifier.parse(str)).orElse(null);
         }
         return null;
     }
@@ -330,7 +329,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
             for(int k = 0; k < 4; ++k) {
                 for(int l = 0; l < 4; ++l) {
                     for(int i1 = 0; i1 < 4; ++i1) {
-                        container.getAndSetUnchecked(k, l, i1, ((ServerLevel) level()).getUncachedNoiseBiome(lvt_4_1_ + k, yChunk + l, lvt_5_1_ + i1));
+                        container.getAndSetUnchecked(k, l, i1, ((ServerLevel) level()).getUncachedBiome(lvt_4_1_ + k, yChunk + l, lvt_5_1_ + i1));
                     }
                 }
             }
@@ -384,7 +383,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
             this.entityData.set(REVERTING, false);
             BlockState state = getMushroomBlockstate(itemstack.getItem());
             this.gameEvent(GameEvent.BLOCK_PLACE);
-            this.playSound(SoundEvents.FUNGUS_PLACE, this.getSoundVolume(), this.getVoicePitch());
+            SoundEvents.FUNGUS.placeSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
             if (this.getMushroomState() != null && state != null && state.getBlock() != this.getMushroomState().getBlock()) {
                 this.setMushroomCount(0);
             }
@@ -492,7 +491,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
                     if (state.getBlock() instanceof BonemealableBlock) {
                         BonemealableBlock igrowable = (BonemealableBlock) state.getBlock();
                         boolean flag = false;
-                        if (igrowable.isValidBonemealTarget(this.level(), t, state)) {
+                        if (igrowable.isValidBonemealTarget(this.level(), t, state, BonemealSource.MOB)) {
                             for (int i = 0; i < 5; i++) {
                                 float r1 = 3F * (random.nextFloat() - 0.5F);
                                 float r2 = 2F * (random.nextFloat() - 0.5F);
@@ -501,7 +500,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
                             }
                             if (!this.level().isClientSide()) {
                                 this.level().levelEvent(2005, t, 0);
-                                igrowable.performBonemeal((ServerLevel) this.level(), this.level().getRandom(), t, state);
+                                igrowable.performBonemeal((ServerLevel) this.level(), this.level().getRandom(), t, state, BonemealSource.MOB);
                                 flag = level().getBlockState(t).getBlock() != state.getBlock();
                             }
                         }
@@ -614,7 +613,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
                 this.setMushroomCount(0);
             }
             this.gameEvent(GameEvent.BLOCK_PLACE);
-            this.playSound(SoundEvents.FUNGUS_PLACE, this.getSoundVolume(), this.getVoicePitch());
+            SoundEvents.FUNGUS.placeSound().ifPresent(sound -> this.playSound(sound, this.getSoundVolume(), this.getVoicePitch()));
             this.setMushroomState(state);
             this.setMushroomCount(this.getMushroomCount() + 1);
         }
@@ -638,7 +637,7 @@ public class EntityMungus extends Animal implements ITargetsDroppedItems, Sheara
     }
 
     @Override
-    public void shear(SoundSource category) {
+    public void shear(ServerLevel level, SoundSource category, ItemStack tool) {
         this.gameEvent(GameEvent.ENTITY_INTERACT);
         level().playSound(null, this, SoundEvents.SHEEP_SHEAR, category, 1.0F, 1.0F);
         if (!this.level().isClientSide() && this.getMushroomState() != null && this.getMushroomCount() > 0) {

@@ -24,7 +24,6 @@ import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -41,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 import java.util.EnumSet;
 
-public class EntitySpectre extends Animal implements FlyingAnimal {
+public class EntitySpectre extends Animal {
 
     private static final EntityDataAccessor<Integer> CARDINAL_ORDINAL = SynchedEntityData.defineId(EntitySpectre.class, EntityDataSerializers.INT);
     public float birdPitch = 0;
@@ -136,7 +135,7 @@ public class EntitySpectre extends Animal implements FlyingAnimal {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public void tick() {
@@ -162,7 +161,7 @@ public class EntitySpectre extends Animal implements FlyingAnimal {
                 entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, 0.7F, 1));
             }
             if (entity.isShiftKeyDown()) {
-                this.dropLeash(true, true);
+                this.dropLeash();
             }
             // Custom leash handling for spectre (from tickLeash replacement)
             if (!this.level().isClientSide()) {
@@ -173,7 +172,7 @@ public class EntitySpectre extends Animal implements FlyingAnimal {
                     this.setDeltaMovement(this.getDeltaMovement().add(Math.copySign(dx * dx * 0.4D, dx), Math.copySign(dy * dy * 0.4D, dy), Math.copySign(dz * dz * 0.4D, dz)));
                 }
                 if (!this.isAlive() || !this.getLeashHolder().isAlive()) {
-                    this.dropLeash(true, true);
+                    this.dropLeash();
                 }
             }
         }
@@ -190,6 +189,10 @@ public class EntitySpectre extends Animal implements FlyingAnimal {
     }
 
     @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
+    }
+
     public boolean isFlying() {
         return true;
     }
@@ -364,7 +367,7 @@ public class EntitySpectre extends Animal implements FlyingAnimal {
                 --this.delayTemptCounter;
                 return false;
             } else {
-                this.closestPlayer = this.creature.level().getNearestPlayer(ENTITY_PREDICATE, this.creature);
+                this.closestPlayer = getServerLevel(this.creature).getNearestPlayer(ENTITY_PREDICATE, this.creature);
                 if (this.closestPlayer == null || this.creature.getLeashHolder() == closestPlayer) {
                     return false;
                 } else {

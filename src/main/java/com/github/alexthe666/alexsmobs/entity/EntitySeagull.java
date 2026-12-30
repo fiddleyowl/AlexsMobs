@@ -47,7 +47,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.component.MapDecorations;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -63,7 +62,6 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.*;
-import java.util.stream.Stream;
 
 public class EntitySeagull extends Animal implements ITargetsDroppedItems {
 
@@ -96,10 +94,10 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
 
     protected EntitySeagull(EntityType type, Level worldIn) {
         super(type, worldIn);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.WATER_BORDER, 16.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
+        this.setPathfindingMalus(PathType.AVOID_IN_AIR, -1.0F);
         this.setPathfindingMalus(PathType.FENCE, -1.0F);
         switchNavigator(false);
     }
@@ -154,7 +152,7 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
         this.targetSelector.addGoal(1, new SeagullAIRevealTreasure(this));
         this.targetSelector.addGoal(2, new SeagullAIStealFromPlayers(this));
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, Ingredient.fromValues(Stream.of(new Ingredient.TagValue(AMTagRegistry.SEAGULL_BREEDABLES), new Ingredient.TagValue(AMTagRegistry.SEAGULL_OFFERINGS))), false){
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, stack -> stack.is(AMTagRegistry.SEAGULL_BREEDABLES) || stack.is(AMTagRegistry.SEAGULL_OFFERINGS), false){
             public boolean canUse(){
                 return !EntitySeagull.this.aiItemFlag && super.canUse();
             }
@@ -183,7 +181,7 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     private void switchNavigator(boolean onLand) {
@@ -401,7 +399,7 @@ public class EntitySeagull extends Animal implements ITargetsDroppedItems {
 
     public void setDataFromTreasureMap(Player player){
         boolean flag = false;
-        for(ItemStack map : player.getHandSlots()){
+        for(ItemStack map : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}){
             if(map.getItem() == Items.FILLED_MAP || map.getItem() == Items.MAP){
                 MapDecorations decorations = map.get(DataComponents.MAP_DECORATIONS);
                 if(decorations != null && !decorations.decorations().isEmpty()){

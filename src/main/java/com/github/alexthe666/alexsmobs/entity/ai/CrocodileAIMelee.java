@@ -3,6 +3,7 @@ package com.github.alexthe666.alexsmobs.entity.ai;
 import com.github.alexthe666.alexsmobs.entity.EntityCrocodile;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 
@@ -28,7 +29,7 @@ public class CrocodileAIMelee extends MeleeAttackGoal {
         double d0 = getAttackReachSqr(enemy);
         if (distToEnemySqr <= d0) {
             this.resetAttackCooldown();
-            this.mob.swing(InteractionHand.MAIN_HAND);
+            this.mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
             if (this.mob.level() instanceof ServerLevel attackLevel) {
                 this.mob.doHurtTarget(attackLevel, enemy);
             }

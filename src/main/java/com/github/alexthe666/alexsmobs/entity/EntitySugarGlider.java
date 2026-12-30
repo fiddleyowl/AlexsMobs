@@ -45,7 +45,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -69,7 +68,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
 public class EntitySugarGlider extends TamableAnimal implements IFollower {
 
@@ -126,7 +124,7 @@ public class EntitySugarGlider extends TamableAnimal implements IFollower {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(2, new FlyingAIFollowOwner(this, 1.0D, 5.0F, 2.0F, true));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.1D, Ingredient.fromValues(Stream.of(new Ingredient.TagValue(AMTagRegistry.SUGAR_GLIDER_BREEDABLES), new Ingredient.TagValue(AMTagRegistry.SUGAR_GLIDER_TAMEABLES))), false){
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.1D, stack -> stack.is(AMTagRegistry.SUGAR_GLIDER_BREEDABLES) || stack.is(AMTagRegistry.SUGAR_GLIDER_TAMEABLES), false){
             public void start(){
                 super.start();
                 EntitySugarGlider.this.entityData.set(ATTACHED_FACE, Direction.DOWN);
@@ -401,7 +399,7 @@ public class EntitySugarGlider extends TamableAnimal implements IFollower {
         compound.putBoolean("SugarGliderSitting", this.isOrderedToSit());
     }
 
-    public boolean canTrample(BlockState state, BlockPos pos, float fallDistance) {
+    public boolean canTrample(ServerLevel level, BlockState state, BlockPos pos, double fallDistance) {
         return false;
     }
 
@@ -409,10 +407,10 @@ public class EntitySugarGlider extends TamableAnimal implements IFollower {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
-    protected void onInsideBlock(BlockState state) {
+    protected void onInsideBlock(BlockState state, java.util.function.BooleanSupplier centerInsideBlock) {
 
     }
 
@@ -535,7 +533,7 @@ public class EntitySugarGlider extends TamableAnimal implements IFollower {
     public void calculateEntityAnimation(boolean b) {
         float f1 = (float) Mth.length(this.getX() - this.xo, (this.getY() - this.yo) * 2, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 6.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     protected PathNavigation createNavigation(Level worldIn) {

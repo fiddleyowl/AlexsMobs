@@ -5,9 +5,10 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.EnumSet;
+import java.util.function.Predicate;
 
 public class AnimalAITemptDistance extends Goal {
     private final TargetingConditions targetingConditions;
@@ -21,16 +22,16 @@ public class AnimalAITemptDistance extends Goal {
     protected Player player;
     private int calmDown;
     private boolean isRunning;
-    private final Ingredient items;
+    private final Predicate<ItemStack> items;
     private final boolean canScare;
 
-    public AnimalAITemptDistance(PathfinderMob p_25939_, double p_25940_, Ingredient p_25941_, boolean p_25942_, double distance) {
+    public AnimalAITemptDistance(PathfinderMob p_25939_, double p_25940_, Predicate<ItemStack> p_25941_, boolean p_25942_, double distance) {
         this.mob = p_25939_;
         this.speedModifier = p_25940_;
         this.items = p_25941_;
         this.canScare = p_25942_;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        this.targetingConditions = TargetingConditions.forNonCombat().range(distance).ignoreLineOfSight().copy().selector(this::shouldFollow);
+        this.targetingConditions = TargetingConditions.forNonCombat().range(distance).ignoreLineOfSight().copy().selector((target, level) -> this.shouldFollow(target));
     }
 
     public boolean canUse() {
@@ -38,7 +39,7 @@ public class AnimalAITemptDistance extends Goal {
             --this.calmDown;
             return false;
         } else {
-            this.player = this.mob.level().getNearestPlayer(this.targetingConditions, this.mob);
+            this.player = getServerLevel(this.mob).getNearestPlayer(this.targetingConditions, this.mob);
             return this.player != null;
         }
     }

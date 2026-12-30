@@ -45,7 +45,6 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -125,7 +124,7 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
         this.goalSelector.addGoal(0, new BreathAirGoal(this));
         this.goalSelector.addGoal(1, new MateGoal(this, 1.0D));
         this.goalSelector.addGoal(1, new LayEggGoal(this, 1.0D));
-        this.goalSelector.addGoal(2, new TemptGoal(this, 1.1D, Ingredient.of(AMTagRegistry.TERRAPIN_BREEDABLES), false));
+        this.goalSelector.addGoal(2, new TemptGoal(this, 1.1D, stack -> stack.is(AMTagRegistry.TERRAPIN_BREEDABLES), false));
         this.goalSelector.addGoal(3, new AnimalAIFindWater(this));
         this.goalSelector.addGoal(3, new AnimalAILeaveWater(this));
         this.goalSelector.addGoal(4, new SemiAquaticAIRandomSwimming(this, 1.0D, 30));
@@ -431,8 +430,8 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
         }
     }
 
-    public boolean canBeCollidedWith() {
-        return EntityFluidHelper.isInWaterOrBubble(this) ? super.canBeCollidedWith() : this.isAlive();
+    public boolean canBeCollidedWith(Entity other) {
+        return EntityFluidHelper.isInWaterOrBubble(this) ? super.canBeCollidedWith(other) : this.isAlive();
     }
 
     private void spinFor(int time) {
@@ -580,7 +579,7 @@ public class EntityTerrapin extends Animal implements ISemiAquatic, Bucketable {
     public void calculateEntityAnimation(boolean flying) {
         final float f1 = (float) Mth.length(this.getX() - this.xo, 0, this.getZ() - this.zo);
         final float f2 = Math.min(f1 * (isSpinning() ? 4.0F : 32.0F), 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
 

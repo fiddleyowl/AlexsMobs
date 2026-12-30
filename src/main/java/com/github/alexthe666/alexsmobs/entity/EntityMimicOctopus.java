@@ -55,7 +55,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
@@ -77,7 +76,6 @@ import net.neoforged.api.distmarker.OnlyIn;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
-import java.util.stream.Stream;
 
 public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, IFollower, Bucketable {
 
@@ -260,7 +258,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
         return this.getCommand() == 1;
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (this.isTame()) {
             LivingEntity livingentity = this.getOwner();
             if (entityIn == livingentity) {
@@ -273,7 +271,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
                 return livingentity.isAlliedTo(entityIn);
             }
         }
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     public boolean isPushedByFluid() {
@@ -286,7 +284,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
         this.goalSelector.addGoal(2, new TameableAIFollowOwnerWater(this, 1.3D, 4.0F, 2.0F, false));
         this.goalSelector.addGoal(3, new AnimalAIFindWater(this));
         this.goalSelector.addGoal(3, new AnimalAILeaveWater(this));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, Ingredient.fromValues(Stream.of(new Ingredient.TagValue(AMTagRegistry.MIMIC_OCTOPUS_BREEDABLES), new Ingredient.TagValue(AMTagRegistry.MIMIC_OCTOPUS_TAMEABLES))), false) {
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, stack -> stack.is(AMTagRegistry.MIMIC_OCTOPUS_BREEDABLES) || stack.is(AMTagRegistry.MIMIC_OCTOPUS_TAMEABLES), false) {
             @Override
             public void tick() {
                 EntityMimicOctopus.this.setMimickedBlock(null);
@@ -321,11 +319,11 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
         return this.getMimicState() == MimicState.OVERLAY && this.getMimickedBlock() != null;
     }
 
-    public double getVisibilityPercent(@Nullable Entity lookingEntity) {
+    public double getVisibilityPercent(ServerLevel serverLevel, @Nullable Entity lookingEntity) {
         if (isActiveCamo()) {
-            return super.getVisibilityPercent(lookingEntity) * 0.1F;
+            return super.getVisibilityPercent(serverLevel, lookingEntity) * 0.1F;
         } else {
-            return super.getVisibilityPercent(lookingEntity);
+            return super.getVisibilityPercent(serverLevel, lookingEntity);
         }
     }
 
@@ -467,7 +465,7 @@ public class EntityMimicOctopus extends TamableAnimal implements ISemiAquatic, I
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float)Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * (groundProgress < 2.5F ? 4.0F : 8.0F), 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override

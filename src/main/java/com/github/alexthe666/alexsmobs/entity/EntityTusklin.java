@@ -124,7 +124,7 @@ public class EntityTusklin extends Animal implements IAnimatedEntity {
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 15.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, (new AnimalAIHurtByTargetNotBaby(this)).setAlertOthers());
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<Player>(this, Player.class, 100, true, false, this::isAngryAt));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<Player>(this, Player.class, 100, true, false, (target, level) -> this.isAngryAt(target)));
     }
 
     public boolean isAngryAt(LivingEntity p_21675_) {
@@ -350,12 +350,9 @@ public class EntityTusklin extends Animal implements IAnimatedEntity {
         if(isInNether()) {
             conversionTime++;
             if (conversionTime > 300 && this.level() instanceof ServerLevel serverLevel) {
-                Hoglin hoglin = this.convertTo(EntityTypes.HOGLIN, false);
+                Hoglin hoglin = this.convertTo(EntityTypes.HOGLIN, ConversionParams.single(this, false, false), converted -> converted.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0)));
                 if(hoglin != null){
-                    hoglin.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0));
                     this.dropEquipment(serverLevel);
-                    level().addFreshEntity(hoglin);
-                    this.remove(RemovalReason.DISCARDED);
                 }
             }
         }

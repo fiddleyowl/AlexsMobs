@@ -49,7 +49,6 @@ import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -63,7 +62,6 @@ import javax.annotation.Nullable;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
-import java.util.stream.Stream;
 
 public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
 
@@ -135,7 +133,7 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
         this.goalSelector.addGoal(4, new AIMelee());
         this.goalSelector.addGoal(5, new AIBury());
         this.goalSelector.addGoal(6, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(7, new TemptGoal(this, 1.1D, Ingredient.fromValues(Stream.of(new Ingredient.TagValue(AMTagRegistry.TARANTULA_HAWK_BREEDABLES), new Ingredient.TagValue(AMTagRegistry.TARANTULA_HAWK_TAMEABLES), new Ingredient.TagValue(AMTagRegistry.TARANTULA_HAWK_FOODSTUFFS))), false));
+        this.goalSelector.addGoal(7, new TemptGoal(this, 1.1D, stack -> stack.is(AMTagRegistry.TARANTULA_HAWK_BREEDABLES) || stack.is(AMTagRegistry.TARANTULA_HAWK_TAMEABLES) || stack.is(AMTagRegistry.TARANTULA_HAWK_FOODSTUFFS), false));
         this.goalSelector.addGoal(8, new AIWalkIdle());
         this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
@@ -218,7 +216,7 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
         this.bredBuryFlag = compound.getBooleanOr("BreedFlag", false);
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (this.isTame()) {
             LivingEntity livingentity = this.getOwner();
             if (entityIn == livingentity) {
@@ -232,7 +230,7 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
             }
         }
 
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     public float getFlyAngle() {
@@ -500,7 +498,7 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     @Nullable
@@ -767,7 +765,7 @@ public class EntityTarantulaHawk extends TamableAnimal implements IFollower {
                 if (hawk.distanceTo(target) < target.getBbWidth() + 1.5F && !target.isPassenger()) {
                     hawk.setDragging(true);
                     hawk.setFlying(false);
-                    target.startRiding(hawk, true);
+                    target.startRiding(hawk, true, true);
                 }
             } else {
                 if (target != null && !paralizedWithChild) {

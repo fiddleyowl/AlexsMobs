@@ -294,10 +294,10 @@ public class EntityRockyRoller extends Monster implements ICustomCollisions {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return this.isAlive();
     }
 
@@ -320,7 +320,7 @@ public class EntityRockyRoller extends Monster implements ICustomCollisions {
 
     public boolean hurtServer(ServerLevel level, DamageSource dmg, float amount) {
         if (!this.isMoving() && !dmg.is(DamageTypes.MAGIC) && dmg.getDirectEntity() instanceof LivingEntity livingentity && !(livingentity instanceof EntityRockyRoller)) {
-            if (!dmg.is(DamageTypes.EXPLOSION) && !livingentity.hurtMarked) {
+            if (!dmg.is(DamageTypes.EXPLOSION) && !livingentity.syncVelocity) {
                 livingentity.hurtServer(level, damageSources().thorns(this), 2.0F);
             }
         }

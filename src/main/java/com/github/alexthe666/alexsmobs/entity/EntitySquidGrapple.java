@@ -170,7 +170,7 @@ public class EntitySquidGrapple extends Entity {
                 if (raytraceresult != null && raytraceresult.getType() != HitResult.Type.MISS) {
                     this.onImpact(raytraceresult);
                 }
-                this.checkInsideBlocks();
+                this.applyEffectsFromBlocks();
                 double d0 = this.getX() + vector3d.x;
                 double d1 = this.getY() + vector3d.y;
                 double d2 = this.getZ() + vector3d.z;

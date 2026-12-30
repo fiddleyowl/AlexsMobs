@@ -200,12 +200,12 @@ public class EntityMosquitoSpit extends Entity {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public void lerpMotion(double x, double y, double z) {
-        this.setDeltaMovement(x, y, z);
+    public void lerpMotion(Vec3 movement) {
+        this.setDeltaMovement(movement.x, movement.y, movement.z);
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            float f = Mth.sqrt((float) (x * x + z * z));
-            this.setXRot((float)(Mth.atan2(y, (double)f) * (double)Mth.RAD_TO_DEG));
-            this.setYRot( (float)(Mth.atan2(x, z) * (double)Mth.RAD_TO_DEG));
+            float f = Mth.sqrt((float) (movement.x * movement.x + movement.z * movement.z));
+            this.setXRot((float)(Mth.atan2(movement.y, (double)f) * (double)Mth.RAD_TO_DEG));
+            this.setYRot( (float)(Mth.atan2(movement.x, movement.z) * (double)Mth.RAD_TO_DEG));
             this.xRotO = this.getXRot();
             this.yRotO = this.getYRot();
             this.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());

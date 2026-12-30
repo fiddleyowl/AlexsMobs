@@ -1,13 +1,9 @@
 package com.github.alexthe666.alexsmobs.entity;
 
 import com.github.alexthe666.alexsmobs.item.AMItemRegistry;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.player.Player;
@@ -15,7 +11,6 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.ItemAbilities;
 public class EntitySharkToothArrow extends Arrow {
 
     public EntitySharkToothArrow(EntityType type, Level worldIn) {
@@ -35,32 +30,7 @@ public class EntitySharkToothArrow extends Arrow {
         }
     }
 
-    protected void damageShield(Player player, float damage) {
-        if (damage >= 3.0F && player.getUseItem().getItem().canPerformAction(player.getUseItem(), ItemAbilities.SHIELD_BLOCK)) {
-            ItemStack copyBeforeUse = player.getUseItem().copy();
-            int i = 1 + Mth.floor(damage);
-            InteractionHand hand = player.getUsedItemHand();
-            EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
-            player.getUseItem().hurtAndBreak(i, player, slot);
-
-            if (player.getUseItem().isEmpty()) {
-                net.neoforged.neoforge.event.EventHooks.onPlayerDestroyItem(player, copyBeforeUse, hand);
-
-                if (hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
-                    player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-                } else {
-                    player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-                }
-                player.stopUsingItem();
-                this.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + this.level().getRandom().nextFloat() * 0.4F);
-            }
-        }
-    }
-
     protected void doPostHurtEffects(LivingEntity living) {
-        if (living instanceof Player) {
-            this.damageShield((Player) living, (float) this.getBaseDamage());
-        }
         Entity entity1 = this.getOwner();
         if(living.is(net.minecraft.tags.EntityTypeTags.AQUATIC) || living instanceof Drowned || !living.is(net.minecraft.tags.EntityTypeTags.UNDEAD) && living.canBreatheUnderwater()){
             DamageSource damagesource;

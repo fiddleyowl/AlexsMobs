@@ -47,7 +47,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Block;
@@ -88,9 +87,9 @@ public class EntityToucan extends Animal implements ITargetsDroppedItems {
     protected EntityToucan(EntityType type, Level worldIn) {
         super(type, worldIn);
         initFeedingData();
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.AVOID_IN_AIR, -1.0F);
         this.setPathfindingMalus(PathType.LEAVES, 0.0F);
         switchNavigator(true);
     }
@@ -106,7 +105,7 @@ public class EntityToucan extends Animal implements ITargetsDroppedItems {
                 String[] split = str.split("\\|");
                 if (split.length >= 2) {
                     FEEDING_DATA.put(split[0], split[1]);
-                    FEEDING_STACKS.add(new ItemStack(BuiltInRegistries.ITEM.get(Identifier.parse(split[0]))));
+                    FEEDING_STACKS.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(split[0]))));
                 }
             }
         }
@@ -149,7 +148,7 @@ public class EntityToucan extends Animal implements ITargetsDroppedItems {
         Identifier name = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (!stack.isEmpty() && name != null && FEEDING_DATA.containsKey(name.toString())) {
             String str = FEEDING_DATA.get(name.toString());
-            Block block = BuiltInRegistries.BLOCK.get(Identifier.parse(str));
+            Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(str));
             if (block != null) {
                 return block.defaultBlockState();
             }
@@ -179,7 +178,7 @@ public class EntityToucan extends Animal implements ITargetsDroppedItems {
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.3D));
         this.goalSelector.addGoal(2, new AIPlantTrees());
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, Ingredient.of(FEEDING_STACKS.stream()), false) {
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, stack -> FEEDING_STACKS.stream().anyMatch(feeding -> feeding.getItem() == stack.getItem()), false) {
             public boolean canUse() {
                 return !EntityToucan.this.aiItemFlag && super.canUse();
             }
@@ -304,7 +303,7 @@ public class EntityToucan extends Animal implements ITargetsDroppedItems {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     public boolean isFlying() {

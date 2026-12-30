@@ -77,7 +77,7 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
     }
 
     public static boolean canVehicleCollide(Entity p_242378_0_, Entity entity) {
-        return (entity.canBeCollidedWith() || entity.isPushable()) && !p_242378_0_.isPassengerOfSameVehicle(entity);
+        return (entity.canBeCollidedWith(p_242378_0_) || entity.isPushable()) && !p_242378_0_.isPassengerOfSameVehicle(entity);
     }
 
     protected float getEyeHeight(Pose poseIn, EntityDimensions sizeIn) {
@@ -148,7 +148,7 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
         return this.entityData.get(REMOVE_SOON) || this.isRemoved();
     }
 
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return !this.isRemoveLogic();
     }
 
@@ -234,7 +234,7 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
                 this.setRot(this.getYRot(), this.getXRot());
             }
         } else {
-            this.checkInsideBlocks();
+            this.applyEffectsFromBlocks();
             float slowdown = EntityFluidHelper.isInWaterOrBubble(this) || onGround() ? 0.05F : 0.98F;
             tickMovement();
             this.move(MoverType.SELF, this.getDeltaMovement());
@@ -323,23 +323,16 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
         return this.level().getFluidState(underPos).is(FluidTags.LAVA) && !this.level().getFluidState(ourPos).is(FluidTags.LAVA);
     }
 
-    // lerpTo signature changed in 1.21 - removed boolean parameter
     @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
-        this.lx = x;
-        this.ly = y;
-        this.lz = z;
-        this.lyr = yr;
-        this.lxr = xr;
-        this.lSteps = steps;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
+    protected InterpolationHandler createInterpolationHandler() {
+        return LinearInterpolationHandler.create(this);
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
@@ -353,7 +346,7 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
     }
 
     @Nullable
-    public boolean isControlledByLocalInstance() {
+    protected boolean isLocalClientAuthoritative() {
         return false;
     }
 
@@ -370,7 +363,7 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
     @Override
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
-        if (this.isControlledByLocalInstance() && this.lSteps > 0) {
+        if (this.isLocalInstanceAuthoritative() && this.lSteps > 0) {
             this.lSteps = 0;
             this.absSnapTo(this.lx, this.ly, this.lz, (float) this.lyr, (float) this.lxr);
         }
@@ -384,7 +377,7 @@ public class EntityStraddleboard extends Entity implements PlayerRideableJumping
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         if (player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
         } else {
