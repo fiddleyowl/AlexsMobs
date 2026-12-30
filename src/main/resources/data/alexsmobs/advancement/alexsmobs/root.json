@@ -11,7 +11,7 @@
   },
   "display": {
     "announce_to_chat": true,
-    "background": "alexsmobs:textures/advancement_background.png",
+    "background": "alexsmobs:advancement_background",
     "description": {
       "translate": "advancements.alexsmobs.root.desc"
     },
@@ -24,6 +24,10 @@
       "translate": "advancements.alexsmobs.root.title"
     }
   },
-  "requirements": [["useitem"]],
+  "requirements": [
+    [
+      "useitem"
+    ]
+  ],
   "sends_telemetry_event": true
 }

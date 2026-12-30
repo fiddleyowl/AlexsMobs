@@ -1,9 +1,8 @@
 {
   "type": "alexsmobs:pigshoes",
-  "conditions": [
-    {
-      "condition": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:gameplay/piglin_bartering"
-    }
-  ]
+  "condition": {
+    "type": "neoforge:loot_table_id",
+    "loot_table_id": "minecraft:gameplay/piglin_bartering"
+  },
+  "priority": 1000
 }

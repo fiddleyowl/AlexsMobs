@@ -5,25 +5,27 @@
       "rolls": 1,
       "entries": [
         {
-          "type": "item",
+          "type": "minecraft:item",
           "name": "alexsmobs:unsettling_kimono",
           "weight": 1
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
           "name": "minecraft:red_wool",
           "weight": 9,
-          "functions": [
+          "modifier": [
             {
-              "function": "set_count",
+              "type": "minecraft:set_count",
               "count": {
+                "type": "minecraft:uniform",
                 "min": 0,
                 "max": 1
               }
             },
             {
-              "function": "minecraft:enchanted_count_increase",
+              "type": "minecraft:enchanted_count_increase",
               "count": {
+                "type": "minecraft:uniform",
                 "min": 0,
                 "max": 1
               },
@@ -38,20 +40,22 @@
       "rolls": 1,
       "entries": [
         {
-          "type": "item",
+          "type": "minecraft:item",
           "name": "alexsmobs:elastic_tendon",
           "weight": 1,
-          "functions": [
+          "modifier": [
             {
-              "function": "set_count",
+              "type": "minecraft:set_count",
               "count": {
+                "type": "minecraft:uniform",
                 "min": 0,
                 "max": 2
               }
             },
             {
-              "function": "minecraft:enchanted_count_increase",
+              "type": "minecraft:enchanted_count_increase",
               "count": {
+                "type": "minecraft:uniform",
                 "min": 0,
                 "max": 1
               },

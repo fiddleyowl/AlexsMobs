@@ -7,12 +7,10 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": 1
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 1
+          },
           "name": "alexsmobs:cosmic_cod"
         }
       ]
@@ -26,12 +24,10 @@
           "name": "minecraft:bone_meal"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:random_chance",
-          "chance": 0.05
-        }
-      ]
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.05
+      }
     }
   ]
 }

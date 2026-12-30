@@ -2,22 +2,20 @@
   "pools": [
     {
       "name": "crimson_mosquito",
-      "conditions": [
-        {
-          "condition": "minecraft:random_chance_with_enchanted_bonus",
-          "enchantment": "minecraft:looting",
-          "unenchanted_chance": 0.5,
-          "enchanted_chance": {
-            "type": "minecraft:linear",
-            "base": 0.53,
-            "per_level_above_first": 0.03
-          }
+      "condition": {
+        "type": "minecraft:random_chance_with_enchanted_bonus",
+        "enchantment": "minecraft:looting",
+        "unenchanted_chance": 0.5,
+        "enchanted_chance": {
+          "type": "minecraft:linear",
+          "base": 0.53,
+          "per_level_above_first": 0.03
         }
-      ],
+      },
       "rolls": 1,
       "entries": [
         {
-          "type": "item",
+          "type": "minecraft:item",
           "name": "alexsmobs:mosquito_proboscis",
           "weight": 1
         }
@@ -28,7 +26,7 @@
       "rolls": 1,
       "entries": [
         {
-          "type": "item",
+          "type": "minecraft:item",
           "name": "alexsmobs:blood_sac",
           "weight": 1
         }

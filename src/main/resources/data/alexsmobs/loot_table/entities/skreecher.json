@@ -2,15 +2,13 @@
   "pools": [
     {
       "name": "skreecher",
-      "conditions": [
-        {
-          "condition": "killed_by_player"
-        }
-      ],
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      },
       "rolls": 1,
       "entries": [
         {
-          "type": "item",
+          "type": "minecraft:item",
           "name": "alexsmobs:skreecher_soul",
           "weight": 1
         }
