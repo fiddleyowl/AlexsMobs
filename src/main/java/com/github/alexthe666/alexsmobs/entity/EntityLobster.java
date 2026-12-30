@@ -221,7 +221,8 @@ public class EntityLobster extends WaterAnimal implements ISemiAquatic, Bucketab
         }
     }
 
-    protected void handleAirSupply(int air) {
+    @Override
+    protected void handleAirSupply(ServerLevel level, int air) {
 
     }
 

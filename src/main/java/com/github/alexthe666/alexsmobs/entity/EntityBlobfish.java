@@ -12,6 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
@@ -81,7 +82,8 @@ public class EntityBlobfish extends WaterAnimal implements Bucketable {
         return new WaterBoundPathNavigation(this, worldIn);
     }
 
-    protected void handleAirSupply(int p_209207_1_) {
+    @Override
+    protected void handleAirSupply(ServerLevel level, int p_209207_1_) {
         if (this.isAlive() && !EntityFluidHelper.isInWaterOrBubble(this) && !isSlimed()) {
             this.setAirSupply(p_209207_1_ - 1);
             if (this.getAirSupply() == -20) {

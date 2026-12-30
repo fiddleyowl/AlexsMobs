@@ -383,7 +383,8 @@ public class EntityStradpole extends WaterAnimal implements Bucketable {
 
     }
 
-    protected void handleAirSupply(int p_209207_1_) {
+    @Override
+    protected void handleAirSupply(ServerLevel level, int p_209207_1_) {
 
     }
 

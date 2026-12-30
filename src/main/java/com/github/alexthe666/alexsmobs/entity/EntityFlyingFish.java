@@ -183,7 +183,8 @@ public class EntityFlyingFish extends WaterAnimal implements Bucketable {
         return f1;
     }
 
-    protected void handleAirSupply(int i) {
+    @Override
+    protected void handleAirSupply(ServerLevel level, int i) {
         if (this.isAlive() && !EntityFluidHelper.isInWaterOrBubble(this)) {
             this.setAirSupply(i - 1);
             if (this.getAirSupply() == -20) {
