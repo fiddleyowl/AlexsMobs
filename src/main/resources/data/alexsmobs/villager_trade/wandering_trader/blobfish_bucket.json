@@ -1,0 +1,26 @@
+{
+  "gives": {
+    "count": 1,
+    "id": "alexsmobs:blobfish_bucket"
+  },
+  "max_uses": 3,
+  "merchant_predicate": {
+    "type": "minecraft:all_of",
+    "terms": [
+      {
+        "type": "alexsmobs:config_enabled",
+        "option": "wanderingTraderOffers"
+      },
+      {
+        "type": "alexsmobs:config_enabled",
+        "option": "blobfishSpawnWeight"
+      }
+    ]
+  },
+  "reputation_discount": 0.05,
+  "wants": {
+    "count": 4,
+    "id": "minecraft:emerald"
+  },
+  "xp": 1
+}

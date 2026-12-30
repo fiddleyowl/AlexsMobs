@@ -1,0 +1,26 @@
+{
+  "gives": {
+    "count": 1,
+    "id": "alexsmobs:crocodile_egg"
+  },
+  "max_uses": 2,
+  "merchant_predicate": {
+    "type": "minecraft:all_of",
+    "terms": [
+      {
+        "type": "alexsmobs:config_enabled",
+        "option": "wanderingTraderOffers"
+      },
+      {
+        "type": "alexsmobs:config_enabled",
+        "option": "crocodileSpawnWeight"
+      }
+    ]
+  },
+  "reputation_discount": 0.05,
+  "wants": {
+    "count": 6,
+    "id": "minecraft:emerald"
+  },
+  "xp": 1
+}
