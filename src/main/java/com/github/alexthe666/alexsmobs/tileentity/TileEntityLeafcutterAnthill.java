@@ -8,6 +8,8 @@ import com.github.alexthe666.alexsmobs.entity.EntityLeafcutterAnt;
 import com.google.common.collect.Lists;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.sounds.SoundEvents;
@@ -17,6 +19,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
@@ -418,6 +421,15 @@ public class TileEntityLeafcutterAnthill extends BlockEntity {
         super.saveAdditional(compound);
         compound.store("Ants", CompoundTag.CODEC.listOf(), this.getAnts().compoundStream().toList());
         compound.putInt("LeafFeedings", leafFeedings);
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        CompoundTag tag = new CompoundTag();
+        tag.put("Ants", this.getAnts());
+        tag.putInt("LeafFeedings", leafFeedings);
+        components.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(this.getType(), tag));
     }
 
     static class Ant {
