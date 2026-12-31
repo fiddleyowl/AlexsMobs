@@ -1,6 +1,7 @@
 package com.github.alexthe666.alexsmobs.entity;
 
 import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
+import com.github.alexthe666.citadel.server.entity.RiderInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
@@ -13,6 +14,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -217,7 +219,13 @@ public class EntitySquidGrapple extends Entity {
                 if(entity != null && entity.distanceTo(this) > 2){
                     float entitySwing = 1.0F;
                     if(entity instanceof LivingEntity living){
-                        float detract = living.xxa * living.xxa + living.yya * living.yya + living.zza * living.zza;
+                        float sideways = living.xxa;
+                        float forward = living.zza;
+                        if (living instanceof Player player) {
+                            sideways = RiderInput.sideways(player);
+                            forward = RiderInput.forward(player);
+                        }
+                        float detract = sideways * sideways + living.yya * living.yya + forward * forward;
                         entitySwing -= Math.min(1.0F, Math.sqrt(detract) * 0.333F);
                     }
                     Vec3 move = new Vec3(this.getX() - entity.getX(), this.getY() - (double)entity.getEyeHeight() / 2.0D - entity.getY(), this.getZ() - entity.getZ());
