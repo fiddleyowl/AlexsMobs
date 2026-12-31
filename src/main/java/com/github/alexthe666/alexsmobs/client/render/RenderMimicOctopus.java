@@ -40,7 +40,7 @@ public class RenderMimicOctopus extends CitadelMobRenderer<EntityMimicOctopus, M
     private static final Identifier TEXTURE_EYES = Identifier
             .parse("alexsmobs:textures/entity/mimic_octopus_eyes.png");
     private static final Identifier GUARDIAN_BEAM_TEXTURE = Identifier
-            .withDefaultNamespace("textures/entity/guardian_beam.png");
+            .withDefaultNamespace("textures/entity/guardian/guardian_beam.png");
     private static final RenderType BEAM_RENDER_TYPE = RenderTypes.entityCutout(GUARDIAN_BEAM_TEXTURE);
 
     public RenderMimicOctopus(EntityRendererProvider.Context renderManagerIn) {
