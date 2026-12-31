@@ -22,6 +22,11 @@ public class EffectClinging extends MobEffect {
 
     @Override
     public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int amplifier) {
+        applyClinging(entity);
+        return true;
+    }
+
+    public static void applyClinging(LivingEntity entity) {
         entity.refreshDimensions();
         entity.setNoGravity(false);
 
@@ -34,7 +39,6 @@ public class EffectClinging extends MobEffect {
                 entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.998F, 1F, 0.998F));
             }
         }
-        return true;
     }
 
     public static boolean isUpsideDown(LivingEntity entity){

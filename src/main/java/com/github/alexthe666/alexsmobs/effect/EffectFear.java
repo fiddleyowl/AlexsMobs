@@ -18,10 +18,14 @@ public class EffectFear extends MobEffect {
 
     @Override
     public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int amplifier) {
+        applyFear(entity);
+        return true;
+    }
+
+    public static void applyFear(LivingEntity entity) {
         if(entity.getDeltaMovement().y > 0 && !EntityFluidHelper.isInWaterOrBubble(entity)){
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, 0, 1));
         }
-        return true;
     }
 
     @Override

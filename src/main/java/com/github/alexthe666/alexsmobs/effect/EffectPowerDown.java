@@ -22,10 +22,14 @@ public class EffectPowerDown extends MobEffect {
 
     @Override
     public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int amplifier) {
+        applyPowerDown(entity);
+        return true;
+    }
+
+    public static void applyPowerDown(LivingEntity entity) {
         if(entity.getDeltaMovement().y > 0 && !EntityFluidHelper.isInWaterOrBubble(entity)){
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, 0, 1));
         }
-        return true;
     }
 
     @Override

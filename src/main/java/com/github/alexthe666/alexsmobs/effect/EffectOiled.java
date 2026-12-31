@@ -15,6 +15,11 @@ public class EffectOiled extends MobEffect {
 
     @Override
     public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int amplifier) {
+        applyOiled(entity);
+        return true;
+    }
+
+    public static void applyOiled(LivingEntity entity) {
        if(EntityFluidHelper.isInWaterRainOrBubble(entity)){
            if(!entity.isShiftKeyDown()){
                entity.setDeltaMovement(entity.getDeltaMovement().add(0, 0.1D, 0));
@@ -26,7 +31,6 @@ public class EffectOiled extends MobEffect {
                entity.setDeltaMovement(vector3d.multiply(1.0D, 0.9D, 1.0D));
            }
        }
-       return true;
     }
 
     @Override

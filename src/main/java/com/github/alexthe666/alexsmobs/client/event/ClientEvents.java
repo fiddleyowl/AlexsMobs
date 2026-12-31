@@ -11,6 +11,11 @@ import com.github.alexthe666.alexsmobs.client.render.LavaVisionFluidRenderer;
 import com.github.alexthe666.alexsmobs.client.render.RenderVineLasso;
 import com.github.alexthe666.alexsmobs.config.AMConfig;
 import com.github.alexthe666.alexsmobs.effect.AMEffectRegistry;
+import com.github.alexthe666.alexsmobs.effect.EffectClinging;
+import com.github.alexthe666.alexsmobs.effect.EffectFear;
+import com.github.alexthe666.alexsmobs.effect.EffectOiled;
+import com.github.alexthe666.alexsmobs.effect.EffectPowerDown;
+import com.github.alexthe666.alexsmobs.effect.EffectSunbird;
 import com.github.alexthe666.alexsmobs.entity.EntityBaldEagle;
 import com.github.alexthe666.alexsmobs.entity.EntityBlueJay;
 import com.github.alexthe666.alexsmobs.entity.EntityElephant;
@@ -411,6 +416,27 @@ public class ClientEvents {
     @SubscribeEvent
     public void clientTick(ClientTickEvent.Pre event) {
         AMItemstackRenderer.incrementTick();
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            if (player.hasEffect(AMEffectRegistry.OILED)) {
+                EffectOiled.applyOiled(player);
+            }
+            if (player.hasEffect(AMEffectRegistry.CLINGING)) {
+                EffectClinging.applyClinging(player);
+            }
+            if (player.hasEffect(AMEffectRegistry.FEAR)) {
+                EffectFear.applyFear(player);
+            }
+            if (player.hasEffect(AMEffectRegistry.SUNBIRD_BLESSING)) {
+                EffectSunbird.applySunbird(player, false);
+            }
+            if (player.hasEffect(AMEffectRegistry.SUNBIRD_CURSE)) {
+                EffectSunbird.applySunbird(player, true);
+            }
+            if (player.hasEffect(AMEffectRegistry.POWER_DOWN)) {
+                EffectPowerDown.applyPowerDown(player);
+            }
+        }
     }
 
     @SubscribeEvent

@@ -17,6 +17,11 @@ public class EffectSunbird extends MobEffect {
 
     @Override
     public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int amplifier) {
+        applySunbird(entity, curse);
+        return true;
+    }
+
+    public static void applySunbird(LivingEntity entity, boolean curse) {
         if (curse) {
             if (entity.isFallFlying()) {
                 if (entity instanceof Player) {
@@ -48,7 +53,6 @@ public class EffectSunbird extends MobEffect {
             }
 
         }
-        return true;
     }
 
     @Override
