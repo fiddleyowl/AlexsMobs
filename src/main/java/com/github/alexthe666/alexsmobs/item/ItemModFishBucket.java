@@ -48,7 +48,7 @@ public class ItemModFishBucket extends MobBucketItem {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip,
             TooltipFlag flagIn) {
         EntityType<? extends Mob> fishType = getFishType();
-        CompoundTag compoundnbt = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag compoundnbt = getBucketTag(stack);
         if (fishType == AMEntityRegistry.LOBSTER.get()) {
             if (compoundnbt.getInt("BucketVariantTag").isPresent()) {
                 int i = compoundnbt.getIntOr("BucketVariantTag", 0);
@@ -88,10 +88,19 @@ public class ItemModFishBucket extends MobBucketItem {
         Entity entity = getFishType().spawn(serverLevel, stack, (Player) null, pos, EntitySpawnReason.BUCKET, true, false);
         if (entity instanceof Bucketable) {
             Bucketable bucketable = (Bucketable) entity;
-            bucketable.loadFromBucketTag(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag());
+            bucketable.loadFromBucketTag(getBucketTag(stack));
             bucketable.setFromBucket(true);
         }
         addExtraAttributes(entity, stack);
+    }
+
+    private static CompoundTag getBucketTag(ItemStack stack) {
+        CompoundTag tag = stack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag customTag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        if (!customTag.isEmpty()) {
+            tag.merge(customTag);
+        }
+        return tag;
     }
 
     private void addExtraAttributes(Entity entity, ItemStack stack) {
