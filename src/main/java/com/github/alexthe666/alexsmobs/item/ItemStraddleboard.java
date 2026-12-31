@@ -1,6 +1,9 @@
 package com.github.alexthe666.alexsmobs.item;
 
+import com.github.alexthe666.alexsmobs.config.AMConfig;
+import com.github.alexthe666.alexsmobs.enchantment.AMEnchantmentRegistry;
 import com.github.alexthe666.alexsmobs.entity.EntityStraddleboard;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -11,6 +14,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -27,6 +32,17 @@ public class ItemStraddleboard extends Item {
 
     public ItemStraddleboard(Item.Properties properties) {
         super(properties.enchantable(1));
+    }
+
+    @Override
+    public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+        if (enchantment.is(Enchantments.VANISHING_CURSE)) {
+            return true;
+        }
+        return AMConfig.straddleboardEnchants && (enchantment.is(AMEnchantmentRegistry.STRADDLE_BOARDRETURN)
+                || enchantment.is(AMEnchantmentRegistry.STRADDLE_LAVAWAX)
+                || enchantment.is(AMEnchantmentRegistry.STRADDLE_SERPENTFRIEND)
+                || enchantment.is(AMEnchantmentRegistry.STRADDLE_JUMP));
     }
 
     public int getColor(ItemStack stack) {
