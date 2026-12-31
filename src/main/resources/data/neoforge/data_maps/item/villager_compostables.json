@@ -1,0 +1,16 @@
+{
+  "values": {
+    "alexsmobs:acacia_blossom": {
+      "can_villager_compost": true
+    },
+    "alexsmobs:banana": {
+      "can_villager_compost": true
+    },
+    "alexsmobs:banana_peel": {
+      "can_villager_compost": true
+    },
+    "alexsmobs:gongylidia": {
+      "can_villager_compost": true
+    }
+  }
+}
