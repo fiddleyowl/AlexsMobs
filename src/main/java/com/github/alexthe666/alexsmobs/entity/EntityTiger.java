@@ -530,7 +530,7 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
 
     @Override
     public boolean canTargetItem(ItemStack stack) {
-        return stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.get(net.minecraft.core.component.DataComponents.FOOD) != null && stack.getItem() != Items.ROTTEN_FLESH;
+        return stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.get(net.minecraft.core.component.DataComponents.FOOD) != null && stack.is(AMTagRegistry.MEAT) && stack.getItem() != Items.ROTTEN_FLESH;
     }
 
     public double getMaxDistToItem() {
@@ -541,7 +541,7 @@ public class EntityTiger extends Animal implements ICustomCollisions, IAnimatedE
     public void onGetItem(ItemEntity e) {
         this.dontSitFlag = false;
         ItemStack stack = e.getItem();
-        if (stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.get(net.minecraft.core.component.DataComponents.FOOD) != null && stack.getItem() != Items.ROTTEN_FLESH) {
+        if (stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.get(net.minecraft.core.component.DataComponents.FOOD) != null && stack.is(AMTagRegistry.MEAT) && stack.getItem() != Items.ROTTEN_FLESH) {
             this.gameEvent(GameEvent.EAT);
             SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().eatSound().ifPresent(sound -> this.playSound(sound, this.getVoicePitch(), this.getSoundVolume()));
             this.heal(5);

@@ -368,6 +368,11 @@ public class EntityAnacondaPart extends LivingEntity implements IHurtableMultipa
     }
 
     @Override
+    public Entity getGraphRoot() {
+        return this.getParent().getGraphRoot();
+    }
+
+    @Override
     public boolean isPickable() {
         return true;
     }

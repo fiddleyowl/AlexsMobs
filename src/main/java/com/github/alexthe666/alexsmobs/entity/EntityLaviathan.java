@@ -25,6 +25,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -423,7 +424,7 @@ public class EntityLaviathan extends Animal implements ISemiAquatic, IHerdPanic,
     }
 
     protected float getBlockSpeedFactor() {
-        return shouldSwim() || false /* onSoulSpeedBlock removed */ ? 1.0F : super.getBlockSpeedFactor();
+        return shouldSwim() || this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).is(BlockTags.SOUL_SPEED_BLOCKS) ? 1.0F : super.getBlockSpeedFactor();
     }
 
     public float getWalkTargetValue(BlockPos pos, LevelReader worldIn) {

@@ -436,7 +436,7 @@ public class EntityKomodoDragon extends TamableAnimal implements ITargetsDropped
 
     @Override
     public boolean canTargetItem(ItemStack stack) {
-        return stack.is(AMTagRegistry.KOMODO_DRAGON_TAMEABLES) || stack.get(DataComponents.FOOD) != null && true /* isMeat removed */;
+        return stack.is(AMTagRegistry.KOMODO_DRAGON_TAMEABLES) || stack.get(DataComponents.FOOD) != null && stack.is(AMTagRegistry.MEAT);
     }
 
     public boolean isSaddled() {

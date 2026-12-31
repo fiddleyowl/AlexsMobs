@@ -28,6 +28,7 @@ public class ItemSkelewagSword extends Item {
 
     public ItemSkelewagSword(Item.Properties props) {
         super(props.sword(ToolMaterial.IRON, 3.5F, 0.0F)
+                .durability(430)
                 .attributes(createSkelewagAttributes())
                 .repairable(Items.BONE)
                 .delayedComponent(DataComponents.BLOCKS_ATTACKS, context -> new BlocksAttacks(

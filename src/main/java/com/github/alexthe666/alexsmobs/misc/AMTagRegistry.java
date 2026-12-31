@@ -64,6 +64,7 @@ public class AMTagRegistry {
     public static final TagKey<Item> MIMIC_OCTOPUS_PUFFERFISH_ITEMS = registerItemTag("mimic_octopus_pufferfish_items");
     public static final TagKey<Item> SHRIMP_RICE_FRYABLES = registerItemTag("shrimp_rice_fryables");
     public static final TagKey<Item> TIGER_BREEDABLES = registerItemTag("tiger_breedables");
+    public static final TagKey<Item> MEAT = registerItemTag("meat");
     public static final TagKey<Item> BALD_EAGLE_TAMEABLES = registerItemTag("bald_eagle_tameables");
     public static final TagKey<Item> VOID_WORM_DROPS = registerItemTag("void_worm_drops");
     public static final TagKey<Item> UNDERMINER_ORES = registerItemTag("underminer_ores");

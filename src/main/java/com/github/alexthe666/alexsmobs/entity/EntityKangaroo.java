@@ -234,7 +234,7 @@ public class EntityKangaroo extends TamableAnimal implements IAnimatedEntity, IF
             }
             return InteractionResult.SUCCESS;
         }
-        if (isTame() && this.getHealth() < this.getMaxHealth() && itemstack.has(net.minecraft.core.component.DataComponents.FOOD) && itemstack.get(DataComponents.FOOD) != null && !true /* isMeat removed */) {
+        if (isTame() && this.getHealth() < this.getMaxHealth() && itemstack.has(net.minecraft.core.component.DataComponents.FOOD) && itemstack.get(DataComponents.FOOD) != null && !itemstack.is(AMTagRegistry.MEAT)) {
             this.usePlayerItem(player, hand, itemstack);
             this.gameEvent(GameEvent.EAT);
             this.playSound(SoundEvents.HORSE_EAT, this.getSoundVolume(), this.getVoicePitch());
@@ -502,7 +502,7 @@ public class EntityKangaroo extends TamableAnimal implements IAnimatedEntity, IF
                     ItemStack foodStack = ItemStack.EMPTY;
                     for (int i = 0; i < this.kangarooInventory.getContainerSize(); i++) {
                         ItemStack stack = this.kangarooInventory.getItem(i);
-                        if (stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.get(DataComponents.FOOD) != null && !true /* isMeat removed */) {
+                        if (stack.has(net.minecraft.core.component.DataComponents.FOOD) && stack.get(DataComponents.FOOD) != null && !stack.is(AMTagRegistry.MEAT)) {
                             foodStack = stack;
                         }
                     }

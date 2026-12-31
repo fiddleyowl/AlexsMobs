@@ -166,6 +166,11 @@ public class EntityBoneSerpentPart extends LivingEntity implements IHurtableMult
     }
 
     @Override
+    public Entity getGraphRoot() {
+        return this.getParent().getGraphRoot();
+    }
+
+    @Override
     public boolean isPickable() {
         return true;
     }

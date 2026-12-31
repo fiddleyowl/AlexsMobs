@@ -159,6 +159,11 @@ public class EntityCentipedeBody extends Mob implements IHurtableMultipart {
     }
 
     @Override
+    public Entity getGraphRoot() {
+        return this.getParent().getGraphRoot();
+    }
+
+    @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         final Entity parent = getParent();
         final boolean prev = parent != null && parent.hurtServer(level, source, damage * this.damageMultiplier);

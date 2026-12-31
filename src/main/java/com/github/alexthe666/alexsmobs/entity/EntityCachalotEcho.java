@@ -136,7 +136,7 @@ public class EntityCachalotEcho extends Entity {
                     this.remove(RemovalReason.DISCARDED);
                 }
             }
-        } else if (result.getEntity() != entity && result.getEntity() != entity) {
+        } else if (result.getEntity() != entity && !(result.getEntity() instanceof EntityCachalotPart part && part.getParent() == entity)) {
             this.setReturning(true);
             if (entity instanceof EntityCachalotWhale) {
                 final Vec3 vec = ((EntityCachalotWhale) entity).getReturnEchoVector();
