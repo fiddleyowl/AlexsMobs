@@ -40,6 +40,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DispenserMenu;
 import net.minecraft.world.item.Item;
@@ -234,11 +235,12 @@ public class EntityKangaroo extends TamableAnimal implements IAnimatedEntity, IF
             }
             return InteractionResult.SUCCESS;
         }
-        if (isTame() && this.getHealth() < this.getMaxHealth() && itemstack.has(net.minecraft.core.component.DataComponents.FOOD) && itemstack.get(DataComponents.FOOD) != null && !itemstack.is(AMTagRegistry.MEAT)) {
+        FoodProperties food = itemstack.get(DataComponents.FOOD);
+        if (isTame() && this.getHealth() < this.getMaxHealth() && food != null && !itemstack.is(AMTagRegistry.MEAT)) {
             this.usePlayerItem(player, hand, itemstack);
             this.gameEvent(GameEvent.EAT);
             this.playSound(SoundEvents.HORSE_EAT, this.getSoundVolume(), this.getVoicePitch());
-            this.heal(itemstack.get(DataComponents.FOOD).nutrition());
+            this.heal(food.nutrition());
             return InteractionResult.SUCCESS;
         }
         InteractionResult interactionresult = itemstack.interactLivingEntity(player, this, hand);
